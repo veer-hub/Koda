@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Clock, Minus, Plus, ShieldCheck } from "lucide-react";
 import { AmbientCursorBackdrop } from "@/components/motion/AmbientCursorBackdrop";
-import { MagneticButton } from "@/components/motion/MagneticButton";
 import { CrmDealSection } from "@/components/landing/CrmDealSection";
 import { ProductAdvantagesSection } from "@/components/landing/ProductAdvantagesSection";
 import { KodaWalkthroughStage } from "@/components/landing/KodaWalkthroughStage";
@@ -26,7 +25,7 @@ const FAQS = [
   },
   {
     q: `Does ${BRAND.name} ever send an email before I review and approve it?`,
-    a: "Never. Every draft opens in your composer alongside clear signal citations and a pre-send quality check. Nothing leaves without your explicit approval, and Safe Assignment Mode keeps evaluation sends inside your own test inbox.",
+    a: "Never. Every draft opens in your composer alongside clear signal citations and a pre-send quality check. You edit, preview, and mark drafts reviewed yourself—and outbound sending to real founders stays disabled unless you explicitly choose to enable and send.",
   },
   {
     q: "What happens after I send my first message to a founder?",
@@ -174,8 +173,9 @@ export function LightEditorialChapters() {
 
           <p className="mx-auto max-w-[580px] text-[16px] sm:text-[18px] leading-[1.65] text-[#4e5852]">
             We are finalizing student-friendly and builder tiers for {BRAND.name}. While plans are
-            under planning, every feature — live ATS discovery, CV parsing, grounded email
-            drafting, and Safe Test delivery — runs free locally with zero required API keys.
+            under planning, every stage — structured PDF/DOCX CV parsing, 7-stage live startup
+            discovery, Smartwriter icebreakers &amp; voice tones, 8 honest email verification
+            statuses, and Smart-Stop + UniBox CRM — runs free locally with zero required API keys.
           </p>
 
           <div className="mx-auto max-w-[740px] koda-ivory-surface rounded-2xl p-6 text-left grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -185,41 +185,30 @@ export function LightEditorialChapters() {
               </div>
               <div className="text-[15px] font-medium text-[#1e2421]">Under Planning</div>
               <p className="text-[12.5px] text-[#4e5852]">
-                Evaluating fair limits across student &amp; early-career cohorts.
+                Finalizing fair limits across student, builder, and early-career cohorts.
               </p>
             </div>
             <div className="space-y-1.5">
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#1f5e5b]">
                 CURRENT ACCESS
               </div>
-              <div className="text-[15px] font-medium text-[#1e2421]">100% Free Local Preview</div>
+              <div className="text-[15px] font-medium text-[#1e2421]">Full Methodology Unlocked</div>
               <p className="text-[12.5px] text-[#4e5852]">
-                Zero mandatory keys; run locally or in incognito right now.
+                7-stage discovery, 4-vector Smartwriter drafts, 8 email statuses &amp; UniBox CRM.
               </p>
             </div>
             <div className="space-y-1.5">
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#4e5852]">
-                SAFETY GUARD
+                SAFETY &amp; CONTROL
               </div>
               <div className="text-[15px] font-medium text-[#1e2421] inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#1f5e5b]" />
-                <span>Safe Test Mode</span>
+                <span>Human-Reviewed + Smart Stop</span>
               </div>
               <p className="text-[12.5px] text-[#4e5852]">
-                Real founders are never emailed during evaluation.
+                Every draft passes Approve/Reject review; follow-ups auto-stop on any reply.
               </p>
             </div>
-          </div>
-
-          <div className="flex justify-center pt-2">
-            <MagneticButton
-              href="/app"
-              cursorLabel="OPEN"
-              className="gap-2 rounded-full bg-[#c65d3b] hover:bg-[#ad4c2d] text-[#fdfbf7] px-6 py-3 text-[13.5px] font-medium shadow-[0_14px_34px_-10px_rgba(198,93,59,0.45)]"
-            >
-              <span>Open Workspace Preview</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </MagneticButton>
           </div>
           </div>
         </section>

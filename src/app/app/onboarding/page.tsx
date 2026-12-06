@@ -4,14 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   FileText,
+  Pencil,
   Plus,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  OrganicMorphLoader,
+  SculpturalSpinner,
+} from "@/components/motion/KodaLoaders";
 import { useKoda } from "@/context/KodaContext";
 import type { City, Stage } from "@/types/domain";
 
@@ -25,9 +32,11 @@ export default function OnboardingPage() {
     setCandidate,
     cvEngineLabel,
     isParsingCv,
+    isRunningPipeline,
     parseCvFile,
     parseCvText,
-    markOnboarded,
+    runDiscoveryPipeline,
+    resetWorkspace,
   } = useKoda();
 
   const [inputTab, setInputTab] = useState<"upload" | "paste">("upload");
@@ -37,10 +46,17 @@ export default function OnboardingPage() {
   const [skillInput, setSkillInput] = useState("");
   const [eduInput, setEduInput] = useState("");
   const [companyInput, setCompanyInput] = useState("");
+  const [interestInput, setInterestInput] = useState("");
 
   const [powTitle, setPowTitle] = useState("");
   const [powMetric, setPowMetric] = useState("");
   const [powStack, setPowStack] = useState("");
+  const [showManualProofForm, setShowManualProofForm] = useState(false);
+
+  const [editingPowId, setEditingPowId] = useState<string | null>(null);
+  const [editPowTitle, setEditPowTitle] = useState("");
+  const [editPowMetric, setEditPowMetric] = useState("");
+  const [editPowStack, setEditPowStack] = useState("");
 
   const handleFile = async (file?: File | null) => {
     if (!file) return;
@@ -76,7 +92,7 @@ export default function OnboardingPage() {
   };
 
   const addChip = (
-    field: "skills" | "education" | "past_companies",
+    field: "skills" | "education" | "past_companies" | "interests",
     value: string,
     clear: () => void
   ) => {
@@ -89,7 +105,10 @@ export default function OnboardingPage() {
     clear();
   };
 
-  const removeChip = (field: "skills" | "education" | "past_companies", value: string) => {
+  const removeChip = (
+    field: "skills" | "education" | "past_companies" | "interests",
+    value: string
+  ) => {
     setCandidate((prev) => ({
       ...prev,
       [field]: prev[field].filter((item) => item !== value),
@@ -119,6 +138,7 @@ export default function OnboardingPage() {
     setPowTitle("");
     setPowMetric("");
     setPowStack("");
+    setShowManualProofForm(false);
     toast.success("Added shipped proof-of-work item.");
   };
 
@@ -127,29 +147,74 @@ export default function OnboardingPage() {
       ...prev,
       proof_of_work: prev.proof_of_work.filter((p) => p.id !== id),
     }));
+    if (editingPowId === id) {
+      setEditingPowId(null);
+    }
   };
 
-  const saveAndExplore = () => {
-    if (!candidate.name.trim()) {
-      toast.error("Please enter your name before saving.");
+  const startEditProof = (pow: { id: string; title: string; metric: string; stack: string[] }) => {
+    setEditingPowId(pow.id);
+    setEditPowTitle(pow.title);
+    setEditPowMetric(pow.metric);
+    setEditPowStack(pow.stack.join(", "));
+  };
+
+  const saveEditProof = () => {
+    if (!editingPowId) return;
+    if (!editPowTitle.trim() || !editPowMetric.trim()) {
+      toast.error("Project title and measurable impact cannot be empty.");
       return;
     }
-    markOnboarded();
-    toast.success("Candidate profile saved — ranking all Indian startup founders.");
+    const cleanStack = editPowStack
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    setCandidate((prev) => ({
+      ...prev,
+      proof_of_work: prev.proof_of_work.map((item) =>
+        item.id === editingPowId
+          ? {
+              ...item,
+              title: editPowTitle.trim(),
+              metric: editPowMetric.trim(),
+              stack: cleanStack,
+            }
+          : item
+      ),
+    }));
+    setEditingPowId(null);
+    toast.success("Updated proof-of-work item.");
+  };
+
+  const handleEvaluateAndDiscover = async () => {
+    if (
+      candidate.skills.length === 0 &&
+      candidate.proof_of_work.length === 0 &&
+      !candidate.headline.trim()
+    ) {
+      toast.error("Upload a resume or add at least your skills / headline before running discovery.");
+      return;
+    }
+    const cleanProfile = {
+      ...candidate,
+      name: candidate.name.trim() || "Builder",
+    };
+    setCandidate(cleanProfile);
+    void runDiscoveryPipeline(cleanProfile);
     router.push("/app/discover");
   };
 
   return (
     <div className="space-y-8">
-      {/* Top Parser Zone: PDF / DOCX Upload or Paste */}
+      {/* Step 1: Resume Upload / Paste */}
       <div className="koda-ivory-surface rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#c65d3b] block">
-              REAL SERVER-SIDE CV PARSER (PDF, DOCX, TXT)
+              STEP 01 · UPLOAD RESUME &amp; EXTRACT FACTS
             </span>
             <h2 className="text-[22px] font-light tracking-[-0.025em] text-[#1e2421]">
-              Upload your resume to auto-extract skills &amp; shipped proof
+              Upload your resume or add your profile below
             </h2>
           </div>
 
@@ -175,7 +240,14 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {inputTab === "upload" ? (
+        {isParsingCv ? (
+          <div className="rounded-2xl border border-[#1f5e5b]/25 bg-[#f8f4ec]/90 py-8 px-6">
+            <OrganicMorphLoader
+              label="Extracting your resume facts"
+              sublabel="Parsing education, skills, past teams & proof of work..."
+            />
+          </div>
+        ) : inputTab === "upload" ? (
           <label
             onDragOver={(e) => {
               e.preventDefault();
@@ -203,10 +275,10 @@ export default function OnboardingPage() {
               <Upload className="w-5 h-5" />
             </div>
             <div className="text-[15px] font-medium text-[#1e2421]">
-              {isParsingCv ? "Extracting CV fields cleanly..." : "Drop PDF, DOCX, or TXT here"}
+              {isParsingCv ? "Extracting education, skills & projects..." : "Drop PDF, DOCX, or TXT here"}
             </div>
             <p className="text-[12.5px] text-[#4e5852] mt-1">
-              Click to browse up to 5 MB · Parsed locally with unpdf + mammoth (zero external keys)
+              Click to browse up to 5 MB · Extracts facts our matching &amp; outreach engine will cite
             </p>
           </label>
         ) : (
@@ -215,7 +287,7 @@ export default function OnboardingPage() {
               rows={7}
               value={pastedText}
               onChange={(e) => setPastedText(e.target.value)}
-              placeholder="Paste raw resume text including education, skills, past companies, and shipped project metrics..."
+              placeholder="Paste raw resume text including education, skills, past companies, interests, and shipped project metrics..."
               className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] p-4 text-[13.5px] leading-[1.6] text-[#1e2421] focus:outline-none focus:border-[#1f5e5b]"
             />
             <button
@@ -225,7 +297,7 @@ export default function OnboardingPage() {
               className="inline-flex items-center gap-2 rounded-full bg-[#132b2c] hover:bg-[#1f5e5b] px-5 py-2.5 text-[13px] font-medium text-[#f8f4ec] transition-colors cursor-pointer disabled:opacity-60"
             >
               <Sparkles className="w-4 h-4 text-[#e79d83]" />
-              <span>{isParsingCv ? "Extracting..." : "Extract Profile from Text"}</span>
+              <span>{isParsingCv ? "Extracting..." : "Extract Facts from Resume Text"}</span>
             </button>
           </div>
         )}
@@ -233,20 +305,98 @@ export default function OnboardingPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1e2421]/[0.08] font-mono-hud text-[11px] text-[#1f5e5b]">
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>ENGINE STATUS: {cvEngineLabel}</span>
+            <span>STATUS: {cvEngineLabel}</span>
           </span>
-          <span className="text-[#7b857e]">
-            {candidate.skills.length} SKILLS · {candidate.proof_of_work.length} PROOF ITEMS
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[#7b857e]">
+              {candidate.skills.length} SKILLS · {candidate.education.length} EDU ·{" "}
+              {candidate.past_companies.length} TEAMS · {candidate.proof_of_work.length} PROOF ITEMS
+            </span>
+            <button
+              type="button"
+              onClick={resetWorkspace}
+              className="rounded-full border border-[#1e2421]/[0.16] px-3 py-1 text-[10.5px] text-[#4e5852] hover:border-[#c65d3b]/40 hover:text-[#c65d3b] transition-colors cursor-pointer"
+            >
+              Clear Profile
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Editable Candidate Fields */}
+      {/* 3 Quick Context Answers */}
+      <div className="koda-ivory-surface rounded-2xl p-6 space-y-5">
+        <div className="space-y-1">
+          <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#c65d3b]">
+            OPTIONAL · A FEW QUICK ANSWERS FOR SHARPER DOMAIN MATCHING
+          </div>
+          <h3 className="text-[18px] font-medium text-[#1e2421]">
+            Help {`koda`} understand why you belong in a startup&apos;s world
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-1.5">
+            <label className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] block">
+              1. PROBLEMS THAT EXCITE YOU
+            </label>
+            <textarea
+              rows={3}
+              placeholder="e.g. Low-latency Voice AI, Cloud infra, Agent evaluations..."
+              value={candidate.answers?.excitingProblems || ""}
+              onChange={(e) =>
+                setCandidate((p) => ({
+                  ...p,
+                  answers: { ...p.answers, excitingProblems: e.target.value },
+                }))
+              }
+              className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] p-3 text-[13px] resize-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] block">
+              2. PROUDEST SHIPPED BUILD
+            </label>
+            <textarea
+              rows={3}
+              placeholder="e.g. Built PyTorch RAG pipeline deployed on AWS ECS..."
+              value={candidate.answers?.proudBuild || ""}
+              onChange={(e) =>
+                setCandidate((p) => ({
+                  ...p,
+                  answers: { ...p.answers, proudBuild: e.target.value },
+                }))
+              }
+              className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] p-3 text-[13px] resize-none"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] block">
+              3. ROLE &amp; STAGE TARGET
+            </label>
+            <textarea
+              rows={3}
+              placeholder="e.g. Founding AI/Full-Stack Engineer at Seed/Series A..."
+              value={candidate.answers?.idealRole || ""}
+              onChange={(e) =>
+                setCandidate((p) => ({
+                  ...p,
+                  answers: { ...p.answers, idealRole: e.target.value },
+                }))
+              }
+              className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] p-3 text-[13px] resize-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Extracted Facts Editor */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="koda-ivory-surface rounded-2xl p-6 space-y-5">
           <div className="flex items-center gap-2 font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#1f5e5b]">
             <FileText className="w-3.5 h-3.5" />
-            <span>CORE IDENTITY &amp; TARGET CORRIDORS</span>
+            <span>EXTRACTED IDENTITY &amp; PREFERENCES</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -258,13 +408,14 @@ export default function OnboardingPage() {
                 type="text"
                 value={candidate.name}
                 onChange={(e) => setCandidate((p) => ({ ...p, name: e.target.value }))}
+                placeholder="Your full name"
                 className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3.5 py-2 text-[14px]"
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] block">
-                CONTACT / TEST INBOX EMAIL
+                YOUR EMAIL ADDRESS
               </label>
               <input
                 type="email"
@@ -284,6 +435,7 @@ export default function OnboardingPage() {
               type="text"
               value={candidate.headline}
               onChange={(e) => setCandidate((p) => ({ ...p, headline: e.target.value }))}
+              placeholder="e.g. ML & Cloud Engineer (Python, PyTorch, AWS, TypeScript)"
               className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3.5 py-2 text-[14px]"
             />
           </div>
@@ -339,8 +491,8 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* Skills, Education & Past Companies Chips */}
-        <div className="koda-ivory-surface rounded-2xl p-6 space-y-5">
+        {/* Skills, Education, Past Companies, Interests */}
+        <div className="koda-ivory-surface rounded-2xl p-6 space-y-4">
           {(
             [
               {
@@ -348,25 +500,32 @@ export default function OnboardingPage() {
                 label: "SKILLS & TECHNICAL STACK",
                 val: skillInput,
                 setVal: setSkillInput,
-                placeholder: "Add skill (e.g. Rust, Next.js, PyTorch)...",
+                placeholder: "Add skill (Python, PyTorch, AWS, TypeScript)...",
               },
               {
                 key: "education" as const,
                 label: "EDUCATION & ALUMNI NODES",
                 val: eduInput,
                 setVal: setEduInput,
-                placeholder: "Add university (e.g. IIT Bombay, BITS Pilani)...",
+                placeholder: "Add university (IIT, BITS, NIT...)...",
               },
               {
                 key: "past_companies" as const,
                 label: "PAST COMPANIES / LABS",
                 val: companyInput,
                 setVal: setCompanyInput,
-                placeholder: "Add past company or lab...",
+                placeholder: "Add past company or research lab...",
+              },
+              {
+                key: "interests" as const,
+                label: "SECTORS & INTERESTS",
+                val: interestInput,
+                setVal: setInterestInput,
+                placeholder: "Add sector interest (Voice AI, DevTools, SaaS)...",
               },
             ] as const
           ).map((block) => (
-            <div key={block.key} className="space-y-2">
+            <div key={block.key} className="space-y-1.5">
               <label className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] block">
                 {block.label}
               </label>
@@ -419,102 +578,196 @@ export default function OnboardingPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#c65d3b]">
-              VERIFIABLE METRICS CITED IN EMAILS
+              VERIFIABLE PROJECTS CITED IN YOUR EMAILS
             </div>
             <h3 className="text-[18px] font-medium text-[#1e2421]">Proof of Work</h3>
           </div>
           <span className="text-[12.5px] text-[#4e5852]">
-            These metrics bind directly into every outbound sentence
+            Only your real skills and projects are referenced in drafts
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {candidate.proof_of_work.map((pow) => (
-            <div
-              key={pow.id}
-              className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 flex items-start justify-between gap-3"
-            >
-              <div className="space-y-1">
-                <div className="text-[14px] font-medium text-[#1e2421]">{pow.title}</div>
-                <p className="text-[12.5px] text-[#4e5852] leading-relaxed">{pow.metric}</p>
-                {pow.stack.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {pow.stack.map((st) => (
-                      <span
-                        key={st}
-                        className="font-mono-hud text-[10px] px-2 py-0.5 rounded bg-[#dce5d8] text-[#132b2c]"
-                      >
-                        {st}
-                      </span>
-                    ))}
+        {candidate.proof_of_work.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[#1e2421]/[0.16] bg-[#f8f4ec]/60 p-6 text-center text-[13px] text-[#4e5852]">
+            No projects extracted yet. Upload a CV with a Projects section or add your shipped work below.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {candidate.proof_of_work.map((pow) =>
+              editingPowId === pow.id ? (
+                <div
+                  key={pow.id}
+                  className="rounded-xl border border-[#1f5e5b]/35 bg-[#fdfbf7] p-4 space-y-2.5"
+                >
+                  <input
+                    type="text"
+                    value={editPowTitle}
+                    onChange={(e) => setEditPowTitle(e.target.value)}
+                    placeholder="Project title"
+                    className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-1.5 text-[13.5px] font-medium text-[#1e2421] focus:outline-none focus:border-[#1f5e5b]"
+                  />
+                  <textarea
+                    rows={3}
+                    value={editPowMetric}
+                    onChange={(e) => setEditPowMetric(e.target.value)}
+                    placeholder="Complete measurable outcome"
+                    className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-1.5 text-[12.5px] leading-relaxed text-[#4e5852] focus:outline-none focus:border-[#1f5e5b]"
+                  />
+                  <input
+                    type="text"
+                    value={editPowStack}
+                    onChange={(e) => setEditPowStack(e.target.value)}
+                    placeholder="PyTorch, DINOv2, LoRA"
+                    className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-1.5 text-[12px] text-[#132b2c] focus:outline-none focus:border-[#1f5e5b]"
+                  />
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingPowId(null)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#1e2421]/[0.14] px-2.5 py-1 text-[12px] text-[#4e5852] hover:bg-[#f8f4ec] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>Cancel</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={saveEditProof}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#132b2c] hover:bg-[#1f5e5b] px-3 py-1 text-[12px] font-medium text-[#f8f4ec] cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Save</span>
+                    </button>
                   </div>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => removeProof(pow.id)}
-                aria-label="Remove proof item"
-                className="p-1.5 text-[#7b857e] hover:text-[#c65d3b] cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
-        </div>
+                </div>
+              ) : (
+                <div
+                  key={pow.id}
+                  className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 flex items-start justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="text-[14px] font-medium text-[#1e2421]">{pow.title}</div>
+                    <p className="text-[12.5px] text-[#4e5852] leading-relaxed">{pow.metric}</p>
+                    {pow.stack.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {pow.stack.map((st) => (
+                          <span
+                            key={st}
+                            className="font-mono-hud text-[10px] px-2 py-0.5 rounded bg-[#dce5d8] text-[#132b2c]"
+                          >
+                            {st}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => startEditProof(pow)}
+                      aria-label="Edit proof item"
+                      className="p-1.5 text-[#7b857e] hover:text-[#1f5e5b] cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeProof(pow.id)}
+                      aria-label="Remove proof item"
+                      className="p-1.5 text-[#7b857e] hover:text-[#c65d3b] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+        )}
 
-        <div className="rounded-xl border border-[#1e2421]/[0.1] bg-[#fdfbf7] p-4 grid grid-cols-1 md:grid-cols-[1fr_1.4fr_1fr_auto] gap-3 items-end">
-          <div className="space-y-1">
-            <label className="font-mono-hud text-[10px] uppercase text-[#7b857e]">PROJECT</label>
-            <input
-              type="text"
-              value={powTitle}
-              onChange={(e) => setPowTitle(e.target.value)}
-              placeholder="Realtime Voice Pipeline"
-              className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
-            />
+        {showManualProofForm ? (
+          <div className="rounded-xl border border-[#1e2421]/[0.1] bg-[#fdfbf7] p-4 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_1fr_auto] gap-3 items-end">
+              <div className="space-y-1">
+                <label className="font-mono-hud text-[10px] uppercase text-[#7b857e]">PROJECT</label>
+                <input
+                  type="text"
+                  value={powTitle}
+                  onChange={(e) => setPowTitle(e.target.value)}
+                  placeholder="Realtime AI Agent Pipeline"
+                  className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-mono-hud text-[10px] uppercase text-[#7b857e]">
+                  MEASURABLE IMPACT
+                </label>
+                <input
+                  type="text"
+                  value={powMetric}
+                  onChange={(e) => setPowMetric(e.target.value)}
+                  placeholder="Cut inference latency 40% on AWS"
+                  className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-mono-hud text-[10px] uppercase text-[#7b857e]">STACK (CSV)</label>
+                <input
+                  type="text"
+                  value={powStack}
+                  onChange={(e) => setPowStack(e.target.value)}
+                  placeholder="Python, PyTorch, AWS"
+                  className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={addProof}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#132b2c] hover:bg-[#1f5e5b] px-4 py-2 text-[13px] font-medium text-[#f8f4ec] cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowManualProofForm(false)}
+                  aria-label="Cancel manual project"
+                  className="inline-flex items-center justify-center rounded-lg border border-[#1e2421]/[0.14] px-3 py-2 text-[12.5px] text-[#4e5852] hover:bg-[#f8f4ec] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="space-y-1">
-            <label className="font-mono-hud text-[10px] uppercase text-[#7b857e]">
-              MEASURABLE IMPACT
-            </label>
-            <input
-              type="text"
-              value={powMetric}
-              onChange={(e) => setPowMetric(e.target.value)}
-              placeholder="Cut latency 42% across 18k calls"
-              className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
-            />
+        ) : (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowManualProofForm(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#1e2421]/[0.16] bg-[#fdfbf7] hover:border-[#1f5e5b]/45 px-4 py-1.5 text-[12.5px] font-medium text-[#1e2421] cursor-pointer transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#c65d3b]" />
+              <span>Add project manually</span>
+            </button>
           </div>
-          <div className="space-y-1">
-            <label className="font-mono-hud text-[10px] uppercase text-[#7b857e]">STACK (CSV)</label>
-            <input
-              type="text"
-              value={powStack}
-              onChange={(e) => setPowStack(e.target.value)}
-              placeholder="TypeScript, WebRTC, Python"
-              className="w-full rounded-lg border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={addProof}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#132b2c] hover:bg-[#1f5e5b] px-4 py-2 text-[13px] font-medium text-[#f8f4ec] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add</span>
-          </button>
-        </div>
+        )}
       </div>
 
-      {/* Bottom Save Action */}
+      {/* Primary Action: Run Backend Discovery & Email Verification Workflow */}
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={saveAndExplore}
-          className="inline-flex items-center gap-2 rounded-full bg-[#c65d3b] hover:bg-[#ad4c2d] px-7 py-3.5 text-[14px] font-medium text-[#fdfbf7] shadow-[0_14px_34px_-12px_rgba(198,93,59,0.5)] cursor-pointer transition-colors"
+          onClick={() => void handleEvaluateAndDiscover()}
+          disabled={isRunningPipeline}
+          className="inline-flex items-center gap-2 rounded-full bg-[#c65d3b] hover:bg-[#ad4c2d] px-7 py-3.5 text-[14px] font-medium text-[#fdfbf7] shadow-[0_14px_34px_-12px_rgba(198,93,59,0.5)] cursor-pointer transition-colors disabled:opacity-75"
         >
-          <span>Save Profile &amp; Explore Matches</span>
-          <ArrowRight className="w-4 h-4" />
+          {isRunningPipeline && <SculpturalSpinner size="sm" />}
+          <span>
+            {isRunningPipeline
+              ? "Running Startup Discovery & Live Email Checks..."
+              : "Evaluate Resume & Discover Startups"}
+          </span>
+          {!isRunningPipeline && <ArrowRight className="w-4 h-4" />}
         </button>
       </div>
     </div>

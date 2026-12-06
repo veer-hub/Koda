@@ -75,10 +75,10 @@ export function HeroSection() {
 
           <p
             data-hero-rise
-            className="max-w-[500px] text-[16px] sm:text-[18px] leading-[1.6] text-[#4e5852]"
+            className="max-w-[540px] text-[16px] sm:text-[18px] leading-[1.6] text-[#4e5852]"
           >
-            Discover the right founders. Find meaningful connections. Turn your ambition into
-            opportunity.
+            Find founders worth talking to, understand why you belong in their world, and reach out
+            with a message that proves it.
           </p>
 
           <div

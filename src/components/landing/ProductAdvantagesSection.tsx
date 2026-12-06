@@ -181,8 +181,8 @@ export function ProductAdvantagesSection() {
           transition={{ duration: 0.55, delay: 0.25 }}
           className="mx-auto max-w-[540px] text-[15.5px] sm:text-[17px] font-light leading-[1.6] text-[#cbd7cf]"
         >
-          Every message is anchored to real public ATS requisitions, read-only DNS/MX footprints,
-          and phrase-level proof-of-work citations.
+          7-stage resume-first discovery, Smartwriter multi-vector personalisation, 8 honest email
+          verification statuses, and Smart-Stop follow-up intelligence.
         </motion.p>
 
         <motion.div
@@ -199,22 +199,22 @@ export function ProductAdvantagesSection() {
         {/* Card 1: Warm Terracotta Clay */}
         <GlassAdvantageCard
           index={0}
-          title="Live Public ATS Sync"
-          outcome="Direct Ashby, Greenhouse & Lever hiring feeds."
+          title="7-Stage Resume Discovery"
+          outcome="Live Ashby, Greenhouse, Lever & YC roles filtered to your CV."
           badge="radar"
-          statA={{ value: "12", label: "Live ATS Boards" }}
-          statB={{ value: "63", label: "Founders Indexed" }}
+          statA={{ value: "7", label: "Pipeline Stages" }}
+          statB={{ value: "5", label: "Domain Clusters" }}
           gradient="radial-gradient(125% 105% at 15% 0%, #d46b48 0%, #632816 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#f3b39b]">
-            <span>ATS STREAM · REAL TIME</span>
-            <span>SYNCED</span>
+            <span>7-STAGE POOL · REAL TIME</span>
+            <span>LIVE SYNC</span>
           </div>
           <div className="divide-y divide-[#f8f4ec]/[0.1] text-[11.5px] my-auto">
             {[
               { co: "Sarvam AI", role: "Voice Studio SWE", src: "Ashby" },
               { co: "Razorpay", role: "Frontend Infra", src: "Greenhouse" },
-              { co: "CRED", role: "Design Systems", src: "Lever" },
+              { co: "Composio", role: "Agent SDK", src: "YC Live" },
             ].map((item) => (
               <div key={item.co} className="py-1.5 flex items-center justify-between gap-2">
                 <span className="truncate font-medium">
@@ -227,69 +227,69 @@ export function ProductAdvantagesSection() {
             ))}
           </div>
           <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
-            Updates founder priority automatically
+            Founder avatars &amp; suitable roles ranked automatically
           </div>
         </GlassAdvantageCard>
 
         {/* Card 2: Deep Botanical Teal */}
         <GlassAdvantageCard
           index={1}
-          title="Grounded Citation Drafting"
-          outcome="Span-level proof binding with live cliché linting."
+          title="Smartwriter Personalisation"
+          outcome="4 founder icebreakers, 3 voice tones & natural proof-of-work binding."
           badge="spark"
-          statA={{ value: "0", label: "AI Clichés Allowed" }}
-          statB={{ value: "98%", label: "Linter Score Avg" }}
+          statA={{ value: "4", label: "Icebreaker Vectors" }}
+          statB={{ value: "0", label: "AI Clichés Allowed" }}
           gradient="linear-gradient(155deg, #246b67 0%, #0f2c2d 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#a8bba3]">
-            <span>COMPOSER PREVIEW</span>
-            <span>FACT-ID BOUND</span>
+            <span>PEER BUILDER · 3 TONES</span>
+            <span>SIGNAL DENSITY 96%</span>
           </div>
           <p className="text-[11.5px] leading-[1.6] text-[#f8f4ec]/90 my-auto">
             Hi Harshil —{" "}
             <mark className="bg-[#c65d3b]/45 text-[#fdfbf7] px-1 rounded border-b border-[#e79d83]">
-              noticed Razorpay&apos;s Frontend Infra opening
+              noticed Razorpay&apos;s Frontend Infra role
             </mark>
             . Built{" "}
             <mark className="bg-[#a8bba3]/30 text-[#fdfbf7] px-1 rounded border-b border-[#a8bba3]">
-              sub-18s Playwright CLS checks
+              sub-18ms Playwright CLS checks
             </mark>{" "}
             across PR previews.
           </p>
           <div className="flex items-center justify-between font-mono-hud text-[10px]">
             <span className="inline-flex items-center gap-1 text-[#a8bba3]">
-              <CheckCircle2 className="w-3 h-3" />2 verified citations
+              <CheckCircle2 className="w-3 h-3" />4 icebreakers + 3 subjects
             </span>
-            <span className="text-[#cbd7cf]/75">62 words</span>
+            <span className="text-[#cbd7cf]/75">68 words</span>
           </div>
         </GlassAdvantageCard>
 
         {/* Card 3: Soft Botanical Sage / Forest Olive */}
         <GlassAdvantageCard
           index={2}
-          title="DNS MX & Safe Guard"
-          outcome="Zero SMTP probing and zero founder spam risk."
+          title="Smart-Stop & UniBox CRM"
+          outcome="8 honest email statuses, 7-intent reply triage & conditional follow-ups."
           badge="shield"
-          statA={{ value: "<2%", label: "Bounce Guardrail" }}
-          statB={{ value: "0", label: "Founders Spammed" }}
+          statA={{ value: "8", label: "Audit Statuses" }}
+          statB={{ value: "3", label: "Adaptive Follow-Ups" }}
           gradient="radial-gradient(125% 105% at 85% 0%, #688265 0%, #202e23 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#dce5d8]">
-            <span>DELIVERABILITY TELEMETRY</span>
-            <span>READ-ONLY DOH</span>
+            <span>AUDIT + SMART-STOP</span>
+            <span>UNIBOX TRIAGE</span>
           </div>
           <div className="space-y-2 text-[11px] my-auto">
             <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
-              <span className="text-[#f8f4ec]/80">MX / SPF / DMARC</span>
-              <span className="font-mono-hud text-[#a8bba3]">GOOGLE · PASS</span>
+              <span className="text-[#f8f4ec]/80">Email Audit · MX + Public</span>
+              <span className="font-mono-hud text-[#a8bba3]">DOMAIN_VALID</span>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
-              <span className="text-[#f8f4ec]/80">SAFE_ASSIGNMENT_MODE</span>
-              <span className="font-mono-hud text-[#f3b39b]">SELF-INBOX ONLY</span>
+              <span className="text-[#f8f4ec]/80">Day +3/+7/+14 Cadence</span>
+              <span className="font-mono-hud text-[#f3b39b]">SMART STOP</span>
             </div>
           </div>
           <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
-            Blocks founder domains automatically
+            Auto-stops on reply, OOO, or bounce
           </div>
         </GlassAdvantageCard>
       </div>

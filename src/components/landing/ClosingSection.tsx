@@ -72,14 +72,6 @@ export function ClosingSection() {
               <span>Create Account</span>
               <ArrowUpRight className="w-4 h-4" />
             </MagneticButton>
-
-            <MagneticButton
-              href="/app"
-              cursorLabel="APP"
-              className="gap-2 rounded-full border border-[#f8f4ec]/25 bg-[#f8f4ec]/[0.06] hover:bg-[#f8f4ec]/[0.14] text-[#f8f4ec] px-6 py-3.5 text-[14px] font-medium"
-            >
-              <span>Enter SaaS Workspace</span>
-            </MagneticButton>
           </div>
         </div>
       </section>
@@ -159,14 +151,15 @@ export function ClosingSection() {
 
           <div className="space-y-3 text-[13px]">
             <div className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#859a94]">
-              SAFETY & STATUS
+              WORKFLOW ETHOS
             </div>
             <div className="inline-flex items-center gap-2 text-[#a8bba3] text-[12px]">
               <ShieldCheck className="w-4 h-4 text-[#e79d83]" />
-              <span>SAFE_ASSIGNMENT_MODE=true</span>
+              <span>Evidence-First &amp; Human-Reviewed</span>
             </div>
             <p className="text-[12px] text-[#859a94] leading-relaxed">
-              Founders are never emailed in development. Read-only DNS MX verification only.
+              Built around public hiring signals, domain-aware matching, and honest verification
+              statuses.
             </p>
           </div>
         </div>

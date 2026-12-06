@@ -1,6 +1,7 @@
 export const BRAND = {
   name: "koda",
-  tagline: "Signal-grounded founder outreach for ambitious builders in India.",
+  tagline:
+    "Find founders worth talking to, understand why you belong in their world, and reach out with a message that proves it.",
   domain: "koda.outreach",
   contactEmail: "hello@koda.outreach",
   logoFull: "/brand/koda-logo.jpg",

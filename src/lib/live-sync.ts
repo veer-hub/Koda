@@ -278,9 +278,13 @@ export function normalizeYcHiringCompanies(
     const industries = Array.isArray(c.industries) ? c.industries.map(String) : [];
     const sector = industries[0] && industries[0] !== "Unspecified" ? industries[0] : "Tech / SaaS";
     const ycUrl = String(c.url || `https://${domain}`);
+    const rawLogo =
+      typeof c.small_logo_thumb_url === "string" ? c.small_logo_thumb_url.trim() : "";
+    const logoUrl = rawLogo.startsWith("https://") ? rawLogo : undefined;
     const city = mapIndiaCity(allLoc);
     const batch = String(c.batch || "YC Hiring");
 
+    const cleanOneLinerText = oneLiner.replace(/\.$/, "");
     const startup = StartupSchema.parse({
       id,
       name,
@@ -289,12 +293,13 @@ export function normalizeYcHiringCompanies(
       sector,
       stage: "Seed",
       one_liner: oneLiner,
+      logo_url: logoUrl,
       tech_stack: ["TypeScript", "React", "Python", "PostgreSQL"],
       active_needs: [
         {
           id: `need_${id}_live`,
           category: "engineering",
-          title: `Live YC Hiring (${batch}): Founding / Full-Stack Engineering`,
+          title: `Founding / Full-Stack Engineering (${batch})`,
           evidence_url: ycUrl,
           required_skills: ["TypeScript", "React", "Python", "PostgreSQL"],
           urgency: "high",
@@ -307,12 +312,12 @@ export function normalizeYcHiringCompanies(
         {
           id: `trig_${id}_yc`,
           date: nowDate,
-          summary: `Flagged as actively hiring on YC public directory (${batch}).`,
+          summary: `Actively expanding the engineering team (${batch}) while building ${cleanOneLinerText}.`,
           source_url: ycUrl,
         },
       ],
       product_audit_hooks: [
-        `Public YC listing (${batch}) indicates active product & engineering expansion—review live onboarding flow on ${domain}.`,
+        `Opportunity to sharpen core ${sector.toLowerCase()} workflows and developer/user onboarding on ${domain}.`,
       ],
       why_work_here: `Live-discovered YC India startup (${batch}) actively hiring lean product-minded builders.`,
       source_tags: ["yc-oss-live"],
@@ -328,7 +333,7 @@ export function normalizeYcHiringCompanies(
       education: ["Y Combinator"],
       past_companies: [batch],
       themes_and_interests: [sector, "Startups", "Product Engineering"],
-      public_hook: `Actively hiring via Y Combinator (${batch}) for ${city} / remote builders.`,
+      public_hook: `Building ${cleanOneLinerText} (${batch}) and hiring lean builders in ${city}.`,
       public_hook_url: ycUrl,
       inferred_email_pattern: `{first}@${domain}`,
       mx_provider: "Google Workspace",

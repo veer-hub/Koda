@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { ResearchScannerLoader, SculpturalSpinner } from "@/components/motion/KodaLoaders";
+import { FounderAvatar } from "@/components/workspace/FounderAvatar";
 import { useKoda } from "@/context/KodaContext";
 import type { City, Stage } from "@/types/domain";
 
@@ -124,9 +126,13 @@ export default function DatabasePage() {
             type="button"
             onClick={() => void syncLiveSignals()}
             disabled={isSyncingSignals}
-            className="inline-flex items-center gap-2 rounded-full border border-[#1e2421]/[0.16] bg-[#f8f4ec] hover:border-[#1f5e5b] px-4 py-2 text-[12.5px] font-medium text-[#1e2421] cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full border border-[#1e2421]/[0.16] bg-[#f8f4ec] hover:border-[#1f5e5b] px-4 py-2 text-[12.5px] font-medium text-[#1e2421] cursor-pointer disabled:opacity-70"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#1f5e5b] ${isSyncingSignals ? "animate-spin" : ""}`} />
+            {isSyncingSignals ? (
+              <SculpturalSpinner size="sm" />
+            ) : (
+              <RefreshCw className="w-3.5 h-3.5 text-[#1f5e5b]" />
+            )}
             <span>{isSyncingSignals ? "Syncing..." : "Sync Live ATS Signals"}</span>
           </button>
 
@@ -140,6 +146,16 @@ export default function DatabasePage() {
           </button>
         </div>
       </div>
+
+      {/* Live Signal Scanner */}
+      {isSyncingSignals && (
+        <div className="koda-ivory-surface rounded-2xl border border-[#1f5e5b]/25 p-6">
+          <ResearchScannerLoader
+            label="Scanning live Ashby, Greenhouse & Lever hiring boards..."
+            sublabel="Indexing active requisitions and verifying startup domain MX records"
+          />
+        </div>
+      )}
 
       {/* Inline Track Custom Startup Panel */}
       {showAddForm && (
@@ -314,22 +330,32 @@ export default function DatabasePage() {
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-[17px] font-medium text-[#1e2421]">{st.name}</h3>
-                      {st.ats_source && (
-                        <span className="rounded-full bg-[#dce5d8] px-2 py-0.5 font-mono-hud text-[10px] uppercase text-[#132b2c]">
-                          {st.ats_source.provider}
-                        </span>
-                      )}
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 font-mono-hud text-[11px] text-[#7b857e] mt-0.5">
-                      <Globe className="w-3 h-3" />
-                      <span>{st.domain}</span>
-                      <span>·</span>
-                      <span>{st.city}</span>
-                      <span>·</span>
-                      <span>{st.stage}</span>
+                  <div className="flex items-start gap-3 min-w-0">
+                    <FounderAvatar
+                      founderName={st.name}
+                      startupName={st.name}
+                      startupDomain={st.domain}
+                      startupLogoUrl={st.logo_url}
+                      size="sm"
+                      className="mt-0.5"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-[17px] font-medium text-[#1e2421]">{st.name}</h3>
+                        {st.ats_source && (
+                          <span className="rounded-full bg-[#dce5d8] px-2 py-0.5 font-mono-hud text-[10px] uppercase text-[#132b2c]">
+                            {st.ats_source.provider}
+                          </span>
+                        )}
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 font-mono-hud text-[11px] text-[#7b857e] mt-0.5">
+                        <Globe className="w-3 h-3" />
+                        <span>{st.domain}</span>
+                        <span>·</span>
+                        <span>{st.city}</span>
+                        <span>·</span>
+                        <span>{st.stage}</span>
+                      </div>
                     </div>
                   </div>
                 </div>

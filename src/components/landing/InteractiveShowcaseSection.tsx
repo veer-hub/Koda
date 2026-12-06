@@ -273,7 +273,7 @@ export function InteractiveShowcaseSection() {
                     </div>
 
                     <Link
-                      href={`/app/compose?founder=${activeMatch.founder.id}`}
+                      href="/auth?mode=login"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#c65d3b] hover:bg-[#ad4c2d] px-4 py-2 text-[12px] font-medium text-[#fdfbf7] transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
@@ -345,15 +345,15 @@ export function InteractiveShowcaseSection() {
                       OUTREACH TRAJECTORY
                     </span>
                     <span className="font-mono-hud text-[11px] text-[#1f5e5b]">
-                      SAFE_ASSIGNMENT_MODE=true
+                      REVIEW-FIRST PIPELINE
                     </span>
                   </div>
                   <div className="divide-y divide-[#1e2421]/[0.09]">
                     {[
-                      { stage: "Draft", desc: "Grounded against startup need + candidate proof", pct: "100%" },
-                      { stage: "Sent (Test Safe)", desc: "Routed strictly to your own verified test inbox", pct: "100%" },
-                      { stage: "Delivered", desc: "Confirmed via SPF/DMARC & MX lookup", pct: "98.4%" },
-                      { stage: "Follow-up Required", desc: "Auto-queued Day +4 value-bump draft", pct: "Ready" },
+                      { stage: "Drafted", desc: "Grounded against startup need + candidate proof", pct: "100%" },
+                      { stage: "Reviewed", desc: "User edited, previewed & marked reviewed", pct: "Ready" },
+                      { stage: "Email Status", desc: "Explicit PUBLISHED, DOMAIN_VALID or UNKNOWN log", pct: "Audited" },
+                      { stage: "Follow-up Due", desc: "Scheduled Day +4 value-bump draft", pct: "Queued" },
                     ].map((row) => (
                       <div key={row.stage} className="py-3.5 flex items-center justify-between gap-4">
                         <div>

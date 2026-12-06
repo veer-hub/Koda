@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { KodaLogo } from "@/components/brand/KodaLogo";
+import { UnfoldingLetterLoader } from "@/components/motion/KodaLoaders";
 import { BRAND } from "@/config/brand";
 
 const WALKTHROUGH_STEPS = [
@@ -276,13 +277,13 @@ export function KodaWalkthroughStage() {
                     {activeStep === 0
                       ? "onboarding · cv extraction"
                       : activeStep === 1
-                      ? "discover · 63 founders ranked"
+                      ? "discover · domain-matched"
                       : "compose · grounded review"}
                   </span>
                 </div>
                 <span className="font-mono-hud text-[10px] text-[#a8bba3] inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#a8bba3]" />
-                  SAFE GUARD
+                  REVIEW GATE
                 </span>
               </div>
 
@@ -493,17 +494,13 @@ export function KodaWalkthroughStage() {
                       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     >
                       {isGeneratingEmails ? (
-                        <div className="py-16 max-w-sm mx-auto text-center space-y-4">
-                          <Sparkles className="w-5 h-5 text-[#e79d83] mx-auto" />
-                          <div className="space-y-1">
-                            <div className="text-[15px] font-medium text-[#f8f4ec]">
-                              Your grounded drafts are generating
-                            </div>
-                            <p className="text-[12px] text-[#a8bba3]">
-                              Binding ATS roles & proof-of-work spans with zero AI clichés...
-                            </p>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-[#f8f4ec]/[0.1] overflow-hidden">
+                        <div className="py-10 max-w-md mx-auto text-center space-y-5">
+                          <UnfoldingLetterLoader
+                            tone="dark"
+                            label="Your grounded drafts are generating"
+                            sublabel="Binding ATS roles & proof-of-work spans with zero AI clichés..."
+                          />
+                          <div className="h-1.5 w-full max-w-xs mx-auto rounded-full bg-[#f8f4ec]/[0.1] overflow-hidden">
                             <div
                               ref={genBarRef}
                               className="h-full w-full origin-left bg-[#c65d3b]"
@@ -538,7 +535,7 @@ export function KodaWalkthroughStage() {
                               </span>
                               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c65d3b] px-3.5 py-1.5 text-[11px] font-medium text-[#fdfbf7]">
                                 <Send className="w-3 h-3" />
-                                <span>Safe Test Send</span>
+                                <span>Mark Reviewed</span>
                               </span>
                             </div>
                           </div>
@@ -553,11 +550,11 @@ export function KodaWalkthroughStage() {
 
                             <div className="space-y-1.5">
                               <div className="text-[10px] font-mono-hud uppercase text-[#a8bba3]">
-                                VERIFIED DELIVERABILITY
+                                EMAIL AUDIT STATUS
                               </div>
                               <div className="flex items-center gap-1.5 text-[#dce5d8]">
                                 <ShieldCheck className="w-3.5 h-3.5 text-[#a8bba3]" />
-                                <span>Google Workspace · SPF & DMARC Pass</span>
+                                <span>DOMAIN_VALID · Google Workspace MX</span>
                               </div>
                             </div>
 

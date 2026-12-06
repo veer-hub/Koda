@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { KodaLogo } from "@/components/brand/KodaLogo";
+import { SculpturalSpinner } from "@/components/motion/KodaLoaders";
 import { useKoda } from "@/context/KodaContext";
 
 const WORKSPACE_NAV = [
@@ -33,25 +34,23 @@ const WORKSPACE_NAV = [
 
 const ROUTE_TITLES: Record<string, { kicker: string; title: string }> = {
   "/app": { kicker: "STUDIO WORKSPACE", title: "Outreach Overview" },
-  "/app/onboarding": { kicker: "STEP 01 · CANDIDATE PROFILE", title: "CV Parser & Profile" },
-  "/app/discover": { kicker: "STEP 02 · RANKED SIGNALS", title: "Founder Discovery" },
-  "/app/database": { kicker: "LIVE ATS DIRECTORY", title: "Indian Startup Database" },
-  "/app/compose": { kicker: "STEP 03 · GROUNDED OUTREACH", title: "AI Email Composer" },
+  "/app/onboarding": { kicker: "STEP 01 · RESUME & CONTEXT", title: "CV Parser & Profile" },
+  "/app/discover": { kicker: "STEP 02 · DOMAIN & ROLE FIT", title: "Founder Discovery" },
+  "/app/database": { kicker: "INDIA STARTUP DIRECTORY", title: "Startup Database" },
+  "/app/compose": { kicker: "STEP 03 · GROUNDED OUTREACH", title: "Personalised Composer" },
   "/app/campaigns": { kicker: "BATCH ORCHESTRATION", title: "Outreach Campaigns" },
-  "/app/crm": { kicker: "STEP 04 · SAFE THREADS", title: "Outreach CRM" },
+  "/app/crm": { kicker: "STEP 04 · OUTREACH TRACKER", title: "Outreach Tracker" },
 };
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const {
-    startups,
-    founders,
+    rankedMatches,
     isSyncingSignals,
     syncLiveSignals,
     authUser,
     signOut,
-    oauthStatus,
   } = useKoda();
 
   const headerMeta = pathname.startsWith("/app/dossier/")
@@ -107,11 +106,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-1.5 min-w-0 font-mono-hud text-[9.5px] uppercase tracking-[0.04em] text-[#a8bba3]">
             <ShieldCheck className="w-3.5 h-3.5 text-[#e79d83] shrink-0" />
             <span className="truncate">
-              {oauthStatus.safeAssignmentMode ? "SAFE_ASSIGNMENT_MODE=true" : "STANDARD MODE"}
+              {rankedMatches.length > 0 ? "PIPELINE ACTIVE · REVIEW GATE" : "FRESH WORKSPACE · UPLOAD CV"}
             </span>
           </div>
           <div className="text-[12px] text-[#cbd7cf]">
-            {startups.length} startups · {founders.length} founders indexed
+            {rankedMatches.length > 0
+              ? `${rankedMatches.length} matches evaluated from CV`
+              : "Upload CV to run startup discovery"}
           </div>
         </div>
 
@@ -211,9 +212,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => void syncLiveSignals()}
               disabled={isSyncingSignals}
-              className="inline-flex items-center gap-2 rounded-full border border-[#1e2421]/[0.16] bg-[#fdfbf7] hover:border-[#1f5e5b]/50 px-3.5 py-2 text-[12.5px] font-medium text-[#1e2421] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-[#1e2421]/[0.16] bg-[#fdfbf7] hover:border-[#1f5e5b]/50 px-3.5 py-2 text-[12.5px] font-medium text-[#1e2421] transition-colors cursor-pointer disabled:opacity-70"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#1f5e5b] ${isSyncingSignals ? "animate-spin" : ""}`} />
+              {isSyncingSignals ? (
+                <SculpturalSpinner size="sm" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5 text-[#1f5e5b]" />
+              )}
               <span className="hidden sm:inline">
                 {isSyncingSignals ? "Syncing ATS..." : "Sync Live ATS"}
               </span>

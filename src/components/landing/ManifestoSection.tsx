@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import startupsRaw from "@/data/startups.json";
 import foundersRaw from "@/data/founders.json";
-import type { City, Startup } from "@/types/domain";
+import type { City, Founder, Startup } from "@/types/domain";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,16 +19,84 @@ const MANIFESTO_WORDS =
 export function ManifestoSection() {
   const manifestoRef = useRef<HTMLDivElement>(null);
   const [activeHub, setActiveHub] = useState<City>("Bengaluru");
+  const [startups, setStartups] = useState<Startup[]>(() => startupsRaw as Startup[]);
+  const [founders, setFounders] = useState<Founder[]>(() => foundersRaw as Founder[]);
+  const [syncState, setSyncState] = useState<"idle" | "syncing" | "live">("idle");
+  const [syncedAt, setSyncedAt] = useState<string | null>(null);
 
-  const startups = startupsRaw as Startup[];
   const totalStartups = startups.length;
-  const totalFounders = foundersRaw.length;
+  const totalFounders = founders.length;
   const liveAtsCount = useMemo(() => startups.filter((s) => Boolean(s.ats_source)).length, [startups]);
 
   const hubStartups = useMemo(
-    () => startups.filter((s) => s.city === activeHub).slice(0, 4),
+    () =>
+      startups
+        .filter((s) => s.city === activeHub)
+        .sort((a, b) => Number(Boolean(b.ats_source)) - Number(Boolean(a.ats_source)))
+        .slice(0, 4),
     [startups, activeHub]
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+
+    async function refreshTelemetry() {
+      setSyncState("syncing");
+      try {
+        const snapshotRes = await fetch("/api/sync-signals", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (snapshotRes.ok && !cancelled) {
+          const snapshot = await snapshotRes.json();
+          if (Array.isArray(snapshot?.startups) && snapshot.startups.length > 0) {
+            setStartups(snapshot.startups as Startup[]);
+          }
+          if (Array.isArray(snapshot?.founders) && snapshot.founders.length > 0) {
+            setFounders(snapshot.founders as Founder[]);
+          }
+        }
+
+        const syncRes = await fetch("/api/sync-signals", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "sync" }),
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (syncRes.ok && !cancelled) {
+          const synced = await syncRes.json();
+          if (Array.isArray(synced?.startups) && synced.startups.length > 0) {
+            setStartups(synced.startups as Startup[]);
+          }
+          if (Array.isArray(synced?.founders) && synced.founders.length > 0) {
+            setFounders(synced.founders as Founder[]);
+          }
+          setSyncState("live");
+          setSyncedAt(
+            new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          );
+        } else if (!cancelled) {
+          setSyncState("idle");
+        }
+      } catch {
+        if (!cancelled) {
+          setSyncState("idle");
+        }
+      }
+    }
+
+    refreshTelemetry();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const el = manifestoRef.current;
@@ -84,7 +152,7 @@ export function ManifestoSection() {
                 {totalStartups}
               </div>
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#4e5852] mt-1">
-                STARTUPS INDEXED
+                INDIAN STARTUPS
               </div>
             </div>
             <div>
@@ -92,7 +160,7 @@ export function ManifestoSection() {
                 {totalFounders}
               </div>
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#4e5852] mt-1">
-                FOUNDERS VERIFIED
+                FOUNDER PROFILES
               </div>
             </div>
             <div>
@@ -100,7 +168,7 @@ export function ManifestoSection() {
                 {liveAtsCount}
               </div>
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#4e5852] mt-1">
-                LIVE ATS FEEDS
+                LIVE ATS BOARDS
               </div>
             </div>
           </div>
@@ -152,8 +220,16 @@ export function ManifestoSection() {
                 ACTIVE SIGNALS · {activeHub}
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono-hud text-[11px] text-[#1f5e5b]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1f5e5b]" />
-                MX & ATS VERIFIED
+                <span
+                  className={`h-1.5 w-1.5 rounded-full bg-[#1f5e5b]${
+                    syncState === "syncing" ? " animate-pulse" : ""
+                  }`}
+                />
+                {syncState === "syncing"
+                  ? `SYNCING LIVE · ${activeHub.toUpperCase()}`
+                  : syncedAt
+                    ? `LIVE SYNCED ${syncedAt} · ${activeHub.toUpperCase()}`
+                    : `PUBLIC SIGNALS · ${activeHub.toUpperCase()}`}
               </span>
             </div>
 

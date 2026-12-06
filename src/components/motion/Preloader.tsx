@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { KodaLogo } from "@/components/brand/KodaLogo";
+import { KodaWordmarkReveal, LOADER_CYCLE_MS } from "@/components/motion/KodaLoaders";
 import { BRAND } from "@/config/brand";
 
-const SESSION_KEY = "koda_first_visit_loader_done";
+const SESSION_KEY = "koda_first_visit_loader_v2";
 
 export function Preloader() {
   const [visible, setVisible] = useState(false);
@@ -23,7 +24,7 @@ export function Preloader() {
     setVisible(true);
     let frame = 0;
     const start = performance.now();
-    const duration = 950;
+    const duration = LOADER_CYCLE_MS.wordmarkReveal;
 
     const step = (now: number) => {
       const elapsed = now - start;
@@ -64,7 +65,9 @@ export function Preloader() {
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center gap-6"
           >
-            <KodaLogo variant="lockup" size="lg" className="ring-1 ring-[#f8f4ec]/15" />
+            <KodaLogo variant="mark-only" size="md" className="ring-1 ring-[#f8f4ec]/15" />
+
+            <KodaWordmarkReveal tone="dark" size="lg" />
 
             <div className="w-48 space-y-2">
               <div className="h-[2px] w-full bg-[#f8f4ec]/15 overflow-hidden rounded-full">

@@ -140,6 +140,187 @@ body {
   transform: scale(0.97);
 }
 
+/* KODA Live GPU Loader Keyframes */
+@keyframes kodaOrbitCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kodaOrbitCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes kodaOrbitLinePulse {
+  0%,
+  100% {
+    stroke-dashoffset: 38;
+    opacity: 0.25;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+
+@keyframes kodaGooBlob1 {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26px, -10px, 0) scale(1.12);
+  }
+  66% {
+    transform: translate3d(-18px, 12px, 0) scale(0.92);
+  }
+}
+
+@keyframes kodaGooBlob2 {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(0.96);
+  }
+  40% {
+    transform: translate3d(-28px, 8px, 0) scale(1.15);
+  }
+  75% {
+    transform: translate3d(16px, -14px, 0) scale(0.88);
+  }
+}
+
+@keyframes kodaGooBlob3 {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-12px, -22px, 0) scale(0.84);
+  }
+}
+
+@keyframes kodaGooBlob4 {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(20px, 18px, 0) scale(1.14);
+  }
+}
+
+@keyframes kodaGooBlob5 {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-20px, 14px, 0) scale(1.08);
+  }
+}
+
+@keyframes kodaScanRing {
+  0% {
+    transform: scale(0.22);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes kodaScanSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kodaDotFlare {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  45% {
+    transform: scale(1.65);
+    opacity: 1;
+  }
+}
+
+@keyframes kodaTorusRotate {
+  from {
+    transform: rotateX(56deg) rotateY(-14deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(56deg) rotateY(-14deg) rotateZ(360deg);
+  }
+}
+
+@keyframes kodaTorusHighlight {
+  0%,
+  100% {
+    transform: rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+}
+
+@keyframes kodaShadowBreathe {
+  0%,
+  100% {
+    transform: scaleX(0.9) scaleY(0.92);
+    opacity: 0.38;
+  }
+  50% {
+    transform: scaleX(1.08) scaleY(1.04);
+    opacity: 0.22;
+  }
+}
+
+.koda-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 94, 91, 0.28) transparent;
+}
+.koda-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.koda-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.koda-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(31, 94, 91, 0.26);
+  border-radius: 9999px;
+}
+.koda-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(198, 93, 59, 0.45);
+}
+
+@media (min-width: 1024px) {
+  .koda-split-pane {
+    height: calc(100vh - 112px);
+    height: calc(100dvh - 112px);
+    max-height: calc(100vh - 112px);
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

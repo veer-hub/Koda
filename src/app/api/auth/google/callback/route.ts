@@ -75,10 +75,7 @@ export async function GET(req: Request) {
 
   const email = userJson.email || "google-user@gmail.com";
   const name = userJson.name || email.split("@")[0] || "Builder";
-  const destination =
-    pkce.mode === "signup"
-      ? `${baseUrl}/app/onboarding?auth=google_connected`
-      : `${baseUrl}/app?auth=google_connected`;
+  const destination = `${baseUrl}/app?auth=google_connected`;
 
   const res = NextResponse.redirect(destination);
   res.cookies.delete(GOOGLE_AUTH_PKCE_COOKIE);

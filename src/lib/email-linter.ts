@@ -4,6 +4,9 @@ import { countWords } from "@/lib/utils";
 export const BANNED_AI_CLICHES = [
   "hope this finds you well",
   "hope this email finds you well",
+  "i hope this finds you",
+  "reaching out because",
+  "i would love the opportunity",
   "passionate about your journey",
   "deeply passionate",
   "synergy",
@@ -16,6 +19,9 @@ export const BANNED_AI_CLICHES = [
   "fast-paced environment",
   "hit the ground running",
   "esteemed organization",
+  "live yc hiring",
+  "flagged as actively hiring",
+  "public yc listing",
 ];
 
 export function lintOutreachEmail(params: {
@@ -57,6 +63,17 @@ export function lintOutreachEmail(params: {
       id: "subject_long",
       severity: "warning",
       message: `Subject is ${subjectWordCount} words; aim for <= 9 words for mobile inbox readability.`,
+    });
+  }
+
+  const openParens = (subject.match(/\(/g) || []).length;
+  const closeParens = (subject.match(/\)/g) || []).length;
+  if (openParens !== closeParens) {
+    score -= 6;
+    issues.push({
+      id: "subject_unbalanced_parens",
+      severity: "warning",
+      message: "Subject line has an unclosed parenthesis—clean it up before sending.",
     });
   }
 

@@ -1,20 +1,34 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import startupsRaw from "@/data/startups.json";
 import foundersRaw from "@/data/founders.json";
-import { SAMPLE_CANDIDATES } from "@/data/sample-candidates";
 import { rankFoundersForCandidate } from "@/lib/matcher";
+import { LOADER_CYCLE_MS, waitForFullAnimationCycle } from "@/components/motion/KodaLoaders";
+import { applyReviewerDecision, buildBaselineEmailReport } from "@/lib/email-discovery";
+import { classifyReplyIntent } from "@/lib/outreach-intelligence";
 import type {
   CandidateProfile,
   EmailAngle,
+  EmailDiscoveryReport,
+  FollowUpStepId,
   Founder,
   LiveSyncReport,
   MatchResult,
   OAuthProvider,
   OutreachRecord,
   OutreachStage,
+  ReviewerDecision,
+  SavedEmailDraft,
   Startup,
 } from "@/types/domain";
 
@@ -77,6 +91,10 @@ interface KodaContextValue {
   isParsingCv: boolean;
   hasOnboarded: boolean;
   markOnboarded: () => void;
+  hasEvaluatedPipeline: boolean;
+  isRunningPipeline: boolean;
+  runDiscoveryPipeline: (profileOverride?: CandidateProfile) => Promise<boolean>;
+  resetWorkspace: () => void;
   authUser: AuthUser | null;
   signIn: (input: { email: string; name?: string }) => void;
   signUp: (input: { name: string; email: string }) => void;
@@ -107,13 +125,54 @@ interface KodaContextValue {
     factIds: string[];
     linterScore: number;
   }) => Promise<OutreachRecord | null>;
-  simulateThreadEvent: (recordId: string, event: "reply" | "bounce" | "meeting") => void;
-  appendFollowUpToRecord: (recordId: string, followUp: { subject: string; body: string }) => void;
+  simulateThreadEvent: (
+    recordId: string,
+    event:
+      | "reply"
+      | "interested"
+      | "question"
+      | "not_now"
+      | "ooo"
+      | "not_interested"
+      | "bounce"
+      | "meeting"
+  ) => void;
+  appendFollowUpToRecord: (
+    recordId: string,
+    followUp: { subject: string; body: string },
+    stepId?: FollowUpStepId
+  ) => void;
+  addThreadNote: (recordId: string, text: string) => void;
+  snoozeThread: (recordId: string, days: number | null) => void;
+  sendThreadReply: (recordId: string, body: string) => void;
   seedDemoThreads: () => void;
   isSyncingReplies: boolean;
   syncInboxReplies: () => Promise<void>;
   updateRecordStage: (recordId: string, stage: OutreachStage) => void;
+  emailReports: Record<string, EmailDiscoveryReport>;
+  isVerifyingEmails: boolean;
+  verifyFounderEmail: (match: MatchResult) => Promise<EmailDiscoveryReport | null>;
+  verifyTopSample: (matches: MatchResult[]) => Promise<void>;
+  setEmailReviewerDecision: (founderId: string, decision: ReviewerDecision) => void;
+  savedDrafts: Record<string, SavedEmailDraft>;
+  saveEmailDraft: (draft: Omit<SavedEmailDraft, "updated_at">) => void;
+  toggleDraftReviewed: (founderId: string) => void;
 }
+
+const EMPTY_CANDIDATE: CandidateProfile = {
+  id: "cand_user",
+  name: "",
+  email: "",
+  headline: "",
+  education: [],
+  past_companies: [],
+  skills: [],
+  interests: [],
+  proof_of_work: [],
+  target_cities: ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Remote"],
+  target_stages: ["Pre-Seed", "Seed", "Series A"],
+  answers: { excitingProblems: "", proudBuild: "", idealRole: "" },
+};
 
 const DEFAULT_OAUTH_STATUS: OAuthStatusState = {
   safeAssignmentMode: true,
@@ -124,13 +183,55 @@ const DEFAULT_OAUTH_STATUS: OAuthStatusState = {
 
 const STORAGE_KEYS = {
   theme: "koda_theme_v2",
-  records: "koda_outreach_records_v2",
-  testEmail: "koda_test_email_v2",
-  candidate: "koda_candidate_v2",
-  onboarded: "koda_onboarded_v2",
+  records: "koda_outreach_records_v3",
+  testEmail: "koda_test_email_v3",
+  candidate: "koda_candidate_v3",
+  onboarded: "koda_onboarded_v3",
   authUser: "koda_auth_user_v1",
-  campaigns: "koda_campaigns_v1",
+  campaigns: "koda_campaigns_v3",
+  emailReports: "koda_email_reports_v3",
+  evaluated: "koda_evaluated_v3",
+  savedDrafts: "koda_saved_drafts_v3",
 };
+
+const LEGACY_STORAGE_KEYS = [
+  "koda_candidate_v1",
+  "koda_candidate_v2",
+  "koda_onboarded_v2",
+  "koda_outreach_records_v1",
+  "koda_outreach_records_v2",
+  "koda_test_email_v2",
+  "koda_evaluated_v1",
+  "koda_email_reports_v1",
+  "koda_saved_drafts_v1",
+  "koda_campaigns_v1",
+];
+
+function isLegacySampleCandidate(
+  profile: Partial<CandidateProfile> | null | undefined
+): boolean {
+  if (!profile) return false;
+  if (
+    profile.id === "cand_aarav" ||
+    profile.id === "cand_ananya" ||
+    profile.id === "cand_rohan"
+  ) {
+    return true;
+  }
+  const email = profile.email?.trim().toLowerCase() ?? "";
+  if (email === "aarav.mehta.test@example.com" || email.endsWith(".test@example.com")) {
+    return true;
+  }
+  if (
+    Array.isArray(profile.proof_of_work) &&
+    profile.proof_of_work.some(
+      (item) => item.id?.startsWith("pow_aarav_") || item.title?.includes("OpusFrame")
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
 
 const KodaContext = createContext<KodaContextValue | null>(null);
 
@@ -145,12 +246,14 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const [storageMode, setStorageMode] = useState<"supabase" | "memory">("memory");
   const [isSyncingSignals, setIsSyncingSignals] = useState(false);
 
-  const [candidate, setCandidate] = useState<CandidateProfile>(() => SAMPLE_CANDIDATES[0]);
+  const [candidate, setCandidate] = useState<CandidateProfile>(() => EMPTY_CANDIDATE);
   const [cvEngineLabel, setCvEngineLabel] = useState(
-    "Editable baseline — upload PDF or DOCX to personalize"
+    "Fresh profile — upload your PDF/DOCX resume or fill in your background"
   );
   const [isParsingCv, setIsParsingCv] = useState(false);
   const [hasOnboarded, setHasOnboarded] = useState(false);
+  const [hasEvaluatedPipeline, setHasEvaluatedPipeline] = useState(false);
+  const [isRunningPipeline, setIsRunningPipeline] = useState(false);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
 
@@ -159,17 +262,24 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const [oauthStatus, setOAuthStatus] = useState<OAuthStatusState>(DEFAULT_OAUTH_STATUS);
   const [outreachRecords, setOutreachRecords] = useState<OutreachRecord[]>([]);
   const [isSyncingReplies, setIsSyncingReplies] = useState(false);
+  const [emailReports, setEmailReports] = useState<Record<string, EmailDiscoveryReport>>({});
+  const [isVerifyingEmails, setIsVerifyingEmails] = useState(false);
+  const [savedDrafts, setSavedDrafts] = useState<Record<string, SavedEmailDraft>>({});
+  const hasHydratedRef = useRef(false);
 
   // Hydrate persisted client preferences after mount (zero SSR hydration mismatch)
   useEffect(() => {
     try {
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        window.localStorage.removeItem(legacyKey);
+      }
       const savedTheme = window.localStorage.getItem(STORAGE_KEYS.theme);
       if (savedTheme === "dark" || savedTheme === "light") {
         setTheme(savedTheme);
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
       const savedEmail = window.localStorage.getItem(STORAGE_KEYS.testEmail);
-      if (savedEmail) {
+      if (savedEmail && !savedEmail.toLowerCase().endsWith(".test@example.com")) {
         setUserTestEmailState(savedEmail);
       }
       const savedRecords = window.localStorage.getItem(STORAGE_KEYS.records);
@@ -180,13 +290,24 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       const savedCandidate = window.localStorage.getItem(STORAGE_KEYS.candidate);
       if (savedCandidate) {
         const parsed = JSON.parse(savedCandidate) as CandidateProfile;
-        if (parsed?.name) {
+        if (isLegacySampleCandidate(parsed)) {
+          window.localStorage.removeItem(STORAGE_KEYS.candidate);
+        } else if (
+          parsed?.name ||
+          parsed?.email ||
+          parsed?.skills?.length ||
+          parsed?.education?.length ||
+          parsed?.proof_of_work?.length
+        ) {
           setCandidate(parsed);
           setCvEngineLabel("Saved workspace profile");
         }
       }
       if (window.localStorage.getItem(STORAGE_KEYS.onboarded) === "1") {
         setHasOnboarded(true);
+      }
+      if (window.localStorage.getItem(STORAGE_KEYS.evaluated) === "1") {
+        setHasEvaluatedPipeline(true);
       }
       const savedUser = window.localStorage.getItem(STORAGE_KEYS.authUser);
       if (savedUser) {
@@ -198,12 +319,25 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(savedCampaigns) as CampaignItem[];
         if (Array.isArray(parsed)) setCampaigns(parsed);
       }
+      const savedReports = window.localStorage.getItem(STORAGE_KEYS.emailReports);
+      if (savedReports) {
+        const parsed = JSON.parse(savedReports) as Record<string, EmailDiscoveryReport>;
+        if (parsed && typeof parsed === "object") setEmailReports(parsed);
+      }
+      const savedDraftsRaw = window.localStorage.getItem(STORAGE_KEYS.savedDrafts);
+      if (savedDraftsRaw) {
+        const parsed = JSON.parse(savedDraftsRaw) as Record<string, SavedEmailDraft>;
+        if (parsed && typeof parsed === "object") setSavedDrafts(parsed);
+      }
     } catch {
       // Ignore storage access errors in strict incognito modes
+    } finally {
+      hasHydratedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(outreachRecords));
     } catch {
@@ -212,6 +346,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   }, [outreachRecords]);
 
   useEffect(() => {
+    if (!hasHydratedRef.current || isLegacySampleCandidate(candidate)) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(candidate));
     } catch {
@@ -220,12 +355,31 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   }, [candidate]);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.campaigns, JSON.stringify(campaigns));
     } catch {
       // Ignore quota issues
     }
   }, [campaigns]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.emailReports, JSON.stringify(emailReports));
+    } catch {
+      // Ignore quota issues
+    }
+  }, [emailReports]);
+
+  useEffect(() => {
+    if (!hasHydratedRef.current) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.savedDrafts, JSON.stringify(savedDrafts));
+    } catch {
+      // Ignore quota issues
+    }
+  }, [savedDrafts]);
 
   const markOnboarded = useCallback(() => {
     setHasOnboarded(true);
@@ -241,18 +395,31 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       name: input.name.trim() || input.email.split("@")[0],
       email: input.email.trim(),
     };
-    setAuthUser(cleanUser);
-    setCandidate((prev) => ({
-      ...prev,
+    const freshProfile: CandidateProfile = {
+      ...EMPTY_CANDIDATE,
       name: cleanUser.name,
       email: cleanUser.email,
-    }));
-    setUserTestEmailState((curr) =>
-      curr === "candidate.test@example.com" ? cleanUser.email : curr
-    );
+    };
+    setAuthUser(cleanUser);
+    setCandidate(freshProfile);
+    setHasEvaluatedPipeline(false);
+    setHasOnboarded(false);
+    setOutreachRecords([]);
+    setEmailReports({});
+    setSavedDrafts({});
+    setCampaigns([]);
+    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
+    setUserTestEmailState(cleanUser.email);
     try {
       window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(cleanUser));
       window.localStorage.setItem(STORAGE_KEYS.testEmail, cleanUser.email);
+      window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(freshProfile));
+      window.localStorage.removeItem(STORAGE_KEYS.evaluated);
+      window.localStorage.removeItem(STORAGE_KEYS.onboarded);
+      window.localStorage.removeItem(STORAGE_KEYS.emailReports);
+      window.localStorage.removeItem(STORAGE_KEYS.records);
+      window.localStorage.removeItem(STORAGE_KEYS.savedDrafts);
+      window.localStorage.removeItem(STORAGE_KEYS.campaigns);
     } catch {
       // Ignore
     }
@@ -275,8 +442,24 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     setAuthUser(null);
+    setCandidate(EMPTY_CANDIDATE);
+    setHasEvaluatedPipeline(false);
+    setHasOnboarded(false);
+    setEmailReports({});
+    setOutreachRecords([]);
+    setSavedDrafts({});
+    setCampaigns([]);
+    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
     try {
       window.localStorage.removeItem(STORAGE_KEYS.authUser);
+      window.localStorage.removeItem(STORAGE_KEYS.evaluated);
+      window.localStorage.removeItem(STORAGE_KEYS.onboarded);
+      window.localStorage.removeItem(STORAGE_KEYS.candidate);
+      window.localStorage.removeItem(STORAGE_KEYS.emailReports);
+      window.localStorage.removeItem(STORAGE_KEYS.records);
+      window.localStorage.removeItem(STORAGE_KEYS.savedDrafts);
+      window.localStorage.removeItem(STORAGE_KEYS.campaigns);
+      window.localStorage.removeItem(STORAGE_KEYS.testEmail);
     } catch {
       // Ignore
     }
@@ -392,7 +575,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
                 curr === "candidate.test@example.com" ? authData.user!.email : curr
               );
               setCandidate((prev) =>
-                prev.name === SAMPLE_CANDIDATES[0].name
+                !prev.name
                   ? { ...prev, name: authData.user!.name, email: authData.user!.email }
                   : prev
               );
@@ -412,13 +595,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         toast.success("Signed in with Google.");
       }
       if (oauthResult === "gmail_connected") {
-        toast.success("Gmail connected in Safe Test Mode.");
+        toast.success("Gmail connected cleanly.");
         setActiveScreen(5);
       } else if (oauthResult === "outlook_connected") {
-        toast.success("Outlook connected in Safe Test Mode.");
+        toast.success("Outlook connected cleanly.");
         setActiveScreen(5);
       } else if (oauthResult?.includes("error")) {
-        toast.error("OAuth connection did not complete. Simulator mailbox stays ready.");
+        toast.error("OAuth connection did not complete.");
       }
       if (oauthResult || authResult) {
         window.history.replaceState({}, "", window.location.pathname);
@@ -431,8 +614,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   }, [refreshOAuthStatus]);
 
   const rankedMatches = useMemo(() => {
+    if (!hasEvaluatedPipeline) return [];
     return rankFoundersForCandidate(candidate, startups, founders);
-  }, [candidate, startups, founders]);
+  }, [hasEvaluatedPipeline, candidate, startups, founders]);
 
   const effectiveSelectedFounderId = useMemo(() => {
     if (selectedFounderId && rankedMatches.some((m) => m.founder.id === selectedFounderId)) {
@@ -460,6 +644,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const syncLiveSignals = useCallback(async () => {
+    const startedAt = Date.now();
     setIsSyncingSignals(true);
     try {
       const res = await fetch("/api/sync-signals", {
@@ -487,11 +672,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       toast.error("Live ATS network sync failed; retaining local verified database.");
       return null;
     } finally {
+      await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.researchScanner);
       setIsSyncingSignals(false);
     }
   }, []);
 
   const trackCustomStartup = useCallback(async (input: CustomStartupInput) => {
+    const startedAt = Date.now();
     setIsSyncingSignals(true);
     try {
       const res = await fetch("/api/sync-signals", {
@@ -516,18 +703,17 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       toast.error(err instanceof Error ? err.message : "Failed to track startup.");
       return false;
     } finally {
+      await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.researchScanner);
       setIsSyncingSignals(false);
     }
   }, []);
 
-  const loadSampleCandidate = useCallback((id: string) => {
-    const found = SAMPLE_CANDIDATES.find((c) => c.id === id) ?? SAMPLE_CANDIDATES[0];
-    setCandidate(found);
-    setCvEngineLabel(`Sample profile (${found.name})`);
-    toast.success(`Loaded ${found.name} — rankings updated in real time.`);
+  const loadSampleCandidate = useCallback(() => {
+    toast.info("Upload your own PDF or DOCX resume to evaluate your background.");
   }, []);
 
   const parseCvFile = useCallback(async (file: File) => {
+    const startedAt = Date.now();
     setIsParsingCv(true);
     try {
       const formData = new FormData();
@@ -552,11 +738,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       toast.error(err instanceof Error ? err.message : "Failed to parse CV file.");
       return false;
     } finally {
+      await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.organicMorph);
       setIsParsingCv(false);
     }
   }, [markOnboarded, setUserTestEmail]);
 
   const parseCvText = useCallback(async (rawText: string) => {
+    const startedAt = Date.now();
     setIsParsingCv(true);
     try {
       const res = await fetch("/api/parse-cv", {
@@ -577,6 +765,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       toast.error(err instanceof Error ? err.message : "Failed to parse resume text.");
       return false;
     } finally {
+      await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.organicMorph);
       setIsParsingCv(false);
     }
   }, [markOnboarded]);
@@ -660,10 +849,10 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         };
 
         setOutreachRecords((prev) => [newRecord, ...prev]);
-        toast.success(`Safe test email delivered to ${data.safeTo} (founder NOT contacted).`);
+        toast.success(`Test copy sent to your inbox (${data.safeTo}). Real founders are never contacted.`);
         return newRecord;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to execute safe test send.");
+        toast.error(err instanceof Error ? err.message : "Failed to send copy to your inbox.");
         return null;
       }
     },
@@ -671,32 +860,35 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const simulateThreadEvent = useCallback(
-    (recordId: string, event: "reply" | "bounce" | "meeting") => {
+    (
+      recordId: string,
+      event:
+        | "reply"
+        | "interested"
+        | "question"
+        | "not_now"
+        | "ooo"
+        | "not_interested"
+        | "bounce"
+        | "meeting"
+    ) => {
       setOutreachRecords((prev) =>
         prev.map((rec) => {
           if (rec.id !== recordId) return rec;
           const now = new Date().toISOString();
-          if (event === "reply") {
+
+          if (event === "meeting") {
             return {
               ...rec,
-              stage: "Replied" as const,
+              stage: "Meeting Booked" as const,
+              reply_intent: "Interested" as const,
+              intent_reason: "Founder call scheduled / Meeting Booked.",
               last_synced_at: now,
-              messages: [
-                ...rec.messages,
-                {
-                  id: `msg_reply_${Date.now()}`,
-                  sender: "founder_sim" as const,
-                  from: `${rec.founder_name} (Safe Simulator) <test-reply@koda.local>`,
-                  to: rec.safe_to_email,
-                  subject: `Re: ${rec.subject}`,
-                  body: `Hey — saw your note on ${rec.startup_name}. That engineering metric looks sharp. Can you share your GitHub link and availability for a 15-min chat this week?`,
-                  timestamp: now,
-                },
-              ],
             };
           }
+
           if (event === "bounce") {
-            return {
+            const nextRec: OutreachRecord = {
               ...rec,
               stage: "Bounced" as const,
               last_synced_at: now,
@@ -713,34 +905,89 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
                 },
               ],
             };
+            const triaged = classifyReplyIntent(nextRec);
+            return {
+              ...nextRec,
+              reply_intent: triaged.intent,
+              intent_reason: triaged.reason,
+            };
           }
-          return {
+
+          const bodyByEvent: Record<
+            "reply" | "interested" | "question" | "not_now" | "ooo" | "not_interested",
+            string
+          > = {
+            reply: `Hey — saw your note on ${rec.startup_name}. That engineering metric looks sharp. Happy to jump on a 15-min chat this week—when works for you?`,
+            interested: `Hey — really crisp note on ${rec.startup_name}. Your build metric stood out. Are you free for a quick 15-min intro call on Thursday?`,
+            question: `Thanks for reaching out — could you share the GitHub repo link and a quick breakdown of how you profiled latency?`,
+            not_now: `Appreciate the note! We're heads-down shipping v2 right now — circle back next month / next quarter when we open the next cohort.`,
+            ooo: `Automatic reply: I am currently out of office traveling until Monday next week and will respond upon my return.`,
+            not_interested: `Thanks for writing in, though we're not hiring for this profile right now. Feel free to unsubscribe / pass for now.`,
+          };
+
+          const isOoo = event === "ooo";
+          const nextStage: OutreachStage = isOoo ? rec.stage : "Replied";
+          const snoozedUntil = isOoo
+            ? new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString()
+            : undefined;
+
+          const nextRec: OutreachRecord = {
             ...rec,
-            stage: "Meeting Booked" as const,
+            stage: nextStage,
+            snoozed_until: snoozedUntil ?? rec.snoozed_until,
             last_synced_at: now,
+            messages: [
+              ...rec.messages,
+              {
+                id: `msg_reply_${Date.now()}`,
+                sender: "founder_sim" as const,
+                from: `${rec.founder_name} <inbound@${rec.startup_domain}>`,
+                to: rec.safe_to_email,
+                subject: `Re: ${rec.subject}`,
+                body: bodyByEvent[event],
+                timestamp: now,
+              },
+            ],
+          };
+
+          const triaged = classifyReplyIntent(nextRec);
+          return {
+            ...nextRec,
+            reply_intent: triaged.intent,
+            intent_reason: triaged.reason,
           };
         })
       );
-      toast.success(
-        event === "reply"
-          ? "Simulated founder reply captured."
-          : event === "bounce"
-          ? "Simulated 550 bounce signal logged."
-          : "Marked as Meeting Booked."
-      );
+
+      const toastLabels: Record<string, string> = {
+        reply: "Founder reply captured & classified.",
+        interested: "Interested reply captured — Woodpecker Smart Stop triggered.",
+        question: "Technical question classified in UniBox.",
+        not_now: "Later / deferment classified — snooze suggested.",
+        ooo: "Out-of-Office detected — sequence paused automatically.",
+        not_interested: "Opt-out logged — follow-ups permanently stopped.",
+        bounce: "550 bounce captured — follow-ups halted.",
+        meeting: "Marked as Meeting Booked.",
+      };
+      toast.success(toastLabels[event] || "Thread updated.");
     },
     []
   );
 
   const appendFollowUpToRecord = useCallback(
-    (recordId: string, followUp: { subject: string; body: string }) => {
+    (recordId: string, followUp: { subject: string; body: string }, stepId?: FollowUpStepId) => {
       setOutreachRecords((prev) =>
         prev.map((rec) => {
           if (rec.id !== recordId) return rec;
           const now = new Date().toISOString();
+          const prevSteps = rec.completed_followups ?? [];
+          const nextSteps =
+            stepId && !prevSteps.includes(stepId) ? [...prevSteps, stepId] : prevSteps;
           return {
             ...rec,
             stage: "Test Sent" as const,
+            snoozed_until: undefined,
+            completed_followups: nextSteps,
             last_synced_at: now,
             messages: [
               ...rec.messages,
@@ -757,7 +1004,68 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
           };
         })
       );
-      toast.success("Day +4 value bump logged safely in thread.");
+      toast.success("Conditional follow-up staged safely in thread.");
+    },
+    [candidate.email, userTestEmail]
+  );
+
+  const addThreadNote = useCallback((recordId: string, text: string) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setOutreachRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === recordId
+          ? {
+              ...rec,
+              internal_notes: [
+                ...(rec.internal_notes ?? []),
+                { id: `note_${Date.now()}`, text: clean, created_at: new Date().toISOString() },
+              ],
+            }
+          : rec
+      )
+    );
+    toast.success("Saved internal thread note.");
+  }, []);
+
+  const snoozeThread = useCallback((recordId: string, days: number | null) => {
+    const until =
+      days && days > 0 ? new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString() : undefined;
+    setOutreachRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === recordId ? { ...rec, snoozed_until: until } : rec
+      )
+    );
+    toast.success(days ? `Thread snoozed for ${days} day(s).` : "Snooze cleared.");
+  }, []);
+
+  const sendThreadReply = useCallback(
+    (recordId: string, bodyText: string) => {
+      const clean = bodyText.trim();
+      if (!clean) return;
+      setOutreachRecords((prev) =>
+        prev.map((rec) => {
+          if (rec.id !== recordId) return rec;
+          const now = new Date().toISOString();
+          return {
+            ...rec,
+            last_synced_at: now,
+            messages: [
+              ...rec.messages,
+              {
+                id: `msg_reply_out_${Date.now()}`,
+                sender: "candidate" as const,
+                from: candidate.email || userTestEmail,
+                to: rec.safe_to_email,
+                subject: rec.subject.startsWith("Re:") ? rec.subject : `Re: ${rec.subject}`,
+                body: clean,
+                timestamp: now,
+              },
+            ],
+          };
+        })
+      );
+      toast.success("Logged reply cleanly in conversation thread.");
     },
     [candidate.email, userTestEmail]
   );
@@ -816,7 +1124,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
                 {
                   id: `m2_${idx}`,
                   sender: "founder_sim",
-                  from: `${m.founder.name} (Safe Simulator) <test-reply@koda.local>`,
+                  from: `${m.founder.name} (Preview Reply) <test-reply@koda.local>`,
                   to: userTestEmail,
                   subject: `Re: ${subject}`,
                   body: `Thanks for keeping this concise. Mind sharing the repo or Loom? We're reviewing full-stack interns this week.`,
@@ -838,10 +1146,217 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     });
 
     setOutreachRecords((prev) => [...demo, ...prev]);
-    toast.success("Loaded 2 realistic Safe-Test demo threads.");
+    toast.success("Loaded 2 realistic preview outreach threads.");
   }, [rankedMatches, userTestEmail]);
 
+  const runDiscoveryPipeline = useCallback(
+    async (profileOverride?: CandidateProfile): Promise<boolean> => {
+      const profile = profileOverride ?? candidate;
+      setIsRunningPipeline(true);
+      try {
+        const res = await fetch("/api/discover-pipeline", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ candidate: profile }),
+        });
+        const data = (await res.json()) as {
+          verifications?: Record<string, EmailDiscoveryReport>;
+          summary?: {
+            startupsScanned: number;
+            suitableStartupsCount: number;
+            foundersMatched: number;
+            liveEmailsChecked: number;
+          };
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(data.error || "Discovery pipeline failed.");
+        }
+        if (data.verifications) {
+          setEmailReports((prev) => ({ ...prev, ...data.verifications }));
+        }
+        setHasEvaluatedPipeline(true);
+        setHasOnboarded(true);
+        try {
+          window.localStorage.setItem(STORAGE_KEYS.evaluated, "1");
+          window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
+        } catch {
+          // Ignore
+        }
+        const sum = data.summary;
+        toast.success(
+          sum
+            ? `Pipeline complete: ${sum.suitableStartupsCount} suitable startups · ${sum.foundersMatched} matched founders · ${sum.liveEmailsChecked} live DNS checks.`
+            : "Discovery pipeline completed."
+        );
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not run discovery pipeline.");
+        return false;
+      } finally {
+        setIsRunningPipeline(false);
+      }
+    },
+    [candidate]
+  );
+
+  const resetWorkspace = useCallback(() => {
+    setCandidate(EMPTY_CANDIDATE);
+    setHasEvaluatedPipeline(false);
+    setHasOnboarded(false);
+    setEmailReports({});
+    setOutreachRecords([]);
+    setSavedDrafts({});
+    setCampaigns([]);
+    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.evaluated);
+      window.localStorage.removeItem(STORAGE_KEYS.onboarded);
+      window.localStorage.removeItem(STORAGE_KEYS.candidate);
+      window.localStorage.removeItem(STORAGE_KEYS.emailReports);
+      window.localStorage.removeItem(STORAGE_KEYS.records);
+      window.localStorage.removeItem(STORAGE_KEYS.savedDrafts);
+      window.localStorage.removeItem(STORAGE_KEYS.campaigns);
+    } catch {
+      // Ignore
+    }
+    toast.success("Workspace reset to a clean state.");
+  }, []);
+
+  const setEmailReviewerDecision = useCallback(
+    (founderId: string, decision: ReviewerDecision) => {
+      const match = rankFoundersForCandidate(candidate, startups, founders).find(
+        (m) => m.founder.id === founderId
+      );
+      setEmailReports((prev) => {
+        const current = prev[founderId] ?? (match ? buildBaselineEmailReport(match) : null);
+        if (!current) return prev;
+        return {
+          ...prev,
+          [founderId]: applyReviewerDecision(current, decision),
+        };
+      });
+      toast.success(
+        decision === "rejected"
+          ? "Address marked REJECTED by reviewer."
+          : decision === "approved"
+            ? "Evidence approved for outreach review."
+            : "Reviewer decision reset to pending."
+      );
+    },
+    [candidate, startups, founders]
+  );
+
+  const saveEmailDraft = useCallback((draft: Omit<SavedEmailDraft, "updated_at">) => {
+    const next: SavedEmailDraft = {
+      ...draft,
+      updated_at: new Date().toISOString(),
+    };
+    setSavedDrafts((prev) => ({ ...prev, [draft.founder_id]: next }));
+    toast.success("Draft saved to your workspace.");
+  }, []);
+
+  const toggleDraftReviewed = useCallback((founderId: string) => {
+    setSavedDrafts((prev) => {
+      const existing = prev[founderId];
+      if (!existing) return prev;
+      const nextState = !existing.reviewed;
+      toast.success(nextState ? "Marked draft as reviewed." : "Marked draft as unreviewed.");
+      return {
+        ...prev,
+        [founderId]: {
+          ...existing,
+          reviewed: nextState,
+          updated_at: new Date().toISOString(),
+        },
+      };
+    });
+  }, []);
+
+  const verifyFounderEmail = useCallback(
+    async (match: MatchResult): Promise<EmailDiscoveryReport | null> => {
+      const startedAt = Date.now();
+      setIsVerifyingEmails(true);
+      try {
+        const res = await fetch("/api/verify-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            founderId: match.founder.id,
+            founderName: match.founder.name,
+            startupName: match.startup.name,
+            domain: match.startup.domain,
+            stage: match.startup.stage,
+            publicHookUrl: match.founder.public_hook_url,
+            fallbackPattern: match.founder.inferred_email_pattern,
+          }),
+        });
+        const data = (await res.json()) as { reports?: EmailDiscoveryReport[]; error?: string };
+        if (!res.ok || !data.reports?.[0]) {
+          throw new Error(data.error || "Verification request failed.");
+        }
+        const report = data.reports[0];
+        setEmailReports((prev) => ({ ...prev, [report.founder_id]: report }));
+        toast.success(
+          `${match.startup.name}: ${report.confidence_level} confidence (${report.confidence_score}/100) via ${report.discovery_method.replace(/_/g, " ")}`
+        );
+        return report;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Live verification failed.");
+        return null;
+      } finally {
+        await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.discoveryPath);
+        setIsVerifyingEmails(false);
+      }
+    },
+    []
+  );
+
+  const verifyTopSample = useCallback(async (matches: MatchResult[]) => {
+    const batch = matches.slice(0, 5);
+    if (batch.length === 0) return;
+    const startedAt = Date.now();
+    setIsVerifyingEmails(true);
+    try {
+      const res = await fetch("/api/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targets: batch.map((m) => ({
+            founderId: m.founder.id,
+            founderName: m.founder.name,
+            startupName: m.startup.name,
+            domain: m.startup.domain,
+            stage: m.startup.stage,
+            publicHookUrl: m.founder.public_hook_url,
+            fallbackPattern: m.founder.inferred_email_pattern,
+          })),
+        }),
+      });
+      const data = (await res.json()) as { reports?: EmailDiscoveryReport[]; error?: string };
+      if (!res.ok || !Array.isArray(data.reports)) {
+        throw new Error(data.error || "Batch verification failed.");
+      }
+      setEmailReports((prev) => {
+        const next = { ...prev };
+        for (const r of data.reports!) {
+          next[r.founder_id] = r;
+        }
+        return next;
+      });
+      toast.success(
+        `Live DNS + public pattern verification complete across ${data.reports.length} founders.`
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Live sample verification failed.");
+    } finally {
+      await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.discoveryPath);
+      setIsVerifyingEmails(false);
+    }
+  }, []);
+
   const syncInboxReplies = useCallback(async () => {
+    const startedAt = Date.now();
     setIsSyncingReplies(true);
     try {
       const res = await fetch("/api/outreach/sync", {
@@ -877,6 +1392,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     } catch {
       toast.error("Could not poll OAuth threads.");
     } finally {
+      await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.sculpturalSpinnerSm);
       setIsSyncingReplies(false);
     }
   }, [outreachRecords]);
@@ -901,6 +1417,10 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       isParsingCv,
       hasOnboarded,
       markOnboarded,
+      hasEvaluatedPipeline,
+      isRunningPipeline,
+      runDiscoveryPipeline,
+      resetWorkspace,
       authUser,
       signIn,
       signUp,
@@ -925,10 +1445,21 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       sendSafeOutreach,
       simulateThreadEvent,
       appendFollowUpToRecord,
+      addThreadNote,
+      snoozeThread,
+      sendThreadReply,
       seedDemoThreads,
       isSyncingReplies,
       syncInboxReplies,
       updateRecordStage,
+      emailReports,
+      isVerifyingEmails,
+      verifyFounderEmail,
+      verifyTopSample,
+      setEmailReviewerDecision,
+      savedDrafts,
+      saveEmailDraft,
+      toggleDraftReviewed,
     }),
     [
       theme,
@@ -948,6 +1479,10 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       isParsingCv,
       hasOnboarded,
       markOnboarded,
+      hasEvaluatedPipeline,
+      isRunningPipeline,
+      runDiscoveryPipeline,
+      resetWorkspace,
       authUser,
       signIn,
       signUp,
@@ -971,10 +1506,21 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       sendSafeOutreach,
       simulateThreadEvent,
       appendFollowUpToRecord,
+      addThreadNote,
+      snoozeThread,
+      sendThreadReply,
       seedDemoThreads,
       isSyncingReplies,
       syncInboxReplies,
       updateRecordStage,
+      emailReports,
+      isVerifyingEmails,
+      verifyFounderEmail,
+      verifyTopSample,
+      setEmailReviewerDecision,
+      savedDrafts,
+      saveEmailDraft,
+      toggleDraftReviewed,
     ]
   );
 

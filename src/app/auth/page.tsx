@@ -19,10 +19,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { KodaLogo } from "@/components/brand/KodaLogo";
+import { KodaWordmarkReveal } from "@/components/motion/KodaLoaders";
 import { BRAND } from "@/config/brand";
-import startupsRaw from "@/data/startups.json";
-import foundersRaw from "@/data/founders.json";
-import type { Startup } from "@/types/domain";
 
 const TopographicStrataScene = dynamic(
   () =>
@@ -91,9 +89,6 @@ function AuthPageInner() {
     }
   }, [searchParams, mode, router]);
 
-  const startups = startupsRaw as Startup[];
-  const liveAtsCount = useMemo(() => startups.filter((s) => Boolean(s.ats_source)).length, [startups]);
-
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setResetSent(false);
@@ -111,17 +106,66 @@ function AuthPageInner() {
     return score;
   }, [password]);
 
+  const resetLocalWorkspaceForFreshSignup = (sessionName: string, sessionEmail: string) => {
+    try {
+      const keysToRemove = [
+        "koda_candidate_v1",
+        "koda_candidate_v2",
+        "koda_onboarded_v2",
+        "koda_outreach_records_v1",
+        "koda_outreach_records_v2",
+        "koda_test_email_v2",
+        "koda_evaluated_v1",
+        "koda_email_reports_v1",
+        "koda_saved_drafts_v1",
+        "koda_campaigns_v1",
+        "koda_evaluated_v3",
+        "koda_onboarded_v3",
+        "koda_email_reports_v3",
+        "koda_outreach_records_v3",
+        "koda_saved_drafts_v3",
+        "koda_campaigns_v3",
+      ];
+      for (const key of keysToRemove) {
+        window.localStorage.removeItem(key);
+      }
+      window.localStorage.setItem(
+        "koda_candidate_v3",
+        JSON.stringify({
+          id: "cand_user",
+          name: sessionName,
+          email: sessionEmail,
+          headline: "",
+          education: [],
+          past_companies: [],
+          skills: [],
+          interests: [],
+          proof_of_work: [],
+          target_cities: ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Remote"],
+          target_stages: ["Pre-Seed", "Seed", "Series A"],
+          answers: { excitingProblems: "", proudBuild: "", idealRole: "" },
+        })
+      );
+    } catch {
+      // Ignore storage access errors in strict incognito modes
+    }
+  };
+
   const persistLocalSession = (
     sessionName: string,
     sessionEmail: string,
-    provider: "google" | "email" = "email"
+    provider: "google" | "email" = "email",
+    freshSignup = false
   ) => {
     try {
       window.localStorage.setItem(
         "koda_auth_user_v1",
         JSON.stringify({ name: sessionName, email: sessionEmail, provider })
       );
-      window.localStorage.setItem("koda_test_email_v2", sessionEmail);
+      window.localStorage.setItem("koda_test_email_v3", sessionEmail);
+      if (freshSignup) {
+        resetLocalWorkspaceForFreshSignup(sessionName, sessionEmail);
+      }
     } catch {
       // Ignore storage access errors in strict incognito sessions
     }
@@ -153,9 +197,9 @@ function AuthPageInner() {
         toast.error("Enter your full name, valid email, and at least 6 characters.");
         return;
       }
-      persistLocalSession(name.trim(), email.trim());
-      toast.success(`Welcome to ${BRAND.name}. Let's parse your CV.`);
-      router.push("/app/onboarding");
+      persistLocalSession(name.trim(), email.trim(), "email", true);
+      toast.success(`Welcome to ${BRAND.name}. Upload your CV to start discovery.`);
+      router.push("/app");
       return;
     }
 
@@ -219,40 +263,33 @@ function AuthPageInner() {
 
         <div className="relative z-10 pointer-events-none my-12 lg:my-auto max-w-md space-y-6">
           <span className="font-mono-hud text-[11px] uppercase tracking-[0.22em] text-[#1f5e5b] block">
-            WORKSPACE ACCESS · INTERACTIVE STRATA
+            WELCOME TO {BRAND.name.toUpperCase()}
           </span>
           <h1 className="text-[34px] sm:text-[46px] font-light leading-[1.06] tracking-[-0.03em] text-[#1e2421]">
-            Reach Indian founders with{" "}
-            <span className="font-serif-editorial italic text-[#c65d3b]">verifiable</span> signal.
+            Find founders worth{" "}
+            <span className="font-serif-editorial italic text-[#c65d3b]">talking to</span>.
           </h1>
           <p className="text-[15px] leading-[1.65] text-[#4e5852]">
-            Parse your CV locally, rank active startups across live Ashby, Greenhouse &amp; Lever
-            boards, and draft grounded cold outreach protected by Safe Test Routing.
+            {BRAND.tagline}
           </p>
 
           <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#1e2421]/[0.14]">
             <div>
-              <div className="text-[24px] font-light tabular-nums text-[#1e2421]">
-                {startups.length}
-              </div>
-              <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#4e5852]">
-                STARTUPS
+              <div className="font-mono-hud text-[12px] font-medium text-[#1e2421]">01 · CV</div>
+              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] mt-1">
+                EXTRACT FACTS
               </div>
             </div>
             <div>
-              <div className="text-[24px] font-light tabular-nums text-[#c65d3b]">
-                {foundersRaw.length}
-              </div>
-              <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#4e5852]">
-                FOUNDERS
+              <div className="font-mono-hud text-[12px] font-medium text-[#c65d3b]">02 · MATCH</div>
+              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] mt-1">
+                DOMAIN &amp; ROLES
               </div>
             </div>
             <div>
-              <div className="text-[24px] font-light tabular-nums text-[#1f5e5b]">
-                {liveAtsCount}
-              </div>
-              <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#4e5852]">
-                LIVE ATS
+              <div className="font-mono-hud text-[12px] font-medium text-[#1f5e5b]">03 · PROVE</div>
+              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] mt-1">
+                REVIEW &amp; SEND
               </div>
             </div>
           </div>
@@ -260,7 +297,7 @@ function AuthPageInner() {
 
         <div className="relative z-10 pointer-events-none flex items-center gap-2 font-mono-hud text-[11px] text-[#4e5852]">
           <ShieldCheck className="w-4 h-4 text-[#1f5e5b]" />
-          <span>SAFE_ASSIGNMENT_MODE=true · Founders are never emailed in testing</span>
+          <span>Fresh workspace · Resume-driven discovery &amp; evidence-first outreach</span>
         </div>
       </aside>
 
@@ -438,7 +475,7 @@ function AuthPageInner() {
                         <input
                           type="text"
                           required
-                          placeholder="Aarav Mehta"
+                          placeholder="Your full name"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] pl-10 pr-3.5 py-2.5 text-[14px] text-[#1e2421] focus:outline-none focus:border-[#1f5e5b]"
@@ -601,8 +638,8 @@ export default function AuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f8f4ec] text-[#1e2421] flex items-center justify-center font-mono-hud text-[12px] uppercase tracking-[0.2em]">
-          Loading {BRAND.name} Auth...
+        <div className="min-h-screen bg-[#f8f4ec] text-[#1e2421] flex items-center justify-center px-6">
+          <KodaWordmarkReveal tone="light" loop label={`LOADING ${BRAND.name.toUpperCase()} AUTH`} />
         </div>
       }
     >

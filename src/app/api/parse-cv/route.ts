@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   try {
     const contentType = req.headers.get("content-type") || "";
     let rawText = "";
-    let engine = "text-deterministic";
+    let engine = "text-structured";
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
@@ -26,9 +26,9 @@ export async function POST(req: Request) {
         const lowerName = file.name.toLowerCase();
         if (file.type === "application/pdf" || lowerName.endsWith(".pdf")) {
           const arrayBuffer = await file.arrayBuffer();
-          const result = await extractText(new Uint8Array(arrayBuffer), { mergePages: true });
-          rawText = Array.isArray(result.text) ? result.text.join("\n") : String(result.text || "");
-          engine = "unpdf-deterministic";
+          const result = await extractText(new Uint8Array(arrayBuffer), { mergePages: false });
+          rawText = Array.isArray(result.text) ? result.text.join("\n\n") : String(result.text || "");
+          engine = "unpdf-structured";
         } else if (
           file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
           lowerName.endsWith(".docx")
@@ -36,10 +36,10 @@ export async function POST(req: Request) {
           const arrayBuffer = await file.arrayBuffer();
           const docxRes = await mammoth.extractRawText({ buffer: Buffer.from(arrayBuffer) });
           rawText = docxRes.value || "";
-          engine = "mammoth-docx-deterministic";
+          engine = "mammoth-docx-structured";
         } else {
           rawText = await file.text();
-          engine = "text-deterministic";
+          engine = "text-structured";
         }
       }
 
