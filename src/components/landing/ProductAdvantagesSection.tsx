@@ -277,15 +277,15 @@ export function ProductAdvantagesSection() {
         <GlassAdvantageCard
           index={2}
           title="Verified Reach & Follow-Ups"
-          outcome="8 honest email statuses, automatic reply triage, and follow-ups that stop on reply."
+          outcome="8 honest email statuses, 7-intent reply triage, and human-reviewed Day +3/+7/+14 follow-up drafts with Smart-Stop."
           badge="shield"
           statA={{ value: "8", label: "Email Statuses" }}
-          statB={{ value: "3", label: "Adaptive Steps" }}
+          statB={{ value: "3", label: "Staged Drafts" }}
           gradient="radial-gradient(125% 105% at 85% 0%, #688265 0%, #202e23 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#dce5d8]">
             <span>DELIVERABILITY + TRIAGE</span>
-            <span>AUTO-STOP GUARD</span>
+            <span>SMART-STOP GUARD</span>
           </div>
           <div className="space-y-2 text-[11px] my-auto">
             <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
@@ -293,12 +293,12 @@ export function ProductAdvantagesSection() {
               <span className="font-mono-hud text-[#a8bba3]">DOMAIN_VALID</span>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
-              <span className="text-[#f8f4ec]/80">Day +3 / +7 / +14 Follow-Ups</span>
+              <span className="text-[#f8f4ec]/80">Day +3 / +7 / +14 Drafts</span>
               <span className="font-mono-hud text-[#f3b39b]">SMART STOP</span>
             </div>
           </div>
           <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
-            Halts automatically on reply, OOO, or bounce
+            Stages reviewable nudges; halts on reply, OOO, or bounce
           </div>
         </GlassAdvantageCard>
       </div>

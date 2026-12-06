@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { readOAuthToken, refreshAccessTokenIfNeeded } from "@/lib/oauth-session";
 import { buildSafeTestPayload } from "@/lib/safe-send";
+import { hasHeaderInjection, PRIVATE_NO_STORE_HEADERS } from "@/lib/security";
 import type { OAuthProvider } from "@/types/domain";
+
+const ALLOWED_PROVIDERS = new Set<OAuthProvider>(["simulator", "gmail", "outlook"]);
 
 function encodeMimeBase64Url(params: { to: string; subject: string; body: string }): string {
   const mime = [
@@ -19,13 +22,41 @@ function encodeMimeBase64Url(params: { to: string; subject: string; body: string
 export async function POST(req: Request) {
   try {
     const reqBody = await req.json();
-    const provider = (reqBody?.provider || "simulator") as OAuthProvider;
+    const rawProvider = String(reqBody?.provider || "simulator");
+    if (!ALLOWED_PROVIDERS.has(rawProvider as OAuthProvider)) {
+      return NextResponse.json(
+        { error: "Unsupported outreach provider." },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+    const provider = rawProvider as OAuthProvider;
     const founderName = String(reqBody?.founderName || "");
     const startupName = String(reqBody?.startupName || "");
     const startupDomain = String(reqBody?.startupDomain || "");
     const subject = String(reqBody?.subject || "");
     const body = String(reqBody?.body || "");
     const requestedTestEmail = String(reqBody?.userTestEmail || "");
+
+    // GUARD crlf-header-guard (S08)
+    if (
+      hasHeaderInjection(subject) ||
+      hasHeaderInjection(founderName) ||
+      hasHeaderInjection(startupName) ||
+      hasHeaderInjection(startupDomain) ||
+      hasHeaderInjection(requestedTestEmail)
+    ) {
+      return NextResponse.json(
+        { error: "Control characters or header line breaks are not allowed." },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+    if (subject.length > 200 || body.length > 10_000) {
+      return NextResponse.json(
+        { error: "Subject or body exceeds maximum permitted length." },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+    // END GUARD crlf-header-guard
 
     if (provider === "gmail") {
       const stored = await readOAuthToken("gmail");
@@ -69,15 +100,18 @@ export async function POST(req: Request) {
       }
 
       const sent = (await sendRes.json()) as { id: string; threadId: string };
-      return NextResponse.json({
-        provider: "gmail",
-        safeTo: safe.to,
-        subject: safe.subject,
-        body: safe.body,
-        messageId: sent.id,
-        threadId: sent.threadId,
-        sentAt: new Date().toISOString(),
-      });
+      return NextResponse.json(
+        {
+          provider: "gmail",
+          safeTo: safe.to,
+          subject: safe.subject,
+          body: safe.body,
+          messageId: sent.id,
+          threadId: sent.threadId,
+          sentAt: new Date().toISOString(),
+        },
+        { headers: PRIVATE_NO_STORE_HEADERS }
+      );
     }
 
     if (provider === "outlook") {
@@ -137,15 +171,18 @@ export async function POST(req: Request) {
         );
       }
 
-      return NextResponse.json({
-        provider: "outlook",
-        safeTo: safe.to,
-        subject: safe.subject,
-        body: safe.body,
-        messageId: draft.id,
-        threadId: draft.conversationId,
-        sentAt: new Date().toISOString(),
-      });
+      return NextResponse.json(
+        {
+          provider: "outlook",
+          safeTo: safe.to,
+          subject: safe.subject,
+          body: safe.body,
+          messageId: draft.id,
+          threadId: draft.conversationId,
+          sentAt: new Date().toISOString(),
+        },
+        { headers: PRIVATE_NO_STORE_HEADERS }
+      );
     }
 
     const safe = buildSafeTestPayload({
@@ -157,17 +194,23 @@ export async function POST(req: Request) {
       body,
     });
 
-    return NextResponse.json({
-      provider: "simulator",
-      safeTo: safe.to,
-      subject: safe.subject,
-      body: safe.body,
-      messageId: `sim_msg_${Date.now()}`,
-      threadId: `sim_thr_${Date.now()}`,
-      sentAt: new Date().toISOString(),
-    });
+    return NextResponse.json(
+      {
+        provider: "simulator",
+        safeTo: safe.to,
+        subject: safe.subject,
+        body: safe.body,
+        messageId: `sim_msg_${Date.now()}`,
+        threadId: `sim_thr_${Date.now()}`,
+        sentAt: new Date().toISOString(),
+      },
+      { headers: PRIVATE_NO_STORE_HEADERS }
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Safe send failed.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json(
+      { error: message },
+      { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+    );
   }
 }

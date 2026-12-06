@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: "What happens after I send my first message to a founder?",
-    a: `${BRAND.name} logs the thread into your structured Outreach Inbox, classifies founder replies automatically, and stages conditional Day +3, Day +7, and Day +14 follow-ups that stop immediately if they respond or bounce.`,
+    a: `${BRAND.name} logs the thread into your structured Outreach Inbox, classifies founder replies across 7 intents in preview mode or optional OAuth inbox sync, and stages human-reviewed Day +3, Day +7, and Day +14 follow-up drafts that stop immediately if they respond or bounce.`,
   },
   {
     q: `How does ${BRAND.name} know which Indian startups are actually hiring right now?`,
@@ -153,9 +153,9 @@ export function LightEditorialChapters() {
 
           <p className="mx-auto max-w-[580px] text-[16px] sm:text-[18px] leading-[1.65] text-[#4e5852]">
             We are finalizing student-friendly and builder tiers for {BRAND.name}. While plans are
-            under planning, every stage — structured CV intelligence, live startup discovery,
-            source-verified email personalization, 8 honest email statuses, and Smart-Stop
-            follow-ups — runs free locally with zero required API keys.
+            under planning, every implemented stage — structured CV intelligence, live startup
+            discovery, source-verified email drafts, 8 honest email statuses, and human-reviewed
+            Smart-Stop follow-ups — runs free with zero required API keys.
           </p>
 
           <div className="mx-auto max-w-[740px] koda-ivory-surface rounded-2xl p-6 text-left grid grid-cols-1 sm:grid-cols-3 gap-6">

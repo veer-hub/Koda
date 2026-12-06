@@ -13,6 +13,7 @@ import type {
   ResearchSourceType,
   Startup,
 } from "@/types/domain";
+import { sanitizePromptInput, validatePublicHostname } from "@/lib/security";
 import { normalizeToken } from "@/lib/utils";
 
 const LANGUAGE_TOKENS = new Set([
@@ -374,17 +375,19 @@ export function buildCandidateIntelligence(
  * Fetches optional live official company homepage metadata in read-only mode (2.2s timeout)
  * to confirm current product positioning from Priority #1 source (Official Website).
  */
+// GUARD ssrf-homepage-fetch (S11)
 async function fetchOfficialHomepageSummary(domain: string): Promise<{
   title?: string;
   description?: string;
   url: string;
 } | null> {
-  if (!domain || !domain.includes(".")) return null;
-  const targetUrl = `https://${domain}`;
+  const hostCheck = validatePublicHostname(domain);
+  if (!hostCheck.ok) return null;
+  const targetUrl = `https://${hostCheck.hostname}`;
   try {
     const res = await fetch(targetUrl, {
       method: "GET",
-      redirect: "follow",
+      redirect: "manual",
       headers: {
         "User-Agent": "KODA-Research-Verifier/1.0 (+public-read-only)",
         Accept: "text/html",
@@ -568,23 +571,27 @@ export async function buildFounderIntelligence(
   });
 
   // 6. Optional candidate-supplied additional verified research notes
+  // GUARD prompt-injection-research (S14)
   if (options?.additionalResearch?.trim()) {
-    const cleanExtra = options.additionalResearch.trim();
-    const extraFinding: FounderResearchFinding = {
-      id: `user_research_${startup.id}`,
-      category: "founder_statement",
-      information: cleanExtra,
-      source_url: officialSiteUrl,
-      source_type: "other_public",
-      source_priority: SOURCE_PRIORITY_MAP.other_public,
-      date_accessed: accessedAt,
-      is_recent: true,
-      verified_hiring: false,
-      confidence: "Strongly supported",
-    };
-    findings.push(extraFinding);
-    founderPublicStatements.push(extraFinding);
+    const cleanExtra = sanitizePromptInput(options.additionalResearch, 1500);
+    if (cleanExtra) {
+      const extraFinding: FounderResearchFinding = {
+        id: `user_research_${startup.id}`,
+        category: "founder_statement",
+        information: cleanExtra,
+        source_url: officialSiteUrl,
+        source_type: "other_public",
+        source_priority: SOURCE_PRIORITY_MAP.other_public,
+        date_accessed: accessedAt,
+        is_recent: true,
+        verified_hiring: false,
+        confidence: "Strongly supported",
+      };
+      findings.push(extraFinding);
+      founderPublicStatements.push(extraFinding);
+    }
   }
+  // END GUARD prompt-injection-research
 
   // Strict priority ordering (1 -> 7)
   findings.sort((a, b) => a.source_priority - b.source_priority);

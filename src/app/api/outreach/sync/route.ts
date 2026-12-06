@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { readOAuthToken, refreshAccessTokenIfNeeded } from "@/lib/oauth-session";
+import { PRIVATE_NO_STORE_HEADERS } from "@/lib/security";
 import type { OutreachRecord, OutreachStage } from "@/types/domain";
 
 interface SyncRequestItem {
@@ -10,10 +11,31 @@ interface SyncRequestItem {
   stage: OutreachStage;
 }
 
+const SAFE_THREAD_ID_RE = /^[A-Za-z0-9_=+-]{1,200}$/;
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const records = (body?.records || []) as SyncRequestItem[];
+    const rawRecords = body?.records;
+
+    // GUARD odata-thread-id-guard (S08)
+    if (!Array.isArray(rawRecords) || rawRecords.length > 50) {
+      return NextResponse.json(
+        { error: "records must be an array of at most 50 items." },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
+    const records = rawRecords as SyncRequestItem[];
+    for (const rec of records) {
+      if (rec?.thread_id !== undefined && !SAFE_THREAD_ID_RE.test(String(rec.thread_id))) {
+        return NextResponse.json(
+          { error: "Invalid thread_id format." },
+          { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+        );
+      }
+    }
+    // END GUARD odata-thread-id-guard
 
     const gmailStored = await readOAuthToken("gmail");
     const outlookStored = await readOAuthToken("outlook");
@@ -88,17 +110,23 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({
-      syncedCount: updates.length,
-      updates,
-      timestamp: new Date().toISOString(),
-    } as {
-      syncedCount: number;
-      updates: Array<{ id: string; stage: OutreachRecord["stage"]; snippet?: string; syncedAt: string }>;
-      timestamp: string;
-    });
+    return NextResponse.json(
+      {
+        syncedCount: updates.length,
+        updates,
+        timestamp: new Date().toISOString(),
+      } as {
+        syncedCount: number;
+        updates: Array<{ id: string; stage: OutreachRecord["stage"]; snippet?: string; syncedAt: string }>;
+        timestamp: string;
+      },
+      { headers: PRIVATE_NO_STORE_HEADERS }
+    );
   } catch (err) {
     console.error("Inbox sync error:", err);
-    return NextResponse.json({ error: "Failed to sync replies." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to sync replies." },
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
+    );
   }
 }

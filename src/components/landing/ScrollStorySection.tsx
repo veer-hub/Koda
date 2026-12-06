@@ -104,7 +104,7 @@ const SCENE_CARDS = [
   {
     title: "04 · Honest Email Verification",
     caption:
-      "Multi-layer verification checks syntax, live DNS MX/SPF/DMARC & public records—saving an 8-field audit trail so you never mistake unconfirmed guesses for verified addresses.",
+      "Multi-layer checks inspect syntax, live DNS MX/SPF/DMARC & public records—saving an 8-field audit trail so domain mail setup is never mistaken for a confirmed mailbox.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
         <radialGradient id="g4" cx="25%" cy="80%" r="85%">
@@ -129,7 +129,7 @@ const SCENE_CARDS = [
   {
     title: "05 · Replies & Smart Follow-Ups",
     caption:
-      "Manage every founder thread in one clean inbox with 7-intent automatic reply triage, one-click replies, and Day +3/+7/+14 follow-ups that stop the instant they reply.",
+      "Manage founder threads in one clean inbox with 7-intent reply triage (local preview & optional OAuth sync) and human-reviewed Day +3/+7/+14 follow-up drafts that stop on reply or bounce.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
         <linearGradient id="g5" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -140,18 +140,18 @@ const SCENE_CARDS = [
       </defs>
       <rect width="960" height="640" fill="url(#g5)"/>
       <rect x="64" y="76" width="832" height="488" rx="26" fill="#f8f4ec" fill-opacity="0.97"/>
-      <text x="112" y="138" fill="#c65d3b" font-family="monospace" font-size="16" letter-spacing="3.5">STAGE 05 · REPLY TRIAGE + SMART FOLLOW-UPS</text>
-      <text x="112" y="206" fill="#1e2421" font-family="sans-serif" font-size="44" font-weight="400">Reply -&gt; Auto-Stop</text>
-      <text x="112" y="254" fill="#4e5852" font-family="sans-serif" font-size="22">Classifies replies, pauses on Out-of-Office, and halts sequences on response.</text>
+      <text x="112" y="138" fill="#c65d3b" font-family="monospace" font-size="16" letter-spacing="3.5">STAGE 05 · REPLY TRIAGE + STAGED FOLLOW-UPS</text>
+      <text x="112" y="206" fill="#1e2421" font-family="sans-serif" font-size="44" font-weight="400">Reply -&gt; Smart Stop</text>
+      <text x="112" y="254" fill="#4e5852" font-family="sans-serif" font-size="22">Classifies replies in preview/OAuth sync and halts staged follow-ups on response.</text>
       <rect x="112" y="294" width="224" height="106" rx="14" fill="#efe9dc"/>
       <text x="136" y="346" fill="#1e2421" font-family="sans-serif" font-size="30" font-weight="500">7 Intents</text>
       <text x="136" y="378" fill="#4e5852" font-family="monospace" font-size="14">REPLY TRIAGE</text>
       <rect x="364" y="294" width="224" height="106" rx="14" fill="#efe9dc"/>
-      <text x="388" y="346" fill="#c65d3b" font-family="sans-serif" font-size="30" font-weight="500">3 Steps</text>
+      <text x="388" y="346" fill="#c65d3b" font-family="sans-serif" font-size="30" font-weight="500">3 Drafts</text>
       <text x="388" y="378" fill="#4e5852" font-family="monospace" font-size="14">DAY +3/+7/+14</text>
       <rect x="616" y="294" width="224" height="106" rx="14" fill="#efe9dc"/>
-      <text x="640" y="346" fill="#1f5e5b" font-family="sans-serif" font-size="30" font-weight="500">Auto-Stop</text>
-      <text x="640" y="378" fill="#4e5852" font-family="monospace" font-size="14">ZERO SPAM GUARD</text>
+      <text x="640" y="346" fill="#1f5e5b" font-family="sans-serif" font-size="30" font-weight="500">Smart Stop</text>
+      <text x="640" y="378" fill="#4e5852" font-family="monospace" font-size="14">REVIEW-FIRST GUARD</text>
       <rect x="112" y="438" width="328" height="62" rx="31" fill="#132b2c"/>
       <text x="150" y="476" fill="#f8f4ec" font-family="sans-serif" font-size="21" font-weight="500">Start With Your Resume -&gt;</text>
     </svg>`),

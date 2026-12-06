@@ -103,7 +103,7 @@ interface KodaContextValue {
   createCampaign: (input: Omit<CampaignItem, "id" | "createdAt">) => CampaignItem;
   toggleCampaignStatus: (id: string) => void;
   deleteCampaign: (id: string) => void;
-  loadSampleCandidate: (id: string) => void;
+  loadSampleCandidate: (id?: string) => void;
   parseCvFile: (file: File) => Promise<boolean>;
   parseCvText: (rawText: string) => Promise<boolean>;
   rankedMatches: MatchResult[];
@@ -173,6 +173,106 @@ const EMPTY_CANDIDATE: CandidateProfile = {
   target_stages: ["Pre-Seed", "Seed", "Series A"],
   answers: { excitingProblems: "", proudBuild: "", idealRole: "" },
 };
+
+const SAMPLE_DEMO_CANDIDATE: CandidateProfile = {
+  id: "cand_sample_demo",
+  name: "Sample Builder (Preview)",
+  email: "builder.preview@example.invalid",
+  headline: "Full-Stack TypeScript, Next.js & Real-Time AI Infrastructure",
+  education: ["B.Tech Computer Science"],
+  past_companies: ["Early-Stage Product Engineering"],
+  skills: [
+    "TypeScript",
+    "Next.js",
+    "React",
+    "Python",
+    "WebRTC",
+    "WebSockets",
+    "LLM Agents",
+    "PostgreSQL",
+  ],
+  interests: ["Voice AI", "Developer Tools", "AI Agents", "Fintech Infrastructure"],
+  proof_of_work: [
+    {
+      id: "pow_sample_01",
+      title: "Low-Latency Streaming Pipeline",
+      metric:
+        "Cut real-time audio & event streaming latency by 42% (480ms -> 275ms) using TypeScript + WebSockets",
+      stack: ["TypeScript", "Next.js", "WebRTC", "WebSockets"],
+    },
+    {
+      id: "pow_sample_02",
+      title: "Agent Tool Telemetry Runner",
+      metric:
+        "Benchmarked multi-step tool calling across 120 regression prompts with zero silent schema failures",
+      stack: ["Python", "PostgreSQL", "LLM Agents"],
+    },
+  ],
+  target_cities: ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Remote"],
+  target_stages: ["Pre-Seed", "Seed", "Series A", "Series B+"],
+  answers: {
+    excitingProblems: "Low-latency voice agents, developer tooling, and reliable observability",
+    proudBuild: "Built a sub-300ms WebRTC + Next.js streaming pipeline with automated latency checks",
+    idealRole: "Founding / Full-Stack AI Engineer at Seed or Series A",
+  },
+};
+
+const VAULT_PREFIX = "koda_vault_v1:";
+
+interface WorkspaceVaultSnapshot {
+  candidate: CandidateProfile;
+  cvEngineLabel: string;
+  hasOnboarded: boolean;
+  hasEvaluatedPipeline: boolean;
+  outreachRecords: OutreachRecord[];
+  campaigns: CampaignItem[];
+  emailReports: Record<string, EmailDiscoveryReport>;
+  savedDrafts: Record<string, SavedEmailDraft>;
+  userTestEmail: string;
+  updatedAt: string;
+}
+
+function getVaultKey(email?: string | null): string {
+  const norm = email?.trim().toLowerCase();
+  return `${VAULT_PREFIX}${norm || "guest"}`;
+}
+
+function readWorkspaceVault(email?: string | null): WorkspaceVaultSnapshot | null {
+  try {
+    const raw = window.localStorage.getItem(getVaultKey(email));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<WorkspaceVaultSnapshot>;
+    if (!parsed || typeof parsed !== "object" || !parsed.candidate) return null;
+    return {
+      candidate: parsed.candidate,
+      cvEngineLabel:
+        typeof parsed.cvEngineLabel === "string"
+          ? parsed.cvEngineLabel
+          : "Saved workspace profile",
+      hasOnboarded: Boolean(parsed.hasOnboarded),
+      hasEvaluatedPipeline: Boolean(parsed.hasEvaluatedPipeline),
+      outreachRecords: Array.isArray(parsed.outreachRecords) ? parsed.outreachRecords : [],
+      campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
+      emailReports:
+        parsed.emailReports && typeof parsed.emailReports === "object" ? parsed.emailReports : {},
+      savedDrafts:
+        parsed.savedDrafts && typeof parsed.savedDrafts === "object" ? parsed.savedDrafts : {},
+      userTestEmail:
+        typeof parsed.userTestEmail === "string" ? parsed.userTestEmail : "candidate.test@example.com",
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeWorkspaceVault(email: string | null | undefined, snap: WorkspaceVaultSnapshot): void {
+  try {
+    window.localStorage.setItem(getVaultKey(email), JSON.stringify(snap));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
 
 const DEFAULT_OAUTH_STATUS: OAuthStatusState = {
   safeAssignmentMode: true,
@@ -381,6 +481,60 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     }
   }, [savedDrafts]);
 
+  // Continuously mirror workspace data into the active account/guest vault so refresh & sign-out never lose work
+  useEffect(() => {
+    if (!hasHydratedRef.current || isLegacySampleCandidate(candidate)) return;
+    writeWorkspaceVault(authUser?.email ?? null, {
+      candidate,
+      cvEngineLabel,
+      hasOnboarded,
+      hasEvaluatedPipeline,
+      outreachRecords,
+      campaigns,
+      emailReports,
+      savedDrafts,
+      userTestEmail,
+      updatedAt: new Date().toISOString(),
+    });
+  }, [
+    authUser,
+    candidate,
+    cvEngineLabel,
+    hasOnboarded,
+    hasEvaluatedPipeline,
+    outreachRecords,
+    campaigns,
+    emailReports,
+    savedDrafts,
+    userTestEmail,
+  ]);
+
+  const applyVaultSnapshot = useCallback((snap: WorkspaceVaultSnapshot) => {
+    setCandidate(snap.candidate);
+    setCvEngineLabel(snap.cvEngineLabel);
+    setHasOnboarded(snap.hasOnboarded);
+    setHasEvaluatedPipeline(snap.hasEvaluatedPipeline);
+    setOutreachRecords(snap.outreachRecords);
+    setCampaigns(snap.campaigns);
+    setEmailReports(snap.emailReports);
+    setSavedDrafts(snap.savedDrafts);
+    setUserTestEmailState(snap.userTestEmail);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(snap.candidate));
+      window.localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(snap.outreachRecords));
+      window.localStorage.setItem(STORAGE_KEYS.campaigns, JSON.stringify(snap.campaigns));
+      window.localStorage.setItem(STORAGE_KEYS.emailReports, JSON.stringify(snap.emailReports));
+      window.localStorage.setItem(STORAGE_KEYS.savedDrafts, JSON.stringify(snap.savedDrafts));
+      window.localStorage.setItem(STORAGE_KEYS.testEmail, snap.userTestEmail);
+      if (snap.hasOnboarded) window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
+      else window.localStorage.removeItem(STORAGE_KEYS.onboarded);
+      if (snap.hasEvaluatedPipeline) window.localStorage.setItem(STORAGE_KEYS.evaluated, "1");
+      else window.localStorage.removeItem(STORAGE_KEYS.evaluated);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const markOnboarded = useCallback(() => {
     setHasOnboarded(true);
     try {
@@ -390,82 +544,114 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const signUp = useCallback((input: { name: string; email: string }) => {
-    const cleanUser: AuthUser = {
-      name: input.name.trim() || input.email.split("@")[0],
-      email: input.email.trim(),
-    };
-    const freshProfile: CandidateProfile = {
-      ...EMPTY_CANDIDATE,
-      name: cleanUser.name,
-      email: cleanUser.email,
-    };
-    setAuthUser(cleanUser);
-    setCandidate(freshProfile);
-    setHasEvaluatedPipeline(false);
-    setHasOnboarded(false);
-    setOutreachRecords([]);
-    setEmailReports({});
-    setSavedDrafts({});
-    setCampaigns([]);
-    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
-    setUserTestEmailState(cleanUser.email);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(cleanUser));
-      window.localStorage.setItem(STORAGE_KEYS.testEmail, cleanUser.email);
-      window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(freshProfile));
-      window.localStorage.removeItem(STORAGE_KEYS.evaluated);
-      window.localStorage.removeItem(STORAGE_KEYS.onboarded);
-      window.localStorage.removeItem(STORAGE_KEYS.emailReports);
-      window.localStorage.removeItem(STORAGE_KEYS.records);
-      window.localStorage.removeItem(STORAGE_KEYS.savedDrafts);
-      window.localStorage.removeItem(STORAGE_KEYS.campaigns);
-    } catch {
-      // Ignore
-    }
-  }, []);
+  const signUp = useCallback(
+    (input: { name: string; email: string }) => {
+      const cleanUser: AuthUser = {
+        name: input.name.trim() || input.email.split("@")[0],
+        email: input.email.trim(),
+      };
+      const existingVault = readWorkspaceVault(cleanUser.email);
+      setAuthUser(cleanUser);
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(cleanUser));
+      } catch {
+        // Ignore
+      }
+      if (existingVault) {
+        applyVaultSnapshot(existingVault);
+        return;
+      }
+      const freshProfile: CandidateProfile = {
+        ...EMPTY_CANDIDATE,
+        name: cleanUser.name,
+        email: cleanUser.email,
+      };
+      const initialSnap: WorkspaceVaultSnapshot = {
+        candidate: freshProfile,
+        cvEngineLabel: "Fresh profile — upload your PDF/DOCX resume or fill in your background",
+        hasOnboarded: false,
+        hasEvaluatedPipeline: false,
+        outreachRecords: [],
+        campaigns: [],
+        emailReports: {},
+        savedDrafts: {},
+        userTestEmail: cleanUser.email,
+        updatedAt: new Date().toISOString(),
+      };
+      applyVaultSnapshot(initialSnap);
+      writeWorkspaceVault(cleanUser.email, initialSnap);
+    },
+    [applyVaultSnapshot]
+  );
 
-  const signIn = useCallback((input: { email: string; name?: string }) => {
-    const cleanEmail = input.email.trim();
-    const cleanName = input.name?.trim() || cleanEmail.split("@")[0] || "Builder";
-    const cleanUser: AuthUser = { name: cleanName, email: cleanEmail };
-    setAuthUser(cleanUser);
-    setUserTestEmailState((curr) =>
-      curr === "candidate.test@example.com" ? cleanEmail : curr
-    );
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(cleanUser));
-    } catch {
-      // Ignore
-    }
-  }, []);
+  const signIn = useCallback(
+    (input: { email: string; name?: string }) => {
+      const cleanEmail = input.email.trim();
+      const cleanName = input.name?.trim() || cleanEmail.split("@")[0] || "Builder";
+      const cleanUser: AuthUser = { name: cleanName, email: cleanEmail };
+      setAuthUser(cleanUser);
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(cleanUser));
+      } catch {
+        // Ignore
+      }
+      const existingVault = readWorkspaceVault(cleanEmail);
+      if (existingVault) {
+        applyVaultSnapshot(existingVault);
+      } else {
+        setUserTestEmailState((curr) =>
+          curr === "candidate.test@example.com" ? cleanEmail : curr
+        );
+      }
+    },
+    [applyVaultSnapshot]
+  );
 
   const signOut = useCallback(() => {
+    const signingOutEmail = authUser?.email;
+    if (signingOutEmail) {
+      writeWorkspaceVault(signingOutEmail, {
+        candidate,
+        cvEngineLabel,
+        hasOnboarded,
+        hasEvaluatedPipeline,
+        outreachRecords,
+        campaigns,
+        emailReports,
+        savedDrafts,
+        userTestEmail,
+        updatedAt: new Date().toISOString(),
+      });
+    }
     setAuthUser(null);
-    setCandidate(EMPTY_CANDIDATE);
-    setHasEvaluatedPipeline(false);
-    setHasOnboarded(false);
-    setEmailReports({});
-    setOutreachRecords([]);
-    setSavedDrafts({});
-    setCampaigns([]);
-    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
     try {
       window.localStorage.removeItem(STORAGE_KEYS.authUser);
-      window.localStorage.removeItem(STORAGE_KEYS.evaluated);
-      window.localStorage.removeItem(STORAGE_KEYS.onboarded);
-      window.localStorage.removeItem(STORAGE_KEYS.candidate);
-      window.localStorage.removeItem(STORAGE_KEYS.emailReports);
-      window.localStorage.removeItem(STORAGE_KEYS.records);
-      window.localStorage.removeItem(STORAGE_KEYS.savedDrafts);
-      window.localStorage.removeItem(STORAGE_KEYS.campaigns);
-      window.localStorage.removeItem(STORAGE_KEYS.testEmail);
     } catch {
       // Ignore
     }
+    const guestVault = readWorkspaceVault(null);
+    if (guestVault) {
+      applyVaultSnapshot(guestVault);
+    }
     void fetch("/api/auth/session", { method: "DELETE" }).catch(() => undefined);
-    toast.success("Signed out of workspace session.");
-  }, []);
+    toast.success(
+      signingOutEmail
+        ? `Signed out. Workspace data for ${signingOutEmail} remains saved in this browser.`
+        : "Signed out of active session. Workspace data stays saved locally."
+    );
+  }, [
+    authUser,
+    applyVaultSnapshot,
+    candidate,
+    cvEngineLabel,
+    emailReports,
+    hasEvaluatedPipeline,
+    hasOnboarded,
+    outreachRecords,
+    campaigns,
+    savedDrafts,
+    userTestEmail,
+  ]);
 
   const createCampaign = useCallback((input: Omit<CampaignItem, "id" | "createdAt">) => {
     const next: CampaignItem = {
@@ -709,7 +895,18 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const loadSampleCandidate = useCallback(() => {
-    toast.info("Upload your own PDF or DOCX resume to evaluate your background.");
+    setCandidate(SAMPLE_DEMO_CANDIDATE);
+    setHasOnboarded(true);
+    setHasEvaluatedPipeline(true);
+    setCvEngineLabel("Interactive Sample Demo Profile (upload your own CV anytime)");
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(SAMPLE_DEMO_CANDIDATE));
+      window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
+      window.localStorage.setItem(STORAGE_KEYS.evaluated, "1");
+    } catch {
+      // Ignore
+    }
+    toast.success("Loaded interactive sample workspace. Upload your own CV anytime to replace it.");
   }, []);
 
   const parseCvFile = useCallback(async (file: File) => {

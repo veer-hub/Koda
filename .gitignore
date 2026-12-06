@@ -25,3 +25,7 @@ npm-debug.log*
 
 # local assignment reference PDFs
 *.pdf
+
+# .pre-ship-red-team/ run artifacts
+.pre-ship-red-team/*/.env
+.pre-ship-red-team/*/captures/

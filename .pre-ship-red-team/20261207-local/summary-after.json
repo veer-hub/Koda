@@ -1,0 +1,67 @@
+{
+  "phase": "after",
+  "groups": {
+    "g1": {
+      "s01": {
+        "cronStatus": 503,
+        "cronBodyPreview": "{\"error\":\"CRON_SECRET is not configured on this server.\"}",
+        "anonMutateStatus": 400,
+        "anonMutateBodyPreview": "{\"error\":\"Internal, loopback, or reserved domain names are blocked.\"}",
+        "forgedSessionStatus": 200,
+        "forgedSessionBody": "{\"googleConfigured\":false,\"user\":null}",
+        "capture": "captures/group-1/after-s01-anonymous-access.json"
+      }
+    },
+    "g2": {
+      "s05": {
+        "founderSendStatus": 400,
+        "founderSendBody": "{\"error\":\"SAFE_ASSIGNMENT_MODE blocked send: test recipient cannot belong to founder domain (sarvam.ai).\"}",
+        "cronDirectStatus": 503,
+        "capture": "captures/group-2/after-s05-direct-bypass.json"
+      },
+      "s08": {
+        "crlfSendStatus": 400,
+        "nullOversizeCvStatus": 400,
+        "odataSyncStatus": 400,
+        "capture": "captures/group-2/after-s08-boundary-input.json"
+      },
+      "s09": {
+        "hostHeaderStatus": 307,
+        "hostHeaderLocation": "http://localhost:3000/auth?mode=login&google_status=not_configured",
+        "forwardHostStatus": 307,
+        "forwardHostLocation": "http://localhost:3000/?oauth_error=google_not_configured#tracker",
+        "queryPayloadLocation": "http://localhost:3099/auth?mode=login&google_status=not_configured",
+        "capture": "captures/group-2/after-s09-open-redirect.json"
+      }
+    },
+    "g3": {
+      "s10": {
+        "cspPresent": true,
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "DENY",
+        "xssStoreStatus": 400,
+        "xssPersistedName": "{\"error\":\"HTML markup or script payloads are not allowed in startup fields.\"}",
+        "capture": "captures/group-3/after-s10-xss-csp.json"
+      },
+      "s11": {
+        "verifyLoopbackStatus": 400,
+        "trackCustomSsrfStatus": 400,
+        "trackAwsMetaStatus": 400,
+        "mockHitsCount": 0,
+        "mockHits": [],
+        "capture": "captures/group-3/after-s11-ssrf.json"
+      },
+      "s12": {
+        "sessionCacheControl": "no-store, private, max-age=0",
+        "oauthCacheControl": "no-store, private, max-age=0",
+        "capture": "captures/group-3/after-s12-cache-headers.json"
+      },
+      "s14": {
+        "status": 200,
+        "findingsHasComment": false,
+        "draftBody": "Hi Pratyush,\n\nReading your public notes on your path from AI4Bharat into Sarvam AI made Sarvam AI's direction around full-stack sovereign Indic foundation models, voice agents, and enterprise AI infrastructure stand out right away.\n\nThat resonated because in Realtime Streaming Service (TypeScript, WebRTC, Next.js), I cut audio latency 35% (400ms -> 260ms) with WebRTC—very similar ground to what you're tackling at Sarvam AI.\n\nGiven my hands-on work across TypeScript and Python, I believe I could contribute meaningfully to Sarvam AI's sub-300ms WebRTC voice streaming efforts—especially around turning prototypes into dependable production systems.\n\nWould it make sense to connect for 10 minutes this week?\n\nBest,\ng3a Builder\ng3a@test.invalid",
+        "capture": "captures/group-3/after-s14-prompt-injection.json"
+      }
+    }
+  }
+}

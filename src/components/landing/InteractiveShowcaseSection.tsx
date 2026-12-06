@@ -93,7 +93,7 @@ export function InteractiveShowcaseSection() {
         <div className="grid grid-cols-1 lg:grid-cols-[0.55fr_0.45fr] gap-6 items-end">
           <div className="space-y-3">
             <span className="font-mono-hud text-[11px] uppercase tracking-[0.22em] text-[#1f5e5b] block">
-              07 / INTERACTIVE PRODUCT DEMONSTRATION
+              07 / INTERACTIVE PRODUCT PREVIEW · NO SIGN-IN REQUIRED
             </span>
             <h2 className="text-[34px] sm:text-[48px] font-light tracking-[-0.03em] leading-[1.06] text-[#1e2421]">
               Experience the workspace{" "}
@@ -103,14 +103,14 @@ export function InteractiveShowcaseSection() {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <p className="text-[15px] text-[#4e5852] max-w-sm leading-[1.6]">
-              Click any real founder below, inspect compatibility breakdowns, switch outreach angles,
-              or edit the live draft directly.
+              Click any startup founder below, inspect fit scores, switch outreach angles, or launch
+              the full interactive workspace without signing in.
             </p>
             <Link
-              href="/app"
+              href="/app?demo=sample"
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#c65d3b] hover:text-[#ad4c2d] transition-colors shrink-0"
             >
-              <span>Open Full Workspace</span>
+              <span>Open Interactive Workspace Demo</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>

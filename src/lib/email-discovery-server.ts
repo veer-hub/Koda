@@ -1,5 +1,7 @@
 import dns from "node:dns/promises";
 import net from "node:net";
+import { validatePublicHostname } from "@/lib/security";
+import { assertPublicDnsResolution, safeExternalFetch } from "@/lib/security-server";
 import type {
   EmailDiscoveryMethod,
   EmailDiscoveryReport,
@@ -254,9 +256,9 @@ async function scanPublicDomainPages(
 
   const settled = await Promise.allSettled(
     urls.map(async (url) => {
-      const res = await fetch(url, {
+      const res = await safeExternalFetch(url, {
         headers: { "User-Agent": "koda-public-signal-verifier/1.0" },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        timeoutMs: TIMEOUT_MS,
       });
       if (!res.ok) return { url, text: "" };
       const html = await res.text();
@@ -366,7 +368,14 @@ export async function runLiveEmailDiscovery(params: {
   publicHookUrl: string;
   fallbackPattern?: string;
 }): Promise<EmailDiscoveryReport> {
-  const domain = params.domain.trim().toLowerCase().replace(/^www\./, "");
+  // GUARD ssrf-domain-guard (S11)
+  const hostCheck = validatePublicHostname(params.domain.replace(/^www\./i, ""));
+  if (!hostCheck.ok) {
+    throw new Error(hostCheck.error);
+  }
+  await assertPublicDnsResolution(hostCheck.hostname);
+  const domain = hostCheck.hostname;
+  // END GUARD ssrf-domain-guard
 
   const [dnsInfo, webScan, ghScan] = await Promise.all([
     inspectLiveDns(domain),

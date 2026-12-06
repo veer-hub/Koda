@@ -165,10 +165,35 @@ function AuthPageInner() {
     freshSignup = false
   ) => {
     try {
+      const normalized = sessionEmail.trim().toLowerCase();
       window.localStorage.setItem(
         "koda_auth_user_v1",
         JSON.stringify({ name: sessionName, email: sessionEmail, provider })
       );
+      const existingVaultRaw = window.localStorage.getItem(`koda_vault_v1:${normalized}`);
+      if (existingVaultRaw) {
+        const snap = JSON.parse(existingVaultRaw) as {
+          candidate?: unknown;
+          hasOnboarded?: boolean;
+          hasEvaluatedPipeline?: boolean;
+          outreachRecords?: unknown;
+          campaigns?: unknown;
+          emailReports?: unknown;
+          savedDrafts?: unknown;
+          userTestEmail?: string;
+        };
+        if (snap.candidate) {
+          window.localStorage.setItem("koda_candidate_v3", JSON.stringify(snap.candidate));
+        }
+        window.localStorage.setItem("koda_outreach_records_v3", JSON.stringify(snap.outreachRecords ?? []));
+        window.localStorage.setItem("koda_campaigns_v3", JSON.stringify(snap.campaigns ?? []));
+        window.localStorage.setItem("koda_email_reports_v3", JSON.stringify(snap.emailReports ?? {}));
+        window.localStorage.setItem("koda_saved_drafts_v3", JSON.stringify(snap.savedDrafts ?? {}));
+        window.localStorage.setItem("koda_test_email_v3", snap.userTestEmail || sessionEmail);
+        if (snap.hasOnboarded) window.localStorage.setItem("koda_onboarded_v3", "1");
+        if (snap.hasEvaluatedPipeline) window.localStorage.setItem("koda_evaluated_v3", "1");
+        return;
+      }
       window.localStorage.setItem("koda_test_email_v3", sessionEmail);
       if (freshSignup) {
         resetLocalWorkspaceForFreshSignup(sessionName, sessionEmail);

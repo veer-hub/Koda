@@ -4,11 +4,16 @@ Koda helps internship and full-time engineering/product candidates go from CV up
 
 ## Core Capabilities
 
-1. **Add Your Background (`/`)**: Upload any PDF resume (`unpdf` server parser), paste resume text, or load a 1-click candidate persona. Edit extracted skills and inspect verified Proof-of-Work anchors in real time.
-2. **Find the Right People**: Deterministic **60/40 scorer** (60 pts active hiring need + skill/proof overlap; 40 pts alumni/ex-company/city/stage warmth) across 48 Indian startups & 63 founders, plus **Sync Live ATS Signals** (Ashby, Greenhouse, Lever public boards) and **Track Custom Startup** with live DNS MX check.
-3. **Profile View (Dossier)**: Concierge founder dossier with vertical hiring-need timeline, clickable evidence links, product audit observations, and read-only DNS MX/SPF/DMARC deliverability fingerprint.
-4. **Review & Send Emails**: 3 grounded outreach angles (`Company Need`, `Product Audit`, `Shared Context`) with interactive phrase-to-fact highlighting, live Pre-Send Quality Linter (word count, cliché blocker, required citations), proof-of-work injection, RFC-822 `.eml` export, and Safe Test Send.
-5. **Track Outreach**: Pipeline CRM (`Drafted -> Test Sent -> Follow-up Due -> Replied / Bounced / Meeting Booked`) supporting the zero-key Safe Simulator as well as optional Gmail & Microsoft Outlook PKCE OAuth, reply/bounce simulation, and Day +4 value-bump generation.
+1. **Add Your Background (`/app/onboarding`)**: Upload any PDF/DOCX resume (`unpdf` / `mammoth` server parser), paste resume text, or click **Try Interactive Sample Workspace** / **Load Sample Profile** for an instant non-destructive demo. Edit extracted skills and inspect Proof-of-Work anchors in real time.
+2. **Find the Right People (`/app/discover` & `/app/database`)**: Deterministic **60/40 scorer** across 48 Indian startups & 63 founder profiles, plus **Sync Live ATS Signals** (Ashby, Greenhouse, Lever public boards) and **Track Custom Startup** with live DNS MX check.
+3. **Honest Email Verification & Audit Trail**: Explicitly separates MX mail provider identification (`Google Workspace`, `Microsoft 365`, `Zoho`) from confirmed mailbox existence across 8 verification statuses (`Published`, `Provider Identified`, `Pattern Inferred`, `Domain Valid`, `SMTP Accepted`, `Provider Verified`, `Unknown`, `Invalid`).
+4. **Profile View & Email Personalization (`/app/dossier/[id]` & `/app/compose`)**: Concierge founder dossier with source URLs and DNS fingerprint, plus 3 grounded outreach approaches (`Direct & Concise`, `Technical & Project-Focused`, `Research-Led & Conversational`) with phrase-to-fact highlighting and anti-AI quality linting.
+5. **Track Outreach (`/app/crm`)**: Outreach Inbox supporting local Safe Simulator preview as well as optional Gmail & Microsoft Outlook PKCE OAuth, 7-intent reply triage, and human-reviewed Day +3/+7/+14 Smart-Stop follow-up drafts.
+
+## Storage & Persistence Architecture
+
+- **Workspace Persistence (Browser Local Storage Vaults)**: Candidate profiles, saved drafts, email audit reports, campaigns, and outreach CRM records persist in browser `localStorage` per-account vaults across page refreshes, reloads, and sign-out/sign-in cycles.
+- **Directory Storage (`Seeded + Live Sync` vs Optional `Supabase`)**: By default, the startup & founder directory runs from the bundled curated dataset (`src/data/startups.json` + `src/data/founders.json`) enriched in memory by live ATS/DNS sync. Configure `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (see `supabase/schema.sql`) to enable server-side Supabase PostgreSQL persistence for directory snapshots.
 
 ## Zero-Key Safety & Setup
 

@@ -866,13 +866,49 @@ export function extractProofOfWorkFromText(
   return deduped;
 }
 
+// GUARD redos-email-regex (S08)
+function extractFirstEmailLinear(text: string): string {
+  const localCharRe = /^[A-Za-z0-9._%+-]$/;
+  const domainCharRe = /^[A-Za-z0-9.-]$/;
+  let searchFrom = 0;
+  while (searchFrom < text.length) {
+    const at = text.indexOf("@", searchFrom);
+    if (at === -1) return "";
+    let start = at - 1;
+    let stepsLeft = 0;
+    while (start >= 0 && stepsLeft < 64 && localCharRe.test(text[start])) {
+      start -= 1;
+      stepsLeft += 1;
+    }
+    const local = text.slice(start + 1, at);
+    let end = at + 1;
+    let stepsRight = 0;
+    while (end < text.length && stepsRight < 253 && domainCharRe.test(text[end])) {
+      end += 1;
+      stepsRight += 1;
+    }
+    const domain = text.slice(at + 1, end);
+    if (
+      local.length >= 1 &&
+      domain.length >= 4 &&
+      domain.includes(".") &&
+      /\.[A-Za-z]{2,24}$/.test(domain)
+    ) {
+      return `${local}@${domain}`;
+    }
+    searchFrom = at + 1;
+  }
+  return "";
+}
+// END GUARD redos-email-regex
+
 export function parseCvTextDeterministic(rawText: string): CandidateProfile {
   const lines = rawText
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
 
-  const emailMatch = rawText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  const email = extractFirstEmailLinear(rawText);
   const firstLine = lines[0] || "Candidate Profile";
   const inferredName =
     firstLine.length <= 45 && !firstLine.includes("@") && !/resume|curriculum/i.test(firstLine)
@@ -897,7 +933,7 @@ export function parseCvTextDeterministic(rawText: string): CandidateProfile {
   return {
     id: `cand_${Date.now()}`,
     name: inferredName,
-    email: emailMatch ? emailMatch[0] : "",
+    email,
     headline:
       skills.length > 0
         ? `Builder • ${skills.slice(0, 5).join(", ")}`

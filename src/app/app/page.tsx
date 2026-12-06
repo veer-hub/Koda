@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -39,8 +39,18 @@ export default function WorkspaceOverviewPage() {
     emailReports,
     savedDrafts,
     candidate,
+    loadSampleCandidate,
     resetWorkspace,
   } = useKoda();
+
+  useEffect(() => {
+    if (typeof window === "undefined" || hasEvaluatedPipeline) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "sample") {
+      loadSampleCandidate("demo");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [hasEvaluatedPipeline, loadSampleCandidate]);
 
   const suitableMatches = useMemo(
     () => rankedMatches.filter((m) => m.hasSuitableOpening),
@@ -95,8 +105,8 @@ export default function WorkspaceOverviewPage() {
               you.
             </h2>
             <p className="text-[15px] leading-[1.65] text-[#4e5852]">
-              {BRAND.tagline} No generic startup lists or pre-loaded demo data—every match and email
-              is computed directly from your extracted background and goals.
+              {BRAND.tagline} Starts fresh by default—upload your own resume, or load our optional
+              interactive sample profile to explore matches and email workflows immediately.
             </p>
           </div>
 
@@ -109,6 +119,15 @@ export default function WorkspaceOverviewPage() {
               <span>Upload CV or Add Profile</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
+
+            <button
+              type="button"
+              onClick={() => loadSampleCandidate("demo")}
+              className="inline-flex items-center gap-2 rounded-full border border-[#1f5e5b]/30 bg-[#dce5d8]/65 hover:bg-[#dce5d8] px-5 py-3 text-[13.5px] font-medium text-[#132b2c] transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-[#c65d3b]" />
+              <span>Try Interactive Sample Workspace</span>
+            </button>
 
             <Link
               href="/app/database"
@@ -172,8 +191,13 @@ export default function WorkspaceOverviewPage() {
       {/* Evaluated Candidate Summary Bar */}
       <div className="rounded-2xl border border-[#1f5e5b]/25 bg-[linear-gradient(110deg,rgba(220,229,216,0.45),rgba(253,251,247,0.92)_58%,rgba(198,93,59,0.08))] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#1f5e5b]">
-            ACTIVE PROFILE EVALUATION · {candidate.name || "BUILDER"}
+          <div className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#1f5e5b] flex flex-wrap items-center gap-2">
+            <span>ACTIVE PROFILE EVALUATION · {candidate.name || "BUILDER"}</span>
+            {candidate.id === "cand_sample_demo" && (
+              <span className="rounded-full bg-[#c65d3b]/15 text-[#c65d3b] px-2 py-0.5 text-[9.5px]">
+                INTERACTIVE SAMPLE MODE
+              </span>
+            )}
           </div>
           <h2 className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] text-[#1e2421]">
             Matched {suitableMatches.length} founders across {suitableStartupsCount} startups with

@@ -46,15 +46,29 @@ export function createPkcePair() {
   return { code_verifier, code_challenge, state };
 }
 
+// GUARD open-redirect-origin (S09)
+const SAFE_LOCAL_HOST_RE = /^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/i;
+
 export function getAppBaseUrl(req?: Request): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
   if (req) {
-    const url = new URL(req.url);
-    return `${url.protocol}//${url.host}`;
+    try {
+      const reqUrl = new URL(req.url);
+      const headerHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+      if (headerHost && !SAFE_LOCAL_HOST_RE.test(headerHost.trim())) {
+        return "http://localhost:3000";
+      }
+      if (SAFE_LOCAL_HOST_RE.test(reqUrl.host) && (reqUrl.protocol === "http:" || reqUrl.protocol === "https:")) {
+        return `${reqUrl.protocol}//${reqUrl.host}`;
+      }
+    } catch {
+      return "http://localhost:3000";
+    }
   }
   return "http://localhost:3000";
 }
+// END GUARD open-redirect-origin
 
 export async function readOAuthToken(provider: "gmail" | "outlook"): Promise<OAuthTokenBundle | null> {
   const cookieStore = await cookies();

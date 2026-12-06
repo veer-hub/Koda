@@ -168,7 +168,7 @@ export function ManifestoSection() {
                 {liveAtsCount}
               </div>
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#4e5852] mt-1">
-                LIVE CAREER BOARDS
+                INDEXED CAREER BOARDS
               </div>
             </div>
           </div>

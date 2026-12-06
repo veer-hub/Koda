@@ -33,6 +33,7 @@ export default function OnboardingPage() {
     cvEngineLabel,
     isParsingCv,
     isRunningPipeline,
+    loadSampleCandidate,
     parseCvFile,
     parseCvText,
     runDiscoveryPipeline,
@@ -312,6 +313,13 @@ export default function OnboardingPage() {
               {candidate.skills.length} SKILLS · {candidate.education.length} EDU ·{" "}
               {candidate.past_companies.length} TEAMS · {candidate.proof_of_work.length} PROOF ITEMS
             </span>
+            <button
+              type="button"
+              onClick={() => loadSampleCandidate("demo")}
+              className="rounded-full border border-[#1f5e5b]/30 bg-[#dce5d8]/60 px-3 py-1 text-[10.5px] font-medium text-[#132b2c] hover:bg-[#dce5d8] transition-colors cursor-pointer"
+            >
+              Load Sample Profile to Preview
+            </button>
             <button
               type="button"
               onClick={resetWorkspace}

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getLiveSnapshot } from "@/lib/live-store";
 import { rankFoundersForCandidate } from "@/lib/matcher";
 import { lintOutreachEmail } from "@/lib/email-linter";
+import { PRIVATE_NO_STORE_HEADERS, validatePublicHostname } from "@/lib/security";
+import { assertPublicDnsResolution } from "@/lib/security-server";
 import {
   regenerateEmailParagraph,
   runPersonalizationPipeline,
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
     if (!candidate || !founderId) {
       return NextResponse.json(
         { error: "Missing candidate profile or founderId." },
-        { status: 400 }
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
@@ -80,7 +82,21 @@ export async function POST(req: Request) {
     const match = ranked.find((r) => r.founder.id === founderId);
 
     if (!match) {
-      return NextResponse.json({ error: "Founder not found." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Founder not found." },
+        { status: 404, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
+    let safeToFetchLive = false;
+    const hostCheck = validatePublicHostname(match.startup.domain);
+    if (hostCheck.ok) {
+      try {
+        await assertPublicDnsResolution(hostCheck.hostname);
+        safeToFetchLive = true;
+      } catch {
+        safeToFetchLive = false;
+      }
     }
 
     const tone = mapVoiceTone(body?.tone ? String(body.tone) : undefined);
@@ -140,7 +156,7 @@ export async function POST(req: Request) {
       customInstruction,
       additionalResearch,
       variationSeed,
-      fetchLivePublicPages: !regen,
+      fetchLivePublicPages: !regen && safeToFetchLive,
       llmOverride: regen ? undefined : llmOverride,
     });
 
@@ -210,9 +226,12 @@ export async function POST(req: Request) {
         })
       : null;
 
-    return NextResponse.json({ pipeline, draft, lint });
+    return NextResponse.json({ pipeline, draft, lint }, { headers: PRIVATE_NO_STORE_HEADERS });
   } catch (err) {
     console.error("Email generation error:", err);
-    return NextResponse.json({ error: "Failed to generate email draft." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to generate email draft." },
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
+    );
   }
 }

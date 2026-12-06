@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export type DealCard = {
   /** The card's face. It fills the card, so size type with container units (cqw) if you like. It's drawn twice:
@@ -141,6 +141,7 @@ export function CardDeal({
 }: Props) {
   const section = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
   const settings = useRef({
     columns,
     aspect,
@@ -151,10 +152,15 @@ export function CardDeal({
   });
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
     settings.current = { columns, aspect, length, curl, headroom, footroom };
   });
 
   useEffect(() => {
+    if (!mounted) return;
     const sec = section.current;
     const pane = panel.current;
     if (!sec || !pane) return;
@@ -376,7 +382,7 @@ export function CardDeal({
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("mouseleave", onLeave);
     };
-  }, [cards.length]);
+  }, [cards.length, mounted]);
 
   return (
     <section
@@ -410,31 +416,34 @@ export function CardDeal({
               "radial-gradient(circle 34vmax at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--tint) 85%, #f8f4ec) 0%, color-mix(in srgb, var(--tint) 38%, transparent) 38%, transparent 70%)",
           }}
         />
-        <div
-          className="pointer-events-none absolute top-1/2 left-1/2 h-0 w-0 [transform-style:preserve-3d]"
-          aria-hidden="true"
-        >
-          {cards.map((card, i) => (
-            <div
-              key={i}
-              data-card
-              className="absolute top-0 left-0 will-change-transform [transform-style:preserve-3d]"
-              style={{ visibility: "hidden" }}
-            >
-              <div data-strips className="absolute inset-0 [transform-style:preserve-3d]">
-                <Strip card={card} side={1} k={0} />
-                <Strip card={card} side={-1} k={0} />
-              </div>
+        {mounted && (
+          <div
+            className="pointer-events-none absolute top-1/2 left-1/2 h-0 w-0 [transform-style:preserve-3d]"
+            aria-hidden="true"
+            inert
+          >
+            {cards.map((card, i) => (
               <div
-                data-flat
-                className="absolute inset-0 overflow-hidden border border-[#1e2421]/10 shadow-sm"
-                style={{ borderRadius: "var(--radius)", visibility: "hidden" }}
+                key={i}
+                data-card
+                className="absolute top-0 left-0 will-change-transform [transform-style:preserve-3d]"
+                style={{ visibility: "hidden" }}
               >
-                <Face card={card} />
+                <div data-strips className="absolute inset-0 [transform-style:preserve-3d]">
+                  <Strip card={card} side={1} k={0} />
+                  <Strip card={card} side={-1} k={0} />
+                </div>
+                <div
+                  data-flat
+                  className="absolute inset-0 overflow-hidden border border-[#1e2421]/10 shadow-sm"
+                  style={{ borderRadius: "var(--radius)", visibility: "hidden" }}
+                >
+                  <Face card={card} />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
         <ul className="sr-only">
           {cards.map((c, i) => (
             <li key={i}>{c.label}</li>

@@ -1,3 +1,5 @@
+import { hasHeaderInjection } from "@/lib/security";
+
 export interface SafeSendInput {
   requestedTo?: string;
   userTestEmail: string;
@@ -23,6 +25,19 @@ export function isSafeAssignmentMode(): boolean {
 export function buildSafeTestPayload(input: SafeSendInput): SafeSendPayload {
   const safeMode = isSafeAssignmentMode();
   const cleanTestEmail = input.userTestEmail.trim();
+
+  // GUARD crlf-header-guard (S08)
+  if (
+    hasHeaderInjection(cleanTestEmail) ||
+    hasHeaderInjection(input.subject) ||
+    hasHeaderInjection(input.founderName) ||
+    hasHeaderInjection(input.startupName) ||
+    hasHeaderInjection(input.startupDomain) ||
+    (input.requestedTo && hasHeaderInjection(input.requestedTo))
+  ) {
+    throw new Error("Invalid newline or control character in email header fields.");
+  }
+  // END GUARD crlf-header-guard
 
   if (!cleanTestEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanTestEmail)) {
     throw new Error("A valid personal test email address is required for safe sending.");

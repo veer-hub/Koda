@@ -21,15 +21,15 @@ const CRM_MILESTONES = [
   {
     index: "03",
     title: "Smart Reply Inbox",
-    line: "Auto-sorts every founder reply into Interested, Question, Later, Out-of-Office, or Bounce with one-click responses.",
+    line: "Sorts founder replies into 7 intents (Interested, Question, Later, OOO, Bounce) across local preview & optional OAuth inbox sync.",
     tag: "7-Intent Reply Triage",
     Icon: MailCheck,
   },
   {
     index: "04",
     title: "Smart-Stop Follow-Ups",
-    line: "Stages timely Day +3, Day +7, and Day +14 follow-ups that stop immediately the moment a founder replies or bounces.",
-    tag: "Auto-Stop Protection",
+    line: "Stages human-reviewed Day +3, Day +7, and Day +14 follow-up drafts with a Smart-Stop guard on any reply or bounce.",
+    tag: "Human-Reviewed Cadence",
     Icon: Clock,
   },
 ];
@@ -49,12 +49,18 @@ const CRM_CARDS: DealCard[] = CRM_MILESTONES.map((item) => {
           </div>
 
           <div className="space-y-[2cqw]">
-            <h3 className="text-[8.2cqw] leading-[1.02] font-light tracking-[-0.03em]">
+            <div
+              role="presentation"
+              className="text-[8.2cqw] leading-[1.02] font-light tracking-[-0.03em]"
+            >
               {item.title}
-            </h3>
-            <p className="max-w-[82%] text-[3.7cqw] leading-[1.4] text-[var(--deal-mute,#4e5852)]">
+            </div>
+            <div
+              role="presentation"
+              className="max-w-[82%] text-[3.7cqw] leading-[1.4] text-[var(--deal-mute,#4e5852)]"
+            >
               {item.line}
-            </p>
+            </div>
           </div>
 
           <div className="font-mono-hud text-[3.2cqw] uppercase tracking-[0.14em] text-[var(--deal-mute,#1f5e5b)]">
