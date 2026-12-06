@@ -1,0 +1,1569 @@
+[
+  {
+    "id": "f_sarvam_vivek",
+    "startup_id": "sarvam-ai",
+    "name": "Vivek Raghavan",
+    "role": "Co-Founder",
+    "education": [
+      "IIT Delhi",
+      "Carnegie Mellon University"
+    ],
+    "past_companies": [
+      "EkStep Foundation",
+      "UIDAI (Aadhaar)"
+    ],
+    "themes_and_interests": [
+      "Indic LLMs",
+      "Voice AI",
+      "Digital Public Infrastructure"
+    ],
+    "public_hook": "Spoke on building sovereign Indic foundation models and sub-300ms voice AI at IndiaAI & Sarvam AI keynotes.",
+    "public_hook_url": "https://www.sarvam.ai/blog",
+    "inferred_email_pattern": "{first}@sarvam.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_sarvam_pratyush",
+    "startup_id": "sarvam-ai",
+    "name": "Pratyush Kumar",
+    "role": "Co-Founder",
+    "education": [
+      "IIT Bombay",
+      "ETH Zurich"
+    ],
+    "past_companies": [
+      "AI4Bharat",
+      "IIT Madras",
+      "Microsoft Research"
+    ],
+    "themes_and_interests": [
+      "Indic LLMs",
+      "Open Source",
+      "Speech Systems"
+    ],
+    "public_hook": "Co-founded AI4Bharat and led open-source Indic NLP/speech benchmarks before Sarvam AI.",
+    "public_hook_url": "https://www.sarvam.ai/blog",
+    "inferred_email_pattern": "{first}@sarvam.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_smallest_sudarshan",
+    "startup_id": "smallest-ai",
+    "name": "Sudarshan Kamath",
+    "role": "Founder & CEO",
+    "education": [
+      "IIT Guwahati"
+    ],
+    "past_companies": [
+      "Bosch",
+      "Vymo"
+    ],
+    "themes_and_interests": [
+      "Real-time Voice AI",
+      "Low-Latency TTS",
+      "Developer Tools"
+    ],
+    "public_hook": "Demonstrated Waves Lightning sub-100ms TTS benchmarks and real-time voice agent architecture.",
+    "public_hook_url": "https://smallest.ai/",
+    "inferred_email_pattern": "{first}@smallest.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_smallest_akshat",
+    "startup_id": "smallest-ai",
+    "name": "Akshat Mandloi",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Guwahati"
+    ],
+    "past_companies": [
+      "Samsung Research",
+      "Amazon"
+    ],
+    "themes_and_interests": [
+      "Audio ML",
+      "Rust",
+      "WebRTC"
+    ],
+    "public_hook": "Architected Smallest.ai's real-time speech inference stack for ultra-low-latency streaming.",
+    "public_hook_url": "https://smallest.ai/waves",
+    "inferred_email_pattern": "{first}@smallest.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_composio_soham",
+    "startup_id": "composio",
+    "name": "Soham Ganatra",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "Rubrik",
+      "Koho"
+    ],
+    "themes_and_interests": [
+      "AI Agents",
+      "DevTools",
+      "MCP",
+      "OAuth Infrastructure"
+    ],
+    "public_hook": "Presented on why tool-calling reliability and OAuth plumbing determine production AI agent success.",
+    "public_hook_url": "https://composio.dev/",
+    "inferred_email_pattern": "{first}@composio.dev",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_composio_karan",
+    "startup_id": "composio",
+    "name": "Karan Vaidya",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "Rippling",
+      "Amazon"
+    ],
+    "themes_and_interests": [
+      "Open Source",
+      "TypeScript SDKs",
+      "Agent Runtime"
+    ],
+    "public_hook": "Maintains Composio's open-source agent integration SDK and MCP server runtime on GitHub.",
+    "public_hook_url": "https://github.com/ComposioHQ/composio",
+    "inferred_email_pattern": "{first}@composio.dev",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_truefoundry_nikunj",
+    "startup_id": "truefoundry",
+    "name": "Nikunj Bajaj",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur",
+      "UC Berkeley"
+    ],
+    "past_companies": [
+      "Meta",
+      "Reflektion"
+    ],
+    "themes_and_interests": [
+      "AI Gateway",
+      "MLOps",
+      "Kubernetes"
+    ],
+    "public_hook": "Wrote extensively on low-latency LLM routing, failover, and enterprise AI governance.",
+    "public_hook_url": "https://www.truefoundry.com/blog",
+    "inferred_email_pattern": "{first}@truefoundry.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_truefoundry_abhishek",
+    "startup_id": "truefoundry",
+    "name": "Abhishek Choudhary",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Kharagpur"
+    ],
+    "past_companies": [
+      "Meta",
+      "Microsoft"
+    ],
+    "themes_and_interests": [
+      "Distributed Systems",
+      "Kubernetes",
+      "AI Infra"
+    ],
+    "public_hook": "Built TrueFoundry's sub-5ms proxy gateway and multi-cloud Kubernetes ML control plane.",
+    "public_hook_url": "https://www.truefoundry.com/",
+    "inferred_email_pattern": "{first}@truefoundry.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_portkey_rohit",
+    "startup_id": "portkey",
+    "name": "Rohit Agarwal",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Roorkee"
+    ],
+    "past_companies": [
+      "Urban Company",
+      "Crayon Data"
+    ],
+    "themes_and_interests": [
+      "AI Gateway",
+      "Open Source",
+      "LLM Observability"
+    ],
+    "public_hook": "Shared architectural lessons from routing 10B+ daily LLM tokens through Portkey's open-source gateway.",
+    "public_hook_url": "https://github.com/Portkey-AI/gateway",
+    "inferred_email_pattern": "{first}@portkey.ai",
+    "mx_provider": "Custom",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_emergent_mukund",
+    "startup_id": "emergent",
+    "name": "Mukund Jha",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIIT Allahabad"
+    ],
+    "past_companies": [
+      "Dunzo",
+      "Google"
+    ],
+    "themes_and_interests": [
+      "Agentic Coding",
+      "Autonomous Software",
+      "Full-Stack AI"
+    ],
+    "public_hook": "Previously co-founded Dunzo; now building autonomous full-stack engineering agents at Emergent.",
+    "public_hook_url": "https://emergent.sh/",
+    "inferred_email_pattern": "{first}@emergent.sh",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_emergent_madhav",
+    "startup_id": "emergent",
+    "name": "Madhav Jha",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIIT Allahabad"
+    ],
+    "past_companies": [
+      "Amazon",
+      "Dunzo"
+    ],
+    "themes_and_interests": [
+      "AI Agents",
+      "Sandboxes",
+      "Distributed Systems"
+    ],
+    "public_hook": "Leads Emergent's multi-agent code execution, testing, and cloud deployment sandbox stack.",
+    "public_hook_url": "https://emergent.sh/",
+    "inferred_email_pattern": "{first}@emergent.sh",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_kombai_dipanjan",
+    "startup_id": "kombai",
+    "name": "Dipanjan Dey",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur"
+    ],
+    "past_companies": [
+      "Oracle",
+      "Furlenco"
+    ],
+    "themes_and_interests": [
+      "Frontend AI",
+      "Design Engineering",
+      "React"
+    ],
+    "public_hook": "Shared how Kombai models UI hierarchy to produce human-grade React and Tailwind code.",
+    "public_hook_url": "https://kombai.com/",
+    "inferred_email_pattern": "{first}@kombai.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_kombai_abhijit",
+    "startup_id": "kombai",
+    "name": "Abhijit Bhole",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "InMobi",
+      "Yahoo"
+    ],
+    "themes_and_interests": [
+      "Code Synthesis",
+      "AST",
+      "Frontend Architecture"
+    ],
+    "public_hook": "Architected Kombai's codebase-aware frontend synthesis and design-token extraction engine.",
+    "public_hook_url": "https://kombai.com/",
+    "inferred_email_pattern": "{first}@kombai.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_rocket_vishal",
+    "startup_id": "rocket-new",
+    "name": "Vishal Virani",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "NIT Surat"
+    ],
+    "past_companies": [
+      "DhiWise"
+    ],
+    "themes_and_interests": [
+      "Full-Stack AI",
+      "Developer Experience",
+      "Next.js"
+    ],
+    "public_hook": "Transitioned DhiWise learnings into Rocket.new's prompt-to-production app platform.",
+    "public_hook_url": "https://www.rocket.new/",
+    "inferred_email_pattern": "{first}@rocket.new",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_supermemory_dhravya",
+    "startup_id": "supermemory",
+    "name": "Dhravya Shah",
+    "role": "Founder",
+    "education": [
+      "Arizona State University"
+    ],
+    "past_companies": [
+      "Cloudflare",
+      "Open Source Builder"
+    ],
+    "themes_and_interests": [
+      "Agent Memory",
+      "Cloudflare Workers",
+      "Open Source"
+    ],
+    "public_hook": "Built Supermemory into a viral open-source long-term memory layer and MCP server for AI agents.",
+    "public_hook_url": "https://github.com/supermemoryai/supermemory",
+    "inferred_email_pattern": "{first}@supermemory.ai",
+    "mx_provider": "Custom",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_maxim_vaibhavi",
+    "startup_id": "maxim-ai",
+    "name": "Vaibhavi Gangwar",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Roorkee"
+    ],
+    "past_companies": [
+      "Microsoft",
+      "Postman"
+    ],
+    "themes_and_interests": [
+      "AI Evals",
+      "Agent Simulation",
+      "Observability"
+    ],
+    "public_hook": "Writes on moving AI teams from vibe-checks to systematic simulation and eval pipelines.",
+    "public_hook_url": "https://www.getmaxim.ai/",
+    "inferred_email_pattern": "{first}@getmaxim.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_maxim_akshay",
+    "startup_id": "maxim-ai",
+    "name": "Akshay Deo",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "BITS Pilani"
+    ],
+    "past_companies": [
+      "Postman",
+      "Flipkart"
+    ],
+    "themes_and_interests": [
+      "Go",
+      "LLM Gateways",
+      "Open Source"
+    ],
+    "public_hook": "Co-created Bifrost open-source LLM gateway and Maxim's distributed agent tracing engine.",
+    "public_hook_url": "https://github.com/maximhq/bifrost",
+    "inferred_email_pattern": "{first}@getmaxim.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_signoz_pranay",
+    "startup_id": "signoz",
+    "name": "Pranay Prateek",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Madras",
+      "IIM Calcutta"
+    ],
+    "past_companies": [
+      "Microsoft"
+    ],
+    "themes_and_interests": [
+      "OpenTelemetry",
+      "Open Source",
+      "DevTools"
+    ],
+    "public_hook": "Shared how SigNoz scaled an open-source ClickHouse-backed Datadog alternative out of Bengaluru.",
+    "public_hook_url": "https://signoz.io/",
+    "inferred_email_pattern": "{first}@signoz.io",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_signoz_ankit",
+    "startup_id": "signoz",
+    "name": "Ankit Nayan",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Madras"
+    ],
+    "past_companies": [
+      "Microsoft",
+      "UrbanClap"
+    ],
+    "themes_and_interests": [
+      "ClickHouse",
+      "Go",
+      "Distributed Tracing"
+    ],
+    "public_hook": "Leads SigNoz's OpenTelemetry ingestion and ClickHouse query performance architecture.",
+    "public_hook_url": "https://github.com/SigNoz/signoz",
+    "inferred_email_pattern": "{first}@signoz.io",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_appsmith_abhishek",
+    "startup_id": "appsmith",
+    "name": "Abhishek Nayak",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "BITS Pilani"
+    ],
+    "past_companies": [
+      "Belong",
+      "Ezetap"
+    ],
+    "themes_and_interests": [
+      "Open Source",
+      "Internal Tooling",
+      "Developer Experience"
+    ],
+    "public_hook": "Shared Appsmith's journey from internal engineering frustration to 35k+ GitHub stars.",
+    "public_hook_url": "https://www.appsmith.com/blog",
+    "inferred_email_pattern": "{first}@appsmith.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_appsmith_nikhil",
+    "startup_id": "appsmith",
+    "name": "Nikhil Nandagopal",
+    "role": "Co-Founder & CPO",
+    "education": [
+      "Amrita School of Engineering"
+    ],
+    "past_companies": [
+      "Cure.fit",
+      "Exotel"
+    ],
+    "themes_and_interests": [
+      "React Architecture",
+      "Low-Code",
+      "AI Workflows"
+    ],
+    "public_hook": "Speaks on building reactive visual IDE engines and developer ergonomics in React.",
+    "public_hook_url": "https://github.com/appsmithorg/appsmith",
+    "inferred_email_pattern": "{first}@appsmith.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_hasura_tanmai",
+    "startup_id": "hasura",
+    "name": "Tanmai Gopal",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Madras"
+    ],
+    "past_companies": [
+      "34Cross"
+    ],
+    "themes_and_interests": [
+      "GraphQL",
+      "PromptQL",
+      "Compilers",
+      "Open Source"
+    ],
+    "public_hook": "Presented PromptQL at AI Engineer—showing how semantic data graphs eliminate AI hallucination.",
+    "public_hook_url": "https://hasura.io/blog/",
+    "inferred_email_pattern": "{first}@hasura.io",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_chatwoot_pranav",
+    "startup_id": "chatwoot",
+    "name": "Pranav Raj S",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "College of Engineering Trivandrum"
+    ],
+    "past_companies": [
+      "Mobme",
+      "ClearTax"
+    ],
+    "themes_and_interests": [
+      "Open Source",
+      "Customer Support AI",
+      "YC Alumni"
+    ],
+    "public_hook": "Built Chatwoot into one of the most starred open-source customer engagement platforms from India.",
+    "public_hook_url": "https://github.com/chatwoot/chatwoot",
+    "inferred_email_pattern": "{first}@chatwoot.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_plane_vamsi",
+    "startup_id": "plane-so",
+    "name": "Vamsi Kurama",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIIT Hyderabad"
+    ],
+    "past_companies": [
+      "Tally",
+      "Caravel Labs"
+    ],
+    "themes_and_interests": [
+      "Open Source",
+      "Next.js",
+      "Product Velocity"
+    ],
+    "public_hook": "Shared how Plane ships crisp Next.js UX to challenge Jira and Linear globally.",
+    "public_hook_url": "https://github.com/makeplane/plane",
+    "inferred_email_pattern": "{first}@plane.so",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_hoppscotch_liyas",
+    "startup_id": "hoppscotch",
+    "name": "Liyas Thomas",
+    "role": "Founder & CEO",
+    "education": [
+      "College of Engineering Chengannur"
+    ],
+    "past_companies": [
+      "Open Source Maintainer"
+    ],
+    "themes_and_interests": [
+      "Open Source",
+      "API Tooling",
+      "Web Performance"
+    ],
+    "public_hook": "Grew Hoppscotch from a weekend open-source PWA into a 65k+ star API ecosystem.",
+    "public_hook_url": "https://github.com/hoppscotch/hoppscotch",
+    "inferred_email_pattern": "{first}@hoppscotch.io",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_testsigma_rukmangada",
+    "startup_id": "testsigma",
+    "name": "Rukmangada Kandyala",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "Sri Venkateswara University"
+    ],
+    "past_companies": [
+      "Freshworks",
+      "Zoho"
+    ],
+    "themes_and_interests": [
+      "Autonomous QA",
+      "Playwright",
+      "SaaS"
+    ],
+    "public_hook": "Leads Testsigma's shift toward Atto autonomous AI quality-engineering agents.",
+    "public_hook_url": "https://testsigma.com/",
+    "inferred_email_pattern": "{first}@testsigma.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_lambdatest_asad",
+    "startup_id": "lambdatest",
+    "name": "Asad Khan",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "Jamia Millia Islamia"
+    ],
+    "past_companies": [
+      "360logica"
+    ],
+    "themes_and_interests": [
+      "Cloud Testing",
+      "AI Agents",
+      "DevTools"
+    ],
+    "public_hook": "Built LambdaTest's HyperExecute grid and KaneAI test authoring agent out of Delhi NCR.",
+    "public_hook_url": "https://www.lambdatest.com/",
+    "inferred_email_pattern": "{first}@lambdatest.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_browserstack_ritesh",
+    "startup_id": "browserstack",
+    "name": "Ritesh Arora",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "Quark",
+      "DownTown"
+    ],
+    "themes_and_interests": [
+      "Developer Infrastructure",
+      "Accessibility",
+      "Global SaaS"
+    ],
+    "public_hook": "Co-founded BrowserStack with Nakul Aggarwal, scaling profitable developer infra globally from Mumbai.",
+    "public_hook_url": "https://www.browserstack.com/",
+    "inferred_email_pattern": "{first}@browserstack.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_browserstack_nakul",
+    "startup_id": "browserstack",
+    "name": "Nakul Aggarwal",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "DownTown"
+    ],
+    "themes_and_interests": [
+      "Browser Virtualization",
+      "Observability",
+      "AI QA"
+    ],
+    "public_hook": "Leads BrowserStack's global cloud device grid and AI test observability engineering.",
+    "public_hook_url": "https://www.browserstack.com/",
+    "inferred_email_pattern": "{first}@browserstack.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_razorpay_harshil",
+    "startup_id": "razorpay",
+    "name": "Harshil Mathur",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Roorkee"
+    ],
+    "past_companies": [
+      "Schlumberger"
+    ],
+    "themes_and_interests": [
+      "Fintech",
+      "Payments",
+      "Developer APIs"
+    ],
+    "public_hook": "Built Razorpay from YC W15 into India's benchmark developer-first payments infrastructure.",
+    "public_hook_url": "https://razorpay.com/",
+    "inferred_email_pattern": "{first}@razorpay.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_razorpay_shashank",
+    "startup_id": "razorpay",
+    "name": "Shashank Kumar",
+    "role": "Co-Founder & MD",
+    "education": [
+      "IIT Roorkee"
+    ],
+    "past_companies": [
+      "Microsoft"
+    ],
+    "themes_and_interests": [
+      "Payments Architecture",
+      "Fintech",
+      "AI Agents"
+    ],
+    "public_hook": "Architected Razorpay's core payments & RAY agentic commerce engineering initiatives.",
+    "public_hook_url": "https://razorpay.com/",
+    "inferred_email_pattern": "{first}@razorpay.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_cashfree_akash",
+    "startup_id": "cashfree",
+    "name": "Akash Sinha",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIIT Hyderabad",
+      "IIM Calcutta"
+    ],
+    "past_companies": [
+      "Amazon",
+      "BankBazaar"
+    ],
+    "themes_and_interests": [
+      "Payments",
+      "KYC APIs",
+      "Fintech"
+    ],
+    "public_hook": "Scaled Cashfree Payments from YC S17 to powering instant payouts and Secure ID across India.",
+    "public_hook_url": "https://www.cashfree.com/",
+    "inferred_email_pattern": "{first}@cashfree.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_setu_nikhil",
+    "startup_id": "setu",
+    "name": "Nikhil Kumar",
+    "role": "Co-Founder",
+    "education": [
+      "NIT Surathkal"
+    ],
+    "past_companies": [
+      "iSPIRT",
+      "UPI Ecosystem"
+    ],
+    "themes_and_interests": [
+      "Account Aggregator",
+      "Fintech APIs",
+      "Digital Public Infrastructure"
+    ],
+    "public_hook": "Helped shape India's UPI & Account Aggregator developer rails before founding Setu.",
+    "public_hook_url": "https://setu.co/",
+    "inferred_email_pattern": "{first}@setu.co",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_plum_abhishek",
+    "startup_id": "plum",
+    "name": "Abhishek Poddar",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kanpur",
+      "Stanford University"
+    ],
+    "past_companies": [
+      "Google",
+      "McKinsey"
+    ],
+    "themes_and_interests": [
+      "Insurtech",
+      "Product Design",
+      "Startup Ecosystem"
+    ],
+    "public_hook": "Built Plum's transparent startup health-benefits UX and telehealth claims experience.",
+    "public_hook_url": "https://www.plumhq.com/",
+    "inferred_email_pattern": "{first}@plumhq.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_ditto_pawan",
+    "startup_id": "ditto",
+    "name": "Pawan Kumar Rai",
+    "role": "Co-Founder",
+    "education": [
+      "NIT Rourkela",
+      "IIM Ahmedabad"
+    ],
+    "past_companies": [
+      "Finshots"
+    ],
+    "themes_and_interests": [
+      "Consumer Fintech",
+      "Distribution",
+      "UX Simplicity"
+    ],
+    "public_hook": "Turned Finshots' editorial trust into Ditto's zero-spam insurance advisory engine.",
+    "public_hook_url": "https://joinditto.in/",
+    "inferred_email_pattern": "{first}@joinditto.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_smallcase_vasanth",
+    "startup_id": "smallcase",
+    "name": "Vasanth Kamath",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur"
+    ],
+    "past_companies": [
+      "Morgan Stanley"
+    ],
+    "themes_and_interests": [
+      "WealthTech",
+      "Design Craft",
+      "Consumer Finance"
+    ],
+    "public_hook": "Pioneered thematic portfolio investing and clean retail broker APIs in India.",
+    "public_hook_url": "https://www.smallcase.com/",
+    "inferred_email_pattern": "{first}@smallcase.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_groww_lalit",
+    "startup_id": "groww",
+    "name": "Lalit Keshre",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "Flipkart",
+      "Eduflix"
+    ],
+    "themes_and_interests": [
+      "Retail Investing",
+      "Consumer UX",
+      "Scale"
+    ],
+    "public_hook": "Led Groww's product-first simplicity to become India's largest retail investing platform.",
+    "public_hook_url": "https://groww.in/",
+    "inferred_email_pattern": "{first}@groww.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_cred_kunal",
+    "startup_id": "cred",
+    "name": "Kunal Shah",
+    "role": "Founder",
+    "education": [
+      "Wilson College",
+      "NMIMS"
+    ],
+    "past_companies": [
+      "FreeCharge"
+    ],
+    "themes_and_interests": [
+      "High-Trust UX",
+      "Fintech",
+      "Consumer Psychology"
+    ],
+    "public_hook": "Champion of Delta-4 product craft, design precision, and high-trust Indian consumer fintech.",
+    "public_hook_url": "https://cred.club/",
+    "inferred_email_pattern": "{first}@cred.club",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_zepto_aadit",
+    "startup_id": "zepto",
+    "name": "Aadit Palicha",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "Stanford University"
+    ],
+    "past_companies": [
+      "Kiranakart"
+    ],
+    "themes_and_interests": [
+      "Quick Commerce",
+      "Execution Velocity",
+      "Consumer Web"
+    ],
+    "public_hook": "Scaled Zepto's 10-minute delivery network through obsessive operational and software velocity.",
+    "public_hook_url": "https://www.zeptonow.com/",
+    "inferred_email_pattern": "{first}@zeptonow.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_sprinto_girish",
+    "startup_id": "sprinto",
+    "name": "Girish Redekar",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Bombay"
+    ],
+    "past_companies": [
+      "Recruiterbox",
+      "Proctor"
+    ],
+    "themes_and_interests": [
+      "Security Automation",
+      "Global B2B SaaS",
+      "TypeScript"
+    ],
+    "public_hook": "Previously scaled Recruiterbox; now automating SOC2/ISO security compliance globally at Sprinto.",
+    "public_hook_url": "https://sprinto.com/",
+    "inferred_email_pattern": "{first}@sprinto.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_scrut_aayush",
+    "startup_id": "scrut-automation",
+    "name": "Aayush Ghosh Choudhury",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur",
+      "IIM Lucknow"
+    ],
+    "past_companies": [
+      "Axtria"
+    ],
+    "themes_and_interests": [
+      "GRC Automation",
+      "Security SaaS",
+      "Enterprise AI"
+    ],
+    "public_hook": "Building risk-first automated compliance workflows for fast-growing cloud companies.",
+    "public_hook_url": "https://www.scrut.io/",
+    "inferred_email_pattern": "{first}@scrut.io",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_atomicwork_vijay",
+    "startup_id": "atomicwork",
+    "name": "Vijay Rayapati",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "NIT Warangal"
+    ],
+    "past_companies": [
+      "Minjar",
+      "Nutanix"
+    ],
+    "themes_and_interests": [
+      "Agentic ITSM",
+      "Enterprise Workflows",
+      "Slack Bots"
+    ],
+    "public_hook": "Founded Minjar (acq. by Nutanix); now rebuilding enterprise IT service desks around Atom AI agents.",
+    "public_hook_url": "https://www.atomicwork.com/",
+    "inferred_email_pattern": "{first}@atomicwork.com",
+    "mx_provider": "Microsoft 365",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_atomicwork_kiran",
+    "startup_id": "atomicwork",
+    "name": "Kiran Darisi",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "BITS Pilani"
+    ],
+    "past_companies": [
+      "Freshworks"
+    ],
+    "themes_and_interests": [
+      "SaaS Architecture",
+      "AI Agents",
+      "Next.js"
+    ],
+    "public_hook": "Co-founded Freshworks; leads Atomicwork's AI-native platform architecture and workflow engine.",
+    "public_hook_url": "https://www.atomicwork.com/",
+    "inferred_email_pattern": "{first}@atomicwork.com",
+    "mx_provider": "Microsoft 365",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_devrev_dheeraj",
+    "startup_id": "devrev",
+    "name": "Dheeraj Pandey",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kanpur",
+      "UT Austin"
+    ],
+    "past_companies": [
+      "Nutanix",
+      "Aster Data"
+    ],
+    "themes_and_interests": [
+      "Agentic CRM",
+      "Developer-Centric SaaS",
+      "Knowledge Graphs"
+    ],
+    "public_hook": "Writes on converging customer support, product telemetry, and AI agents into one knowledge graph.",
+    "public_hook_url": "https://devrev.ai/",
+    "inferred_email_pattern": "{first}@devrev.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_devrev_manoj",
+    "startup_id": "devrev",
+    "name": "Manoj Agarwal",
+    "role": "Co-Founder",
+    "education": [
+      "IIT Kanpur"
+    ],
+    "past_companies": [
+      "Nutanix",
+      "Microsoft"
+    ],
+    "themes_and_interests": [
+      "Distributed Systems",
+      "Knowledge Graphs",
+      "Enterprise AI"
+    ],
+    "public_hook": "Leads DevRev's Bengaluru R&D and enterprise Airdrop data-sync architecture.",
+    "public_hook_url": "https://devrev.ai/",
+    "inferred_email_pattern": "{first}@devrev.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_atlan_prukalpa",
+    "startup_id": "atlan",
+    "name": "Prukalpa Sankar",
+    "role": "Co-Founder",
+    "education": [
+      "Nanyang Technological University"
+    ],
+    "past_companies": [
+      "SocialCops"
+    ],
+    "themes_and_interests": [
+      "Metadata",
+      "AI Context Layer",
+      "Data Engineering"
+    ],
+    "public_hook": "Built Atlan from India into the active metadata control plane for Snowflake, Databricks, and AI agents.",
+    "public_hook_url": "https://atlan.com/",
+    "inferred_email_pattern": "{first}@atlan.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_superops_arvind",
+    "startup_id": "superops",
+    "name": "Arvind Parthiban",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "Anna University"
+    ],
+    "past_companies": [
+      "Zarget",
+      "Freshworks"
+    ],
+    "themes_and_interests": [
+      "B2B SaaS",
+      "AI IT Ops",
+      "Product Design"
+    ],
+    "public_hook": "Scaled Zarget (acq. by Freshworks) and now modernizes IT MSP tooling with Monica AI.",
+    "public_hook_url": "https://superops.com/",
+    "inferred_email_pattern": "{first}@superops.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_rocketlane_srikrishnan",
+    "startup_id": "rocketlane",
+    "name": "Srikrishnan Ganesan",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "College of Engineering Guindy"
+    ],
+    "past_companies": [
+      "Konotor",
+      "Freshworks"
+    ],
+    "themes_and_interests": [
+      "Customer Onboarding",
+      "Collaborative UI",
+      "AI SaaS"
+    ],
+    "public_hook": "Co-founded Konotor (acq. by Freshworks); obsesses over B2B collaborative workflows at Rocketlane.",
+    "public_hook_url": "https://www.rocketlane.com/",
+    "inferred_email_pattern": "{first}@rocketlane.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_murf_ankur",
+    "startup_id": "murf-ai",
+    "name": "Ankur Edkie",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur"
+    ],
+    "past_companies": [
+      "Honeywell"
+    ],
+    "themes_and_interests": [
+      "Voice AI",
+      "Audio Studio",
+      "Developer APIs"
+    ],
+    "public_hook": "Co-founded Murf AI with IIT Kharagpur batchmates to scale studio-grade TTS and dubbing APIs.",
+    "public_hook_url": "https://murf.ai/",
+    "inferred_email_pattern": "{first}@murf.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_qure_prashant",
+    "startup_id": "qure-ai",
+    "name": "Prashant Warier",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Delhi",
+      "Georgia Tech"
+    ],
+    "past_companies": [
+      "Fractal Analytics",
+      "Imagna"
+    ],
+    "themes_and_interests": [
+      "Medical Imaging AI",
+      "Healthcare Infra",
+      "Edge ML"
+    ],
+    "public_hook": "Deployed FDA-cleared radiology AI across 90+ countries from Mumbai.",
+    "public_hook_url": "https://www.qure.ai/",
+    "inferred_email_pattern": "{first}@qure.ai",
+    "mx_provider": "Microsoft 365",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_hyperverge_kedar",
+    "startup_id": "hyperverge",
+    "name": "Kedar Kulkarni",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Madras"
+    ],
+    "past_companies": [
+      "Computer Vision Research"
+    ],
+    "themes_and_interests": [
+      "Identity AI",
+      "WebRTC",
+      "Fintech Onboarding"
+    ],
+    "public_hook": "Spun HyperVerge out of IIT Madras robotics to power KYC liveness for major Indian fintechs.",
+    "public_hook_url": "https://www.hyperverge.co/",
+    "inferred_email_pattern": "{first}@hyperverge.co",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_hyperverge_vignesh",
+    "startup_id": "hyperverge",
+    "name": "Vignesh Krishnakumar",
+    "role": "Co-Founder & CTO",
+    "education": [
+      "IIT Madras"
+    ],
+    "past_companies": [
+      "HyperVerge Research"
+    ],
+    "themes_and_interests": [
+      "WebRTC",
+      "Computer Vision",
+      "Edge SDKs"
+    ],
+    "public_hook": "Leads HyperVerge's low-bandwidth Android/WebRTC KYC capture and anti-spoofing stack.",
+    "public_hook_url": "https://www.hyperverge.co/",
+    "inferred_email_pattern": "{first}@hyperverge.co",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_gushwork_nayrhit",
+    "startup_id": "gushwork",
+    "name": "Nayrhit Bhattacharya",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur"
+    ],
+    "past_companies": [
+      "Udaan"
+    ],
+    "themes_and_interests": [
+      "AI Agents",
+      "Distribution",
+      "B2B Inbound"
+    ],
+    "public_hook": "Building autonomous AI inbound marketing & research agents for B2B businesses.",
+    "public_hook_url": "https://www.gushwork.ai/",
+    "inferred_email_pattern": "{first}@gushwork.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_nurix_mukesh",
+    "startup_id": "nurix-ai",
+    "name": "Mukesh Bansal",
+    "role": "Founder & CEO",
+    "education": [
+      "IIT Kanpur"
+    ],
+    "past_companies": [
+      "Myntra",
+      "Cult.fit"
+    ],
+    "themes_and_interests": [
+      "Enterprise AI Agents",
+      "Voice AI",
+      "Consumer Scale"
+    ],
+    "public_hook": "After Myntra and Cult.fit, founded Nurix AI to build high-reliability enterprise AI agents.",
+    "public_hook_url": "https://www.nurix.ai/",
+    "inferred_email_pattern": "{first}@nurix.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_soket_abhishek",
+    "startup_id": "soket-ai",
+    "name": "Abhishek Upperwal",
+    "role": "Founder & CEO",
+    "education": [
+      "IIIT Hyderabad"
+    ],
+    "past_companies": [
+      "AI Systems Engineering"
+    ],
+    "themes_and_interests": [
+      "Open Source LLMs",
+      "Indic AI",
+      "Model Training"
+    ],
+    "public_hook": "Leads Soket AI's open-source Pragna Indic LLM and IndiaAI foundational model roadmap.",
+    "public_hook_url": "https://soket.ai/",
+    "inferred_email_pattern": "{first}@soket.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": false,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_karya_manu",
+    "startup_id": "karya",
+    "name": "Manu Chopra",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "Stanford University"
+    ],
+    "past_companies": [
+      "Microsoft Research India"
+    ],
+    "themes_and_interests": [
+      "Indic Speech Data",
+      "Ethical AI",
+      "Multimodal"
+    ],
+    "public_hook": "Created Karya to build high-precision Indian speech datasets while creating rural digital income.",
+    "public_hook_url": "https://www.karya.in/",
+    "inferred_email_pattern": "{first}@karya.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_neysa_sharad",
+    "startup_id": "neysa",
+    "name": "Sharad Sanghi",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Bombay",
+      "Columbia University"
+    ],
+    "past_companies": [
+      "Netmagic"
+    ],
+    "themes_and_interests": [
+      "GPU Cloud",
+      "AI Infrastructure",
+      "Kubernetes"
+    ],
+    "public_hook": "Built Netmagic; now building India's sovereign GPU cloud and Velocis AI acceleration platform.",
+    "public_hook_url": "https://neysa.ai/",
+    "inferred_email_pattern": "{first}@neysa.ai",
+    "mx_provider": "Microsoft 365",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_fampay_sambhav",
+    "startup_id": "fampay",
+    "name": "Sambhav Jain",
+    "role": "Co-Founder",
+    "education": [
+      "IIT Roorkee"
+    ],
+    "past_companies": [
+      "YC S19"
+    ],
+    "themes_and_interests": [
+      "Consumer Fintech",
+      "UPI",
+      "Growth Engineering"
+    ],
+    "public_hook": "Built India's first teen neobank and FamX UPI ecosystem right out of IIT Roorkee.",
+    "public_hook_url": "https://fampay.in/",
+    "inferred_email_pattern": "{first}@fampay.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_fampay_kush",
+    "startup_id": "fampay",
+    "name": "Kush Taneja",
+    "role": "Co-Founder",
+    "education": [
+      "IIT Roorkee"
+    ],
+    "past_companies": [
+      "YC S19"
+    ],
+    "themes_and_interests": [
+      "Consumer Fintech",
+      "Product Design",
+      "Youth Payments"
+    ],
+    "public_hook": "Leads FamPay's product craft, design systems, and viral student community loops.",
+    "public_hook_url": "https://fampay.in/",
+    "inferred_email_pattern": "{first}@fampay.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_pocketfm_rohan",
+    "startup_id": "pocket-fm",
+    "name": "Rohan Nayak",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kharagpur",
+      "IIM Calcutta"
+    ],
+    "past_companies": [
+      "Crowdfire"
+    ],
+    "themes_and_interests": [
+      "Consumer AI",
+      "Audio Fiction",
+      "Global Distribution"
+    ],
+    "public_hook": "Discussed using AI production workflows to scale serialized audio across the US and India.",
+    "public_hook_url": "https://pocketfm.com/",
+    "inferred_email_pattern": "{first}@pocketfm.com",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_clear_archit",
+    "startup_id": "clear",
+    "name": "Archit Gupta",
+    "role": "Founder & CEO",
+    "education": [
+      "IIT Guwahati",
+      "University of Wisconsin-Madison"
+    ],
+    "past_companies": [
+      "Microsoft"
+    ],
+    "themes_and_interests": [
+      "Fintech SaaS",
+      "Tax Automation",
+      "YC Alumni"
+    ],
+    "public_hook": "Turned ClearTax (YC S14) into India's foundational automated tax and CFO compliance cloud.",
+    "public_hook_url": "https://clear.in/",
+    "inferred_email_pattern": "{first}@clear.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_vahan_madhav",
+    "startup_id": "vahan",
+    "name": "Madhav Krishna",
+    "role": "Founder & CEO",
+    "education": [
+      "IIT Roorkee",
+      "Columbia University"
+    ],
+    "past_companies": [
+      "Google",
+      "Morgan Stanley"
+    ],
+    "themes_and_interests": [
+      "Hiring Tech",
+      "Voice AI",
+      "WhatsApp Agents"
+    ],
+    "public_hook": "Built Vahan's Mitr AI voice recruiters to automate hiring for millions of Indian workers.",
+    "public_hook_url": "https://vahan.ai/",
+    "inferred_email_pattern": "{first}@vahan.ai",
+    "mx_provider": "Google Workspace",
+    "has_spf": true,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  },
+  {
+    "id": "f_okcredit_harsh",
+    "startup_id": "okcredit",
+    "name": "Harsh Pokharna",
+    "role": "Co-Founder & CEO",
+    "education": [
+      "IIT Kanpur"
+    ],
+    "past_companies": [
+      "Flipkart",
+      "YC S18"
+    ],
+    "themes_and_interests": [
+      "Bharat Fintech",
+      "Offline-First Apps",
+      "YC Alumni"
+    ],
+    "public_hook": "Built OkCredit (YC S18) with IIT Kanpur batchmates to digitize merchant bookkeeping across India.",
+    "public_hook_url": "https://okcredit.in/",
+    "inferred_email_pattern": "{first}@okcredit.in",
+    "mx_provider": "Google Workspace",
+    "has_spf": false,
+    "has_dmarc": true,
+    "dns_checked_at": "2026-12-05T15:06:55.133Z"
+  }
+]

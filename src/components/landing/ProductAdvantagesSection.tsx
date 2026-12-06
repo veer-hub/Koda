@@ -1,0 +1,315 @@
+"use client";
+
+import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, Radar, ShieldCheck, Sparkles } from "lucide-react";
+
+const HEADLINE_WORDS = ["Built", "for", "founders", "who", "ignore", "cold", "templates."];
+
+interface GlassAdvantageCardProps {
+  index: number;
+  title: string;
+  outcome: string;
+  badge: "radar" | "spark" | "shield";
+  statA: { value: string; label: string };
+  statB: { value: string; label: string };
+  gradient: string;
+  children: React.ReactNode;
+}
+
+function GlassAdvantageCard({
+  index,
+  title,
+  outcome,
+  badge,
+  statA,
+  statB,
+  gradient,
+  children,
+}: GlassAdvantageCardProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 25, hovered: false });
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion) return;
+    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 7,
+      ry: (px - 0.5) * 9,
+      gx: px * 100,
+      gy: py * 100,
+      hovered: true,
+    });
+  };
+
+  const handleLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 25, hovered: false });
+  };
+
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{
+        duration: 0.65,
+        delay: index * 0.12,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      style={{ perspective: 1100 }}
+      className="h-full"
+    >
+      <div
+        onPointerMove={handleMove}
+        onPointerLeave={handleLeave}
+        className="group relative h-full rounded-[22px] p-6 sm:p-7 text-[#fdfbf7] flex flex-col justify-between overflow-hidden transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{
+          background: gradient,
+          transform: prefersReducedMotion
+            ? undefined
+            : `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(${tilt.hovered ? "-5px" : "0px"})`,
+          boxShadow: tilt.hovered
+            ? "0 30px 60px -18px rgba(19, 43, 44, 0.38), inset 0 1px 0 rgba(253,251,247,0.38)"
+            : "0 18px 40px -18px rgba(19, 43, 44, 0.25), inset 0 1px 0 rgba(253,251,247,0.26)",
+        }}
+      >
+        {/* Dynamic Apple Liquid Glass Specular Sheen */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: tilt.hovered ? 0.85 : 0.38,
+            background: `radial-gradient(360px circle at ${tilt.gx}% ${tilt.gy}%, rgba(248, 244, 236, 0.24), transparent 65%)`,
+          }}
+        />
+
+        {/* Top Header + Minimal Monogram */}
+        <div className="relative z-10 flex items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <h3 className="text-[20px] font-semibold tracking-[-0.02em] leading-snug text-[#fdfbf7]">
+              {title}
+            </h3>
+            <p className="text-[13px] leading-snug text-[#f8f4ec]/80">{outcome}</p>
+          </div>
+          <span className="shrink-0 h-9 w-9 rounded-full border border-[#f8f4ec]/30 bg-[#f8f4ec]/10 backdrop-blur-md flex items-center justify-center">
+            {badge === "radar" && <Radar className="w-4 h-4 text-[#fdfbf7]" />}
+            {badge === "spark" && <Sparkles className="w-4 h-4 text-[#fdfbf7]" />}
+            {badge === "shield" && <ShieldCheck className="w-4 h-4 text-[#fdfbf7]" />}
+          </span>
+        </div>
+
+        {/* Side-by-Side Big Metrics Divided by Thin Rule */}
+        <div className="relative z-10 grid grid-cols-2 items-center my-7 py-3 border-y border-[#f8f4ec]/20">
+          <div className="pr-4 border-r border-[#f8f4ec]/25">
+            <div className="text-[32px] sm:text-[36px] font-light tracking-[-0.03em] tabular-nums leading-none">
+              {statA.value}
+            </div>
+            <div className="text-[11px] uppercase tracking-[0.14em] text-[#f8f4ec]/75 mt-1.5 font-mono-hud">
+              {statA.label}
+            </div>
+          </div>
+          <div className="pl-4">
+            <div className="text-[32px] sm:text-[36px] font-light tracking-[-0.03em] tabular-nums leading-none">
+              {statB.value}
+            </div>
+            <div className="text-[11px] uppercase tracking-[0.14em] text-[#f8f4ec]/75 mt-1.5 font-mono-hud">
+              {statB.label}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Working 3:2 Product Visual Sitting Over Fanning Cream Layers (single composite layer for 60fps scroll) */}
+        <div className="relative z-10 pt-5">
+          <div
+            aria-hidden="true"
+            className="mx-5 h-3 rounded-t-xl border border-b-0 border-[#f8f4ec]/28 bg-[#f8f4ec]/14 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2.5"
+          />
+          <div
+            aria-hidden="true"
+            className="mx-2.5 h-3 -mt-1 rounded-t-xl border border-b-0 border-[#f8f4ec]/38 bg-[#f8f4ec]/22 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5"
+          />
+          <div className="relative -mt-1 aspect-[3/2] w-full rounded-[14px] border border-[#f8f4ec]/45 bg-[#102021]/92 p-3.5 text-[#f8f4ec] shadow-[0_14px_30px_rgba(12,24,24,0.28)] flex flex-col justify-between overflow-hidden">
+            {children}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export function ProductAdvantagesSection() {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <section
+      id="advantages"
+      className="mx-auto max-w-[1380px] px-5 sm:px-8 py-24 sm:py-32"
+    >
+      {/* Centered Staggered Headline + Two-Line Lead + Drawing Thin Rule */}
+      <div className="mx-auto max-w-[780px] text-center space-y-5 mb-14">
+        <span className="font-mono-hud text-[11px] uppercase tracking-[0.22em] text-[#e79d83] block">
+          09 / PRODUCT ADVANTAGES
+        </span>
+
+        <h2 className="text-[36px] sm:text-[52px] font-medium tracking-[-0.035em] leading-[1.06] text-[#f8f4ec]">
+          {HEADLINE_WORDS.map((word, idx) => (
+            <motion.span
+              key={`${word}-${idx}`}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{
+                duration: 0.5,
+                delay: idx * 0.05,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="inline-block mr-[0.24em]"
+            >
+              {word}
+            </motion.span>
+          ))}
+        </h2>
+
+        <motion.p
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.55, delay: 0.25 }}
+          className="mx-auto max-w-[540px] text-[15.5px] sm:text-[17px] font-light leading-[1.6] text-[#cbd7cf]"
+        >
+          Every message is anchored to real public ATS requisitions, read-only DNS/MX footprints,
+          and phrase-level proof-of-work citations.
+        </motion.p>
+
+        <motion.div
+          initial={prefersReducedMotion ? false : { scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto h-[1px] w-24 origin-center bg-[#e79d83]/75"
+        />
+      </div>
+
+      {/* 3 Earthy Terracotta, Botanical Teal & Smoked Sage 3D Apple-Glass Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch">
+        {/* Card 1: Warm Terracotta Clay */}
+        <GlassAdvantageCard
+          index={0}
+          title="Live Public ATS Sync"
+          outcome="Direct Ashby, Greenhouse & Lever hiring feeds."
+          badge="radar"
+          statA={{ value: "12", label: "Live ATS Boards" }}
+          statB={{ value: "63", label: "Founders Indexed" }}
+          gradient="radial-gradient(125% 105% at 15% 0%, #d46b48 0%, #632816 100%)"
+        >
+          <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#f3b39b]">
+            <span>ATS STREAM · REAL TIME</span>
+            <span>SYNCED</span>
+          </div>
+          <div className="divide-y divide-[#f8f4ec]/[0.1] text-[11.5px] my-auto">
+            {[
+              { co: "Sarvam AI", role: "Voice Studio SWE", src: "Ashby" },
+              { co: "Razorpay", role: "Frontend Infra", src: "Greenhouse" },
+              { co: "CRED", role: "Design Systems", src: "Lever" },
+            ].map((item) => (
+              <div key={item.co} className="py-1.5 flex items-center justify-between gap-2">
+                <span className="truncate font-medium">
+                  {item.co} <span className="text-[#cbd7cf] font-normal">· {item.role}</span>
+                </span>
+                <span className="font-mono-hud text-[10px] text-[#a8bba3] shrink-0">
+                  {item.src}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
+            Updates founder priority automatically
+          </div>
+        </GlassAdvantageCard>
+
+        {/* Card 2: Deep Botanical Teal */}
+        <GlassAdvantageCard
+          index={1}
+          title="Grounded Citation Drafting"
+          outcome="Span-level proof binding with live cliché linting."
+          badge="spark"
+          statA={{ value: "0", label: "AI Clichés Allowed" }}
+          statB={{ value: "98%", label: "Linter Score Avg" }}
+          gradient="linear-gradient(155deg, #246b67 0%, #0f2c2d 100%)"
+        >
+          <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#a8bba3]">
+            <span>COMPOSER PREVIEW</span>
+            <span>FACT-ID BOUND</span>
+          </div>
+          <p className="text-[11.5px] leading-[1.6] text-[#f8f4ec]/90 my-auto">
+            Hi Harshil —{" "}
+            <mark className="bg-[#c65d3b]/45 text-[#fdfbf7] px-1 rounded border-b border-[#e79d83]">
+              noticed Razorpay&apos;s Frontend Infra opening
+            </mark>
+            . Built{" "}
+            <mark className="bg-[#a8bba3]/30 text-[#fdfbf7] px-1 rounded border-b border-[#a8bba3]">
+              sub-18s Playwright CLS checks
+            </mark>{" "}
+            across PR previews.
+          </p>
+          <div className="flex items-center justify-between font-mono-hud text-[10px]">
+            <span className="inline-flex items-center gap-1 text-[#a8bba3]">
+              <CheckCircle2 className="w-3 h-3" />2 verified citations
+            </span>
+            <span className="text-[#cbd7cf]/75">62 words</span>
+          </div>
+        </GlassAdvantageCard>
+
+        {/* Card 3: Soft Botanical Sage / Forest Olive */}
+        <GlassAdvantageCard
+          index={2}
+          title="DNS MX & Safe Guard"
+          outcome="Zero SMTP probing and zero founder spam risk."
+          badge="shield"
+          statA={{ value: "<2%", label: "Bounce Guardrail" }}
+          statB={{ value: "0", label: "Founders Spammed" }}
+          gradient="radial-gradient(125% 105% at 85% 0%, #688265 0%, #202e23 100%)"
+        >
+          <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#dce5d8]">
+            <span>DELIVERABILITY TELEMETRY</span>
+            <span>READ-ONLY DOH</span>
+          </div>
+          <div className="space-y-2 text-[11px] my-auto">
+            <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
+              <span className="text-[#f8f4ec]/80">MX / SPF / DMARC</span>
+              <span className="font-mono-hud text-[#a8bba3]">GOOGLE · PASS</span>
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
+              <span className="text-[#f8f4ec]/80">SAFE_ASSIGNMENT_MODE</span>
+              <span className="font-mono-hud text-[#f3b39b]">SELF-INBOX ONLY</span>
+            </div>
+          </div>
+          <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
+            Blocks founder domains automatically
+          </div>
+        </GlassAdvantageCard>
+      </div>
+
+      {/* Centered Crisp Ivory Pill Button */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.6 }}
+        transition={{ duration: 0.45, delay: 0.35 }}
+        className="mt-12 text-center"
+      >
+        <Link
+          href="/app/database"
+          className="inline-flex items-center gap-2 rounded-full border border-[#f8f4ec]/25 bg-[#fdfbf7] hover:bg-[#f8f4ec] px-6 py-3 text-[13.5px] font-medium text-[#132b2c] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] transition-all duration-200"
+        >
+          <span>Explore live database</span>
+          <ArrowUpRight className="w-4 h-4 text-[#c65d3b]" />
+        </Link>
+      </motion.div>
+    </section>
+  );
+}

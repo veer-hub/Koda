@@ -1,0 +1,2078 @@
+[
+  {
+    "id": "sarvam-ai",
+    "name": "Sarvam AI",
+    "domain": "sarvam.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "Full-stack sovereign Indic foundation models, voice agents, and enterprise AI infrastructure.",
+    "tech_stack": ["Python", "PyTorch", "Next.js", "TypeScript", "WebRTC", "FastAPI"],
+    "active_needs": [
+      {
+        "id": "need_sarvam_01",
+        "category": "ai_infra",
+        "title": "Sub-300ms WebRTC voice streaming pipeline for Indic agents",
+        "evidence_url": "https://jobs.ashbyhq.com/sarvam",
+        "required_skills": ["WebRTC", "TypeScript", "Next.js", "Streaming", "Audio"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_sarvam_02",
+        "category": "engineering",
+        "title": "Developer playground and SDK docs UX for Sarvam APIs",
+        "evidence_url": "https://docs.sarvam.ai/",
+        "required_skills": ["TypeScript", "React", "Next.js", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_sarvam_01",
+        "date": "2026-08",
+        "summary": "Expanded Sarvam Bulbul & Saaras speech-to-speech APIs for low-latency Indian enterprise voice workflows.",
+        "source_url": "https://www.sarvam.ai/blog"
+      }
+    ],
+    "product_audit_hooks": [
+      "Streaming TTS demo drops jitter buffer telemetry in browser devtools—adding a live RTT latency badge boosts developer trust.",
+      "API playground could pre-populate bilingual Hinglish/Tamil voice test payloads for instant zero-config evaluation."
+    ],
+    "why_work_here": "Rare chance to ship consumer-grade developer surfaces directly on top of India's flagship sovereign LLM and voice stack.",
+    "source_tags": ["ashby-live", "official-docs"],
+    "ats_source": {
+      "provider": "ashby",
+      "slug": "sarvam",
+      "careers_url": "https://jobs.ashbyhq.com/sarvam"
+    }
+  },
+  {
+    "id": "smallest-ai",
+    "name": "Smallest.ai",
+    "domain": "smallest.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Ultra-low-latency real-time voice AI and Lightning TTS/speech-to-speech models.",
+    "tech_stack": ["Python", "Rust", "Next.js", "TypeScript", "WebSockets", "WebRTC"],
+    "active_needs": [
+      {
+        "id": "need_smallest_01",
+        "category": "engineering",
+        "title": "Real-time audio buffering & full-duplex WebSocket client SDK",
+        "evidence_url": "https://jobs.ashbyhq.com/smallest",
+        "required_skills": ["WebSockets", "WebRTC", "TypeScript", "Next.js", "Audio"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_smallest_02",
+        "category": "product",
+        "title": "Self-serve voice cloning & telephony agent builder dashboard",
+        "evidence_url": "https://smallest.ai/waves",
+        "required_skills": ["React", "TypeScript", "Tailwind CSS", "Node.js"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_smallest_01",
+        "date": "2026-09",
+        "summary": "Launched Waves Lightning v2 voice engine targeting sub-100ms time-to-first-audio-byte.",
+        "source_url": "https://smallest.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Waves studio audio waveform scrubbing currently resets zoom state when switching voice presets.",
+      "Telephony SIP latency diagnostics could surface packet-loss percentiles directly in the call log drawer."
+    ],
+    "why_work_here": "Tiny, high-velocity engineering team obsessing over millisecond-level real-time voice UX.",
+    "source_tags": ["ashby-live", "official-site"],
+    "ats_source": {
+      "provider": "ashby",
+      "slug": "smallest",
+      "careers_url": "https://jobs.ashbyhq.com/smallest"
+    }
+  },
+  {
+    "id": "composio",
+    "name": "Composio",
+    "domain": "composio.dev",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Seed",
+    "one_liner": "Managed tool-calling, OAuth, and integration runtime connecting AI agents to 250+ enterprise apps.",
+    "tech_stack": ["TypeScript", "Python", "Next.js", "PostgreSQL", "Redis", "OAuth 2.0"],
+    "active_needs": [
+      {
+        "id": "need_composio_01",
+        "category": "engineering",
+        "title": "Zero-friction OAuth token vault & webhook replay debugger UI",
+        "evidence_url": "https://jobs.ashbyhq.com/composio",
+        "required_skills": ["TypeScript", "OAuth 2.0", "Next.js", "PostgreSQL", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_composio_02",
+        "category": "ai_infra",
+        "title": "MCP server tool-schema validator and eval harness",
+        "evidence_url": "https://github.com/ComposioHQ/composio",
+        "required_skills": ["TypeScript", "Python", "OpenAPI", "LLM Agents"],
+        "urgency": "high"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_composio_01",
+        "date": "2026-07",
+        "summary": "Shipped managed MCP server hosting and multi-tenant agent OAuth flows across GitHub, Gmail, and Linear.",
+        "source_url": "https://github.com/ComposioHQ/composio"
+      }
+    ],
+    "product_audit_hooks": [
+      "Connecting a custom OAuth app in the dashboard could pre-validate redirect URIs before saving.",
+      "TypeScript SDK action schema errors would benefit from one-click Zod snippet copy in the explorer."
+    ],
+    "why_work_here": "Open-source DevTools momentum with global AI-agent adoption and deeply technical IIT-B founders.",
+    "source_tags": ["ashby-live", "github-org"],
+    "ats_source": {
+      "provider": "ashby",
+      "slug": "composio",
+      "careers_url": "https://jobs.ashbyhq.com/composio"
+    }
+  },
+  {
+    "id": "truefoundry",
+    "name": "TrueFoundry",
+    "domain": "truefoundry.com",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "Enterprise AI Gateway and Kubernetes-native ML/LLM deployment control plane.",
+    "tech_stack": ["Python", "Go", "TypeScript", "React", "Kubernetes", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_truefoundry_01",
+        "category": "ai_infra",
+        "title": "Multi-provider LLM gateway routing & token-cost observability UI",
+        "evidence_url": "https://www.truefoundry.com/careers",
+        "required_skills": ["TypeScript", "React", "Python", "Kubernetes", "Observability"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_truefoundry_02",
+        "category": "engineering",
+        "title": "Real-time trace waterfall viewer for multi-step agent runs",
+        "evidence_url": "https://www.truefoundry.com/",
+        "required_skills": ["React", "TypeScript", "Streaming", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_truefoundry_01",
+        "date": "2026-06",
+        "summary": "Expanded TrueFoundry AI Gateway with sub-5ms Rust/Go proxy failover and MCP governance.",
+        "source_url": "https://www.truefoundry.com/blog"
+      }
+    ],
+    "product_audit_hooks": [
+      "Gateway fallback policy editor can highlight p95 latency spikes inline when comparing OpenAI vs Groq routes.",
+      "Prompt cache hit-rate cards lack per-tenant cost-saved breakdowns in the overview header."
+    ],
+    "why_work_here": "Enterprise-grade AI infrastructure built by ex-Meta/IIT KGP engineers solving hard latency and governance problems.",
+    "source_tags": ["official-careers", "official-blog"]
+  },
+  {
+    "id": "portkey",
+    "name": "Portkey",
+    "domain": "portkey.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Open-source AI Gateway, prompt management, and guardrails control plane for production LLM apps.",
+    "tech_stack": ["TypeScript", "Node.js", "Next.js", "Cloudflare Workers", "ClickHouse", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_portkey_01",
+        "category": "engineering",
+        "title": "Low-latency edge gateway adapters & guardrail plugin marketplace",
+        "evidence_url": "https://github.com/Portkey-AI/gateway",
+        "required_skills": ["TypeScript", "Node.js", "Edge Workers", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_portkey_02",
+        "category": "product",
+        "title": "Prompt diffing & A/B replay workbench in web console",
+        "evidence_url": "https://portkey.ai/",
+        "required_skills": ["Next.js", "TypeScript", "React", "ClickHouse"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_portkey_01",
+        "date": "2026-08",
+        "summary": "Surpassed 10B+ daily tokens routed through the open-source Portkey AI Gateway.",
+        "source_url": "https://github.com/Portkey-AI/gateway"
+      }
+    ],
+    "product_audit_hooks": [
+      "Gateway config JSON builder in docs could generate ready-to-paste TypeScript SDK snippets with virtual key placeholders.",
+      "Guardrail rejection logs can surface token savings alongside blocked request counts."
+    ],
+    "why_work_here": "Fastest-growing open-source TypeScript AI gateway team out of India with massive production scale.",
+    "source_tags": ["github-org", "official-site"]
+  },
+  {
+    "id": "emergent",
+    "name": "Emergent",
+    "domain": "emergent.sh",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "Autonomous full-stack software engineering agents that plan, code, test, and deploy production apps.",
+    "tech_stack": ["TypeScript", "Python", "Next.js", "Docker", "Kubernetes", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_emergent_01",
+        "category": "ai_infra",
+        "title": "Ephemeral sandbox preview & live browser verification loop",
+        "evidence_url": "https://emergent.sh/",
+        "required_skills": ["TypeScript", "Docker", "Next.js", "Playwright", "Node.js"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_emergent_02",
+        "category": "engineering",
+        "title": "Streaming multi-agent diff viewer & checkpoint rollback UI",
+        "evidence_url": "https://emergent.sh/",
+        "required_skills": ["React", "TypeScript", "WebSockets", "Tailwind CSS"],
+        "urgency": "high"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_emergent_01",
+        "date": "2026-09",
+        "summary": "Scaled autonomous full-stack app generation with integrated cloud deployment and E2E testing agents.",
+        "source_url": "https://emergent.sh/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Long-running build logs in the agent pane would feel snappier with collapsible step summaries and sticky error anchors.",
+      "Checkpoint restore could show a 3-line file-count diff before confirming rollback."
+    ],
+    "why_work_here": "At the frontier of agentic coding products globally—perfect fit for builders sharp with AI-native workflows.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "kombai",
+    "name": "Kombai",
+    "domain": "kombai.com",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Seed",
+    "one_liner": "AI agent purpose-built for frontend engineering—turning designs and specs into clean React/Tailwind code.",
+    "tech_stack": ["TypeScript", "React", "Next.js", "Tailwind CSS", "Python", "AST"],
+    "active_needs": [
+      {
+        "id": "need_kombai_01",
+        "category": "engineering",
+        "title": "React + Tailwind v4 AST component synthesis & visual diff harness",
+        "evidence_url": "https://kombai.com/",
+        "required_skills": ["React", "TypeScript", "Tailwind CSS", "AST", "Playwright"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_kombai_02",
+        "category": "product",
+        "title": "Interactive IDE extension & browser preview inspector",
+        "evidence_url": "https://kombai.com/",
+        "required_skills": ["TypeScript", "React", "CSS", "Node.js"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_kombai_01",
+        "date": "2026-07",
+        "summary": "Released codebase-aware frontend agent supporting shadcn/ui, Tailwind v4, and design-system tokens.",
+        "source_url": "https://kombai.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Generated component previews could flag cumulative layout shift (CLS) and missing ARIA labels automatically.",
+      "Token-mapping inspector can let devs lock custom CSS variables before code generation."
+    ],
+    "why_work_here": "Deep frontend engineering craft meets specialized visual+code AI models.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "rocket-new",
+    "name": "Rocket.new",
+    "domain": "rocket.new",
+    "city": "Remote",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Prompt-to-production full-stack web and mobile app builder with clean code export.",
+    "tech_stack": ["TypeScript", "Next.js", "React", "Tailwind CSS", "Supabase", "Node.js"],
+    "active_needs": [
+      {
+        "id": "need_rocket_01",
+        "category": "engineering",
+        "title": "Instant WebContainer/preview bundler & Supabase schema wiring",
+        "evidence_url": "https://www.rocket.new/",
+        "required_skills": ["Next.js", "TypeScript", "Supabase", "React", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_rocket_02",
+        "category": "product",
+        "title": "1-click Figma/spec import to multi-screen interactive prototype",
+        "evidence_url": "https://www.rocket.new/",
+        "required_skills": ["TypeScript", "React", "Tailwind CSS"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_rocket_01",
+        "date": "2026-08",
+        "summary": "Expanded full-stack Next.js + Supabase generation with automated auth and database provisioning.",
+        "source_url": "https://www.rocket.new/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Generated Supabase migration previews could highlight RLS policy status before one-click deploy.",
+      "Mobile/desktop responsive toggle in the preview frame would benefit from preset Indian budget-device viewports."
+    ],
+    "why_work_here": "High-shipping remote Indian product team competing head-to-head with global AI app builders.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "supermemory",
+    "name": "Supermemory",
+    "domain": "supermemory.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Universal long-term memory API and context engine for AI agents and consumer knowledge apps.",
+    "tech_stack": ["TypeScript", "Cloudflare Workers", "Next.js", "PostgreSQL", "Vector Search"],
+    "active_needs": [
+      {
+        "id": "need_supermemory_01",
+        "category": "ai_infra",
+        "title": "Sub-100ms hybrid graph + vector memory retrieval SDK",
+        "evidence_url": "https://github.com/supermemoryai/supermemory",
+        "required_skills": ["TypeScript", "Cloudflare Workers", "Vector Search", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_supermemory_02",
+        "category": "engineering",
+        "title": "Interactive memory graph explorer & Chrome extension sync",
+        "evidence_url": "https://supermemory.ai/",
+        "required_skills": ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_supermemory_01",
+        "date": "2026-09",
+        "summary": "Rolled out Supermemory MCP & universal agent memory API for Claude, Cursor, and custom apps.",
+        "source_url": "https://github.com/supermemoryai/supermemory"
+      }
+    ],
+    "product_audit_hooks": [
+      "Memory chunking visualizer in the developer dashboard could show retrieval similarity scores per source URL.",
+      "TypeScript SDK quickstart would benefit from an interactive curl-to-TS snippet switcher."
+    ],
+    "why_work_here": "Builder-first culture led by a young open-source founder shipping fast at global developer scale.",
+    "source_tags": ["github-org", "official-site"]
+  },
+  {
+    "id": "maxim-ai",
+    "name": "Maxim AI",
+    "domain": "getmaxim.ai",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Seed",
+    "one_liner": "End-to-end AI simulation, evaluation, and observability platform for agentic applications.",
+    "tech_stack": ["TypeScript", "React", "Go", "Python", "ClickHouse", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_maxim_01",
+        "category": "engineering",
+        "title": "Agent simulation replay UI & rubric evaluator builder",
+        "evidence_url": "https://www.getmaxim.ai/",
+        "required_skills": ["React", "TypeScript", "Next.js", "Python", "Observability"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_maxim_02",
+        "category": "ai_infra",
+        "title": "Bifrost LLM gateway OpenTelemetry trace ingestion",
+        "evidence_url": "https://github.com/maximhq/bifrost",
+        "required_skills": ["Go", "TypeScript", "OpenTelemetry", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_maxim_01",
+        "date": "2026-08",
+        "summary": "Open-sourced Bifrost high-throughput LLM gateway alongside Maxim's agent simulation suite.",
+        "source_url": "https://github.com/maximhq/bifrost"
+      }
+    ],
+    "product_audit_hooks": [
+      "Eval comparison tables could pin regression deltas in the first column when scrolling wide metric matrices.",
+      "Simulation persona templates for Indian customer-support edge cases would speed up onboarding."
+    ],
+    "why_work_here": "Solves the hardest bottleneck in AI engineering—knowing whether an agent actually works before shipping.",
+    "source_tags": ["github-org", "official-site"]
+  },
+  {
+    "id": "signoz",
+    "name": "SigNoz",
+    "domain": "signoz.io",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Series A",
+    "one_liner": "Open-source OpenTelemetry-native APM, logs, metrics, and distributed traces platform (Datadog alternative).",
+    "tech_stack": ["TypeScript", "React", "Go", "ClickHouse", "OpenTelemetry", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_signoz_01",
+        "category": "engineering",
+        "title": "High-density trace flamegraph & query builder React performance",
+        "evidence_url": "https://jobs.ashbyhq.com/signoz",
+        "required_skills": ["React", "TypeScript", "ClickHouse", "OpenTelemetry", "Performance"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_signoz_02",
+        "category": "product",
+        "title": "AI-assisted PromQL/ClickHouse alert rule composer",
+        "evidence_url": "https://github.com/SigNoz/signoz",
+        "required_skills": ["TypeScript", "React", "Go", "Observability"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_signoz_01",
+        "date": "2026-07",
+        "summary": "Launched v0.6x query performance upgrades cutting multi-million-span trace filtering latency on ClickHouse.",
+        "source_url": "https://github.com/SigNoz/signoz"
+      }
+    ],
+    "product_audit_hooks": [
+      "Logs-to-traces pivot drawer can preserve active time-window zoom instead of resetting to 15m.",
+      "Dashboard widget sharing could export lightweight read-only snapshots for incident postmortems."
+    ],
+    "why_work_here": "YC-backed open-source DevTools category leader with deep Go + React + ClickHouse engineering.",
+    "source_tags": ["ashby-live", "yc-oss", "github-org"],
+    "ats_source": {
+      "provider": "ashby",
+      "slug": "signoz",
+      "careers_url": "https://jobs.ashbyhq.com/signoz"
+    }
+  },
+  {
+    "id": "appsmith",
+    "name": "Appsmith",
+    "domain": "appsmith.com",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Series B+",
+    "one_liner": "Open-source internal app and AI workflow builder connecting any database or API in minutes.",
+    "tech_stack": ["TypeScript", "React", "Java", "PostgreSQL", "Docker", "Tailwind CSS"],
+    "active_needs": [
+      {
+        "id": "need_appsmith_01",
+        "category": "engineering",
+        "title": "Canvas drag-and-drop layout engine & reactive JS binding editor",
+        "evidence_url": "https://github.com/appsmithorg/appsmith",
+        "required_skills": ["React", "TypeScript", "Performance", "AST"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_appsmith_02",
+        "category": "ai_infra",
+        "title": "AI copilot for SQL query & workflow automation generation",
+        "evidence_url": "https://www.appsmith.com/",
+        "required_skills": ["TypeScript", "PostgreSQL", "LLM Agents", "React"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_appsmith_01",
+        "date": "2026-06",
+        "summary": "Expanded Appsmith Workflows & AI Datasource plugins for enterprise ops automation.",
+        "source_url": "https://www.appsmith.com/blog"
+      }
+    ],
+    "product_audit_hooks": [
+      "JS object editor autocomplete could surface live query-result TypeScript types inline.",
+      "Template gallery filters would be faster with instant client-side fuzzy matching."
+    ],
+    "why_work_here": "World-class React state-management and visual builder engineering out of Bengaluru.",
+    "source_tags": ["github-org", "official-site"]
+  },
+  {
+    "id": "hasura",
+    "name": "Hasura",
+    "domain": "hasura.io",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Series B+",
+    "one_liner": "Instant GraphQL/Data API layer and PromptQL semantic AI engine over enterprise operational databases.",
+    "tech_stack": ["Haskell", "Rust", "TypeScript", "React", "PostgreSQL", "GraphQL"],
+    "active_needs": [
+      {
+        "id": "need_hasura_01",
+        "category": "ai_infra",
+        "title": "PromptQL interactive data-analyst canvas & citation provenance UI",
+        "evidence_url": "https://hasura.io/",
+        "required_skills": ["TypeScript", "React", "PostgreSQL", "GraphQL", "AI"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_hasura_02",
+        "category": "engineering",
+        "title": "DDN connector schema visualizer & local CLI dev UX",
+        "evidence_url": "https://github.com/hasura/graphql-engine",
+        "required_skills": ["TypeScript", "Node.js", "PostgreSQL", "GraphQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_hasura_01",
+        "date": "2026-07",
+        "summary": "Expanded PromptQL natural-language query plans over Hasura DDN federated data graphs.",
+        "source_url": "https://hasura.io/blog/"
+      }
+    ],
+    "product_audit_hooks": [
+      "PromptQL query-plan drawer could export verifiable SQL/GraphQL audit logs as Markdown.",
+      "Local DDN CLI init wizard could auto-detect Docker Postgres containers."
+    ],
+    "why_work_here": "Iconic Indian DevTools pioneer bridging formal data modeling with deterministic AI querying.",
+    "source_tags": ["github-org", "official-site"]
+  },
+  {
+    "id": "chatwoot",
+    "name": "Chatwoot",
+    "domain": "chatwoot.com",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Seed",
+    "one_liner": "Open-source omnichannel customer engagement suite and Captain AI support agent.",
+    "tech_stack": ["Ruby on Rails", "Vue.js", "TypeScript", "PostgreSQL", "Redis", "Tailwind CSS"],
+    "active_needs": [
+      {
+        "id": "need_chatwoot_01",
+        "category": "ai_infra",
+        "title": "Captain AI copilot citation grounding & WhatsApp/email thread sync",
+        "evidence_url": "https://github.com/chatwoot/chatwoot",
+        "required_skills": ["TypeScript", "PostgreSQL", "Redis", "OAuth 2.0", "AI"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_chatwoot_02",
+        "category": "engineering",
+        "title": "High-speed omnichannel inbox keyboard shortcuts & triage UI",
+        "evidence_url": "https://www.chatwoot.com/",
+        "required_skills": ["TypeScript", "JavaScript", "Tailwind CSS", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_chatwoot_01",
+        "date": "2026-08",
+        "summary": "Upgraded Captain AI agent handoff workflows across WhatsApp Business, Gmail, and live chat.",
+        "source_url": "https://github.com/chatwoot/chatwoot"
+      }
+    ],
+    "product_audit_hooks": [
+      "Inbox email composer could add a pre-send AI tone/length check before dispatching replies.",
+      "IMAP/OAuth channel health status badge would help admins spot expired refresh tokens early."
+    ],
+    "why_work_here": "Beloved YC-backed open-source product with transparent engineering and global SaaS traction.",
+    "source_tags": ["yc-oss", "github-org"]
+  },
+  {
+    "id": "plane-so",
+    "name": "Plane",
+    "domain": "plane.so",
+    "city": "Hyderabad",
+    "sector": "DevTools",
+    "stage": "Series A",
+    "one_liner": "Open-source Jira/Linear alternative for modern engineering project tracking and AI workflows.",
+    "tech_stack": ["Next.js", "TypeScript", "Python", "Django", "PostgreSQL", "Tailwind CSS"],
+    "active_needs": [
+      {
+        "id": "need_plane_01",
+        "category": "engineering",
+        "title": "Zero-latency optimistic issue board & rich-text collaborative editor",
+        "evidence_url": "https://jobs.ashbyhq.com/plane",
+        "required_skills": ["Next.js", "TypeScript", "React", "Tailwind CSS", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_plane_02",
+        "category": "product",
+        "title": "GitHub PR auto-triage & cycle analytics dashboard",
+        "evidence_url": "https://github.com/makeplane/plane",
+        "required_skills": ["TypeScript", "Python", "REST API", "React"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_plane_01",
+        "date": "2026-07",
+        "summary": "Surpassed 30k+ GitHub stars and rolled out Plane Pages + enterprise intake queues.",
+        "source_url": "https://github.com/makeplane/plane"
+      }
+    ],
+    "product_audit_hooks": [
+      "Command-K palette could support direct inline issue priority changes without opening the modal.",
+      "Cycle burndown chart tooltips can show scope-creep deltas clearly."
+    ],
+    "why_work_here": "One of India's sharpest Next.js + TypeScript product teams competing directly with Linear and Atlassian.",
+    "source_tags": ["ashby-live", "github-org"],
+    "ats_source": {
+      "provider": "ashby",
+      "slug": "plane",
+      "careers_url": "https://jobs.ashbyhq.com/plane"
+    }
+  },
+  {
+    "id": "hoppscotch",
+    "name": "Hoppscotch",
+    "domain": "hoppscotch.io",
+    "city": "Remote",
+    "sector": "DevTools",
+    "stage": "Seed",
+    "one_liner": "Open-source lightweight API development ecosystem built for speed and developer ergonomics.",
+    "tech_stack": ["TypeScript", "Vue.js", "Rust", "NestJS", "PostgreSQL", "GraphQL"],
+    "active_needs": [
+      {
+        "id": "need_hoppscotch_01",
+        "category": "engineering",
+        "title": "OpenAPI/MCP request generator & local agent interceptor",
+        "evidence_url": "https://github.com/hoppscotch/hoppscotch",
+        "required_skills": ["TypeScript", "REST API", "GraphQL", "Rust"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_hoppscotch_02",
+        "category": "product",
+        "title": "Collaborative team collections & CI CLI runner UX",
+        "evidence_url": "https://hoppscotch.io/",
+        "required_skills": ["TypeScript", "Node.js", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_hoppscotch_01",
+        "date": "2026-08",
+        "summary": "Shipped Hoppscotch Agent desktop/local proxy updates for zero-CORS API testing.",
+        "source_url": "https://github.com/hoppscotch/hoppscotch"
+      }
+    ],
+    "product_audit_hooks": [
+      "Environment variable diff view during collection imports would prevent accidental secret leaks.",
+      "Response header inspector could flag missing CORS/cache directives automatically."
+    ],
+    "why_work_here": "Iconic remote-first Indian open-source engineering culture with 65k+ GitHub stars.",
+    "source_tags": ["github-org", "official-site"]
+  },
+  {
+    "id": "testsigma",
+    "name": "Testsigma",
+    "domain": "testsigma.com",
+    "city": "Bengaluru",
+    "sector": "DevTools",
+    "stage": "Series A",
+    "one_liner": "Agentic AI test automation platform for web, mobile, and API quality engineering.",
+    "tech_stack": ["Java", "TypeScript", "React", "Playwright", "Python", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_testsigma_01",
+        "category": "ai_infra",
+        "title": "Self-healing Playwright selector agent & visual regression diffing",
+        "evidence_url": "https://testsigma.com/careers",
+        "required_skills": ["Playwright", "TypeScript", "React", "AI", "DOM"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_testsigma_02",
+        "category": "engineering",
+        "title": "Real-time test execution trace & network HAR timeline viewer",
+        "evidence_url": "https://testsigma.com/",
+        "required_skills": ["React", "TypeScript", "Node.js"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_testsigma_01",
+        "date": "2026-06",
+        "summary": "Rolled out Atto autonomous QA agent suite for parallel browser test generation.",
+        "source_url": "https://testsigma.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Flaky test triage panel could group failures by root HTTP 5xx vs DOM timeout.",
+      "NLP test step recorder would benefit from instant TypeScript Playwright export."
+    ],
+    "why_work_here": "Deep practical AI applied to software testing with real enterprise customers worldwide.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "lambdatest",
+    "name": "LambdaTest",
+    "domain": "lambdatest.com",
+    "city": "Delhi NCR",
+    "sector": "DevTools",
+    "stage": "Series B+",
+    "one_liner": "AI-native unified cloud testing grid and HyperExecute orchestration platform.",
+    "tech_stack": ["Go", "Node.js", "React", "TypeScript", "Kubernetes", "Playwright"],
+    "active_needs": [
+      {
+        "id": "need_lambdatest_01",
+        "category": "engineering",
+        "title": "KaneAI natural-language test authoring & live browser stream UI",
+        "evidence_url": "https://www.lambdatest.com/careers",
+        "required_skills": ["React", "TypeScript", "Playwright", "WebRTC", "Node.js"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_lambdatest_02",
+        "category": "ai_infra",
+        "title": "SmartUI visual layout-shift & diff anomaly detection",
+        "evidence_url": "https://www.lambdatest.com/",
+        "required_skills": ["TypeScript", "Python", "Playwright", "Performance"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_lambdatest_01",
+        "date": "2026-07",
+        "summary": "Expanded KaneAI multimodal test agent across Playwright, Cypress, and mobile Appium runs.",
+        "source_url": "https://www.lambdatest.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "HyperExecute job matrix view can pin failing shards at the top for faster developer triage.",
+      "Network waterfall export in live browser sessions could add one-click cURL copy."
+    ],
+    "why_work_here": "Delhi NCR's standout global DevTools powerhouse operating massive low-latency browser infrastructure.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "browserstack",
+    "name": "BrowserStack",
+    "domain": "browserstack.com",
+    "city": "Mumbai",
+    "sector": "DevTools",
+    "stage": "Series B+",
+    "one_liner": "Global cloud web and mobile testing infrastructure powering 50,000+ engineering teams.",
+    "tech_stack": ["Ruby", "Go", "Node.js", "React", "TypeScript", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_browserstack_01",
+        "category": "engineering",
+        "title": "Accessibility & Percy visual testing workflow automation UI",
+        "evidence_url": "https://www.browserstack.com/careers",
+        "required_skills": ["React", "TypeScript", "Node.js", "Playwright", "Accessibility"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_browserstack_02",
+        "category": "ai_infra",
+        "title": "AI root-cause clustering across CI test failure logs",
+        "evidence_url": "https://www.browserstack.com/",
+        "required_skills": ["Python", "TypeScript", "LLM", "Observability"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_browserstack_01",
+        "date": "2026-06",
+        "summary": "Expanded AI-assisted test observability and automated WCAG accessibility remediation hints.",
+        "source_url": "https://www.browserstack.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Accessibility scan reports could auto-generate Tailwind class fixes for low-contrast text pairs.",
+      "Live device session toolbar can surface keyboard shortcut overlays cleanly."
+    ],
+    "why_work_here": "Mumbai's flagship profitable global SaaS company founded by IIT-B alumni with high engineering bar.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "razorpay",
+    "name": "Razorpay",
+    "domain": "razorpay.com",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "Full-stack payments, banking (RazorpayX), and AI checkout infrastructure for Indian businesses.",
+    "tech_stack": ["Go", "PHP", "Java", "React", "TypeScript", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_razorpay_01",
+        "category": "engineering",
+        "title": "High-conversion Magic Checkout & UPI Intent web SDK optimization",
+        "evidence_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited",
+        "required_skills": ["TypeScript", "React", "Performance", "Web SDK", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_razorpay_02",
+        "category": "ai_infra",
+        "title": "RAY AI merchant copilot & automated reconciliation workflows",
+        "evidence_url": "https://razorpay.com/",
+        "required_skills": ["Python", "TypeScript", "LLM Agents", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_razorpay_01",
+        "date": "2026-08",
+        "summary": "Rolled out agentic payment and RAY AI finance assistant capabilities across RazorpayX.",
+        "source_url": "https://razorpay.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Developer webhook tester in Dashboard could offer one-click HMAC signature verification snippets in TypeScript.",
+      "Checkout SDK bundle analyzer documentation can highlight tree-shakeable imports."
+    ],
+    "why_work_here": "YC India's benchmark fintech engineering org led by IIT-Roorkee founders operating at UPI-scale reliability.",
+    "source_tags": ["greenhouse-live", "yc-oss"],
+    "ats_source": {
+      "provider": "greenhouse",
+      "slug": "razorpaysoftwareprivatelimited",
+      "careers_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited"
+    }
+  },
+  {
+    "id": "cashfree",
+    "name": "Cashfree Payments",
+    "domain": "cashfree.com",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "Payments, instant payouts, and Secure ID verification APIs for Indian internet businesses.",
+    "tech_stack": ["Java", "Go", "Node.js", "React", "TypeScript", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_cashfree_01",
+        "category": "engineering",
+        "title": "Instant KYC/Bank verification SDK & developer sandbox UX",
+        "evidence_url": "https://www.cashfree.com/careers/",
+        "required_skills": ["TypeScript", "React", "Node.js", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_cashfree_02",
+        "category": "product",
+        "title": "Cross-border payment routing & settlement visibility portal",
+        "evidence_url": "https://www.cashfree.com/",
+        "required_skills": ["React", "TypeScript", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_cashfree_01",
+        "date": "2026-07",
+        "summary": "Expanded Secure ID risk-intelligence APIs and cross-border PA-CB merchant onboarding.",
+        "source_url": "https://www.cashfree.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "API docs sandbox could persist test merchant headers across endpoint tabs.",
+      "Webhook failure alerts in merchant portal can surface exact HTTP response bodies inline."
+    ],
+    "why_work_here": "YC-backed Bengaluru fintech with strong developer-first API DNA.",
+    "source_tags": ["yc-oss", "official-careers"]
+  },
+  {
+    "id": "setu",
+    "name": "Setu",
+    "domain": "setu.co",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series A",
+    "one_liner": "India's API infrastructure for Account Aggregator, UPI, BBPS, and embedded financial data.",
+    "tech_stack": ["Go", "Python", "TypeScript", "React", "PostgreSQL", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_setu_01",
+        "category": "engineering",
+        "title": "Account Aggregator consent journey web SDK & low-bandwidth UX",
+        "evidence_url": "https://setu.co/careers",
+        "required_skills": ["TypeScript", "React", "Next.js", "Performance", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_setu_02",
+        "category": "ai_infra",
+        "title": "Sesame LLM financial-statement insight extraction API",
+        "evidence_url": "https://setu.co/",
+        "required_skills": ["Python", "TypeScript", "LLM", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_setu_01",
+        "date": "2026-06",
+        "summary": "Scaled Sesame domain-tuned financial intelligence APIs over Account Aggregator data.",
+        "source_url": "https://setu.co/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Bridge developer portal could include an interactive AA consent-handle state machine simulator.",
+      "Error code reference tables would benefit from copyable Next.js retry wrappers."
+    ],
+    "why_work_here": "Arguably India's cleanest fintech developer experience team building core DPI/AA rails.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "plum",
+    "name": "Plum",
+    "domain": "plumhq.com",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series A",
+    "one_liner": "Modern employee health insurance, telehealth, and corporate benefits platform for Indian startups.",
+    "tech_stack": ["Node.js", "TypeScript", "React", "Next.js", "PostgreSQL", "AWS"],
+    "active_needs": [
+      {
+        "id": "need_plum_01",
+        "category": "engineering",
+        "title": "AI-assisted claims document extraction & instant eligibility UI",
+        "evidence_url": "https://www.plumhq.com/careers",
+        "required_skills": ["TypeScript", "React", "Node.js", "PostgreSQL", "PDF"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_plum_02",
+        "category": "product",
+        "title": "HRMS sync automation & self-serve policy endorsement portal",
+        "evidence_url": "https://www.plumhq.com/",
+        "required_skills": ["Next.js", "TypeScript", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_plum_01",
+        "date": "2026-07",
+        "summary": "Expanded Plum Telehealth and AI-assisted cashless claim tracking for 4,000+ startups.",
+        "source_url": "https://www.plumhq.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Claims upload modal can show real-time OCR field extraction confidence before submission.",
+      "HR onboarding checklist could auto-detect CSV column mismatches before upload."
+    ],
+    "why_work_here": "Loved by Indian startup founders for crisp design and zero-nonsense product execution.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "ditto",
+    "name": "Ditto Insurance",
+    "domain": "joinditto.in",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Seed",
+    "one_liner": "Spam-free insurance advisory platform by Finshots simplifying term and health coverage for Indians.",
+    "tech_stack": ["Next.js", "TypeScript", "React", "Node.js", "PostgreSQL", "Tailwind CSS"],
+    "active_needs": [
+      {
+        "id": "need_ditto_01",
+        "category": "product",
+        "title": "Interactive policy comparison & hidden-clause explainer UI",
+        "evidence_url": "https://joinditto.in/careers/",
+        "required_skills": ["Next.js", "TypeScript", "React", "Tailwind CSS"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_ditto_02",
+        "category": "engineering",
+        "title": "Advisory call-prep & structured policy-wording search engine",
+        "evidence_url": "https://joinditto.in/",
+        "required_skills": ["TypeScript", "Node.js", "PostgreSQL", "Search"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_ditto_01",
+        "date": "2026-08",
+        "summary": "Expanded Ditto's free policy-wording analyzer and claims-support desk across India.",
+        "source_url": "https://joinditto.in/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Policy comparison matrix could highlight waiting-period differences with sticky header rows on mobile.",
+      "Understand-Your-Policy tool can accept PDF policy brochures for instant clause lookup."
+    ],
+    "why_work_here": "High-trust consumer brand where clear UX and honest copywriting directly drive growth.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "smallcase",
+    "name": "smallcase",
+    "domain": "smallcase.com",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "Model-portfolio investing platform and WealthTech API gateway powering India's retail brokers.",
+    "tech_stack": ["TypeScript", "React", "Next.js", "Node.js", "Python", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_smallcase_01",
+        "category": "engineering",
+        "title": "Publisher Gateway order-execution SDK & portfolio rebalance UX",
+        "evidence_url": "https://www.smallcase.com/careers/",
+        "required_skills": ["TypeScript", "React", "Node.js", "Performance"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_smallcase_02",
+        "category": "product",
+        "title": "Interactive backtest & factor-attribution visualization cards",
+        "evidence_url": "https://www.smallcase.com/",
+        "required_skills": ["React", "TypeScript", "Data Visualization"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_smallcase_01",
+        "date": "2026-06",
+        "summary": "Expanded Windmill mutual-fund & multi-asset wealth infrastructure for Indian fintech partners.",
+        "source_url": "https://www.smallcase.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Rebalance diff modal could summarize tax-impact estimates next to weight changes.",
+      "Gateway SDK docs would benefit from a live sandbox token generator."
+    ],
+    "why_work_here": "Gold-standard consumer fintech UI/UX built by an IIT Kharagpur founding trio.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "groww",
+    "name": "Groww",
+    "domain": "groww.in",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "India's largest retail investing platform across stocks, mutual funds, F&O, and UPI payments.",
+    "tech_stack": ["Java", "Spring Boot", "React", "Next.js", "TypeScript", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_groww_01",
+        "category": "engineering",
+        "title": "Sub-second WebSocket market-depth chart & terminal performance",
+        "evidence_url": "https://boards.greenhouse.io/groww",
+        "required_skills": ["React", "TypeScript", "WebSockets", "Performance", "Next.js"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_groww_02",
+        "category": "product",
+        "title": "915 trading terminal keyboard-first order workflow",
+        "evidence_url": "https://groww.in/",
+        "required_skills": ["React", "TypeScript", "Accessibility"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_groww_01",
+        "date": "2026-07",
+        "summary": "Scaled Groww 915 trader terminal and low-latency market-data streaming for active investors.",
+        "source_url": "https://groww.in/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Option-chain Greeks table could virtualize rows smoothly under rapid WebSocket tick updates.",
+      "Order-ticket keyboard shortcuts cheat sheet can be surfaced via ? overlay."
+    ],
+    "why_work_here": "Massive consumer scale where frontend latency and visual clarity directly serve tens of millions of Indians.",
+    "source_tags": ["greenhouse-live", "official-careers"],
+    "ats_source": {
+      "provider": "greenhouse",
+      "slug": "groww",
+      "careers_url": "https://boards.greenhouse.io/groww"
+    }
+  },
+  {
+    "id": "cred",
+    "name": "CRED",
+    "domain": "cred.club",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "High-trust financial, credit, UPI, and commerce ecosystem for India's top creditworthy consumers.",
+    "tech_stack": ["Kotlin", "Go", "React", "Next.js", "TypeScript", "AWS"],
+    "active_needs": [
+      {
+        "id": "need_cred_01",
+        "category": "engineering",
+        "title": "High-craft web motion systems & design-system component library",
+        "evidence_url": "https://jobs.lever.co/cred",
+        "required_skills": ["React", "TypeScript", "CSS", "Animation", "Performance"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_cred_02",
+        "category": "product",
+        "title": "CRED Garage & bill-insight financial intelligence surfaces",
+        "evidence_url": "https://cred.club/",
+        "required_skills": ["Next.js", "TypeScript", "Product Design"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_cred_01",
+        "date": "2026-08",
+        "summary": "Expanded CRED Money & wealth tracking insights across multi-bank Account Aggregator feeds.",
+        "source_url": "https://cred.club/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Neopop web documentation sandbox could include interactive Framer/CSS spring curve controls.",
+      "Web checkout flows can maintain zero CLS during QR UPI state transitions."
+    ],
+    "why_work_here": "Unmatched bar for design engineering, visual craft, and consumer product taste in India.",
+    "source_tags": ["lever-live", "official-careers"],
+    "ats_source": {
+      "provider": "lever",
+      "slug": "cred",
+      "careers_url": "https://jobs.lever.co/cred"
+    }
+  },
+  {
+    "id": "zepto",
+    "name": "Zepto",
+    "domain": "zeptonow.com",
+    "city": "Mumbai",
+    "sector": "Consumer Tech",
+    "stage": "Series B+",
+    "one_liner": "10-minute quick-commerce platform powered by hyperlocal dark-store logistics and real-time ML.",
+    "tech_stack": ["Go", "Python", "React", "Next.js", "TypeScript", "Kafka"],
+    "active_needs": [
+      {
+        "id": "need_zepto_01",
+        "category": "engineering",
+        "title": "Zepto Web storefront LCP optimization & instant cart hydration",
+        "evidence_url": "https://www.zeptonow.com/careers",
+        "required_skills": ["Next.js", "React", "TypeScript", "Performance", "Tailwind CSS"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_zepto_02",
+        "category": "ai_infra",
+        "title": "Semantic Hinglish search & dark-store ETA anomaly prediction",
+        "evidence_url": "https://www.zeptonow.com/",
+        "required_skills": ["Python", "Search", "Kafka", "TypeScript"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_zepto_01",
+        "date": "2026-08",
+        "summary": "Scaled Zepto Cafe and rapid web-checkout surfaces across top Indian metros.",
+        "source_url": "https://www.zeptonow.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Mobile web product grid images can reserve explicit aspect-ratio boxes to eliminate layout shift.",
+      "Search autosuggest could handle phonetic Hinglish typos ('dahi', 'nimbu') with zero extra roundtrips."
+    ],
+    "why_work_here": "Relentless execution speed and extreme real-world consumer scale.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "sprinto",
+    "name": "Sprinto",
+    "domain": "sprinto.com",
+    "city": "Bengaluru",
+    "sector": "Vertical SaaS",
+    "stage": "Series B+",
+    "one_liner": "Automated SOC 2, ISO 27001, GDPR, and HIPAA compliance platform for cloud startups.",
+    "tech_stack": ["TypeScript", "React", "Node.js", "GraphQL", "PostgreSQL", "AWS"],
+    "active_needs": [
+      {
+        "id": "need_sprinto_01",
+        "category": "engineering",
+        "title": "Cloud posture connector SDK & automated evidence-check dashboard",
+        "evidence_url": "https://sprinto.com/careers/",
+        "required_skills": ["TypeScript", "React", "Node.js", "GraphQL", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_sprinto_02",
+        "category": "ai_infra",
+        "title": "AI security-questionnaire autofill grounded in verified controls",
+        "evidence_url": "https://sprinto.com/",
+        "required_skills": ["TypeScript", "LLM", "Search", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_sprinto_01",
+        "date": "2026-07",
+        "summary": "Launched AI-assisted continuous control monitoring and vendor risk workflows.",
+        "source_url": "https://sprinto.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Security questionnaire autofill could cite exact evidence timestamps alongside each generated answer.",
+      "AWS IAM check failures would resolve faster with copyable Terraform remediation blocks."
+    ],
+    "why_work_here": "Global SaaS velocity built by repeat IIT-B founders with crisp TypeScript/GraphQL architecture.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "scrut-automation",
+    "name": "Scrut Automation",
+    "domain": "scrut.io",
+    "city": "Delhi NCR",
+    "sector": "Vertical SaaS",
+    "stage": "Series A",
+    "one_liner": "Smart GRC and risk-first security compliance automation platform for mid-market cloud teams.",
+    "tech_stack": ["Node.js", "TypeScript", "React", "PostgreSQL", "AWS", "Python"],
+    "active_needs": [
+      {
+        "id": "need_scrut_01",
+        "category": "engineering",
+        "title": "Risk-register workflow UI & automated SaaS integration connectors",
+        "evidence_url": "https://www.scrut.io/careers",
+        "required_skills": ["React", "TypeScript", "Node.js", "PostgreSQL", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_scrut_02",
+        "category": "ai_infra",
+        "title": "Evidence-gap detection copilot over uploaded SOC2 policies",
+        "evidence_url": "https://www.scrut.io/",
+        "required_skills": ["Python", "TypeScript", "PDF", "LLM"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_scrut_01",
+        "date": "2026-06",
+        "summary": "Expanded AI-driven vendor risk and multi-framework compliance mapping across 20+ standards.",
+        "source_url": "https://www.scrut.io/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Control mapping matrix could allow keyboard-driven bulk status updates across frameworks.",
+      "Policy PDF diff view can highlight newly added audit clauses automatically."
+    ],
+    "why_work_here": "High-growth Delhi NCR B2B SaaS competing globally in automated security and GRC.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "atomicwork",
+    "name": "Atomicwork",
+    "domain": "atomicwork.com",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "Agentic AI employee service management (ITSM) platform built natively for Slack and Teams.",
+    "tech_stack": ["TypeScript", "React", "Next.js", "Python", "PostgreSQL", "Kafka"],
+    "active_needs": [
+      {
+        "id": "need_atomicwork_01",
+        "category": "ai_infra",
+        "title": "Atom AI Slack/Teams workflow agent & tool-execution audit trail",
+        "evidence_url": "https://www.atomicwork.com/careers",
+        "required_skills": ["TypeScript", "Python", "LLM Agents", "OAuth 2.0", "React"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_atomicwork_02",
+        "category": "engineering",
+        "title": "Visual workflow automation builder & asset CMDB graph UI",
+        "evidence_url": "https://www.atomicwork.com/",
+        "required_skills": ["React", "TypeScript", "Next.js", "Tailwind CSS"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_atomicwork_01",
+        "date": "2026-07",
+        "summary": "Scaled Atom autonomous IT resolution agents for global distributed enterprises.",
+        "source_url": "https://www.atomicwork.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Workflow builder nodes could preview simulated Slack card payloads side-by-side.",
+      "Incident SLA timers in the triage queue would benefit from subtle color-coded urgency pills."
+    ],
+    "why_work_here": "Seasoned enterprise founders (ex-Freshworks/Nutanix) building a genuine AI-native ITSM challenger.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "devrev",
+    "name": "DevRev",
+    "domain": "devrev.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series B+",
+    "one_liner": "Agentic CRM and product engineering platform uniting customer support, issues, and knowledge graphs.",
+    "tech_stack": ["Go", "Rust", "TypeScript", "React", "GraphQL", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_devrev_01",
+        "category": "engineering",
+        "title": "Airdrop data-sync connectors & high-density PLG workspace UI",
+        "evidence_url": "https://boards.greenhouse.io/devrev",
+        "required_skills": ["TypeScript", "React", "Go", "GraphQL", "REST API"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_devrev_02",
+        "category": "ai_infra",
+        "title": "Turing AI agent grounding & ticket-to-PR lineage linking",
+        "evidence_url": "https://devrev.ai/",
+        "required_skills": ["TypeScript", "Python", "LLM Agents", "Search"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_devrev_01",
+        "date": "2026-08",
+        "summary": "Expanded Computer & Airdrop enterprise sync engines connecting Jira, Zendesk, and GitHub.",
+        "source_url": "https://devrev.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Ticket-to-issue linking drawer could preview matched GitHub commit diffs inline.",
+      "Snap-in SDK docs would be faster with interactive TypeScript manifest validation."
+    ],
+    "why_work_here": "Exceptional systems + product craft led by Nutanix co-founder Dheeraj Pandey with a massive Bengaluru R&D hub.",
+    "source_tags": ["greenhouse-live", "official-careers"],
+    "ats_source": {
+      "provider": "greenhouse",
+      "slug": "devrev",
+      "careers_url": "https://boards.greenhouse.io/devrev"
+    }
+  },
+  {
+    "id": "atlan",
+    "name": "Atlan",
+    "domain": "atlan.com",
+    "city": "Delhi NCR",
+    "sector": "Vertical SaaS",
+    "stage": "Series B+",
+    "one_liner": "Active metadata control plane and AI-ready data catalog for modern enterprise data teams.",
+    "tech_stack": ["TypeScript", "React", "Go", "Java", "PostgreSQL", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_atlan_01",
+        "category": "engineering",
+        "title": "Column-level data lineage canvas & fast React metadata explorer",
+        "evidence_url": "https://atlan.com/careers/",
+        "required_skills": ["React", "TypeScript", "Performance", "GraphQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_atlan_02",
+        "category": "ai_infra",
+        "title": "Atlan AI metadata enrichment & context-layer MCP connector",
+        "evidence_url": "https://atlan.com/",
+        "required_skills": ["Python", "TypeScript", "LLM", "SQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_atlan_01",
+        "date": "2026-07",
+        "summary": "Launched AI context-layer integrations bridging Snowflake, dbt, and enterprise AI agents.",
+        "source_url": "https://atlan.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Lineage graph search could highlight upstream breaking-change blast radius in one click.",
+      "Glossary term verification badges can surface last-verified timestamps directly on hover."
+    ],
+    "why_work_here": "Category-defining global data infrastructure company born in India with legendary engineering standards.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "superops",
+    "name": "SuperOps",
+    "domain": "superops.com",
+    "city": "Remote",
+    "sector": "Vertical SaaS",
+    "stage": "Series B+",
+    "one_liner": "AI-powered unified PSA-RMM platform built for modern Managed Service Providers (MSPs).",
+    "tech_stack": ["TypeScript", "React", "Java", "Go", "PostgreSQL", "AWS"],
+    "active_needs": [
+      {
+        "id": "need_superops_01",
+        "category": "engineering",
+        "title": "Monica AI technician copilot & real-time endpoint telemetry UI",
+        "evidence_url": "https://superops.com/careers",
+        "required_skills": ["React", "TypeScript", "Node.js", "WebSockets"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_superops_02",
+        "category": "product",
+        "title": "Automated patch-management policy & client SLA reporting",
+        "evidence_url": "https://superops.com/",
+        "required_skills": ["TypeScript", "React", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_superops_01",
+        "date": "2026-06",
+        "summary": "Rolled out agentic script generation and predictive ticket routing in SuperOps.",
+        "source_url": "https://superops.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "AI-generated PowerShell/Bash remediation scripts should enforce dry-run diff previews before fleet execution.",
+      "Alert grouping drawer could collapse noisy duplicate disk-threshold pings."
+    ],
+    "why_work_here": "Clean modern SaaS craft disrupting legacy IT tooling from India for global MSPs.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "rocketlane",
+    "name": "Rocketlane",
+    "domain": "rocketlane.com",
+    "city": "Remote",
+    "sector": "Vertical SaaS",
+    "stage": "Series B+",
+    "one_liner": "AI-powered PSA and collaborative customer onboarding platform for B2B implementation teams.",
+    "tech_stack": ["TypeScript", "React", "Node.js", "PostgreSQL", "Redis", "AWS"],
+    "active_needs": [
+      {
+        "id": "need_rocketlane_01",
+        "category": "engineering",
+        "title": "Interactive Gantt/resource-planning grid & client portal speed",
+        "evidence_url": "https://www.rocketlane.com/careers",
+        "required_skills": ["React", "TypeScript", "Performance", "Node.js"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_rocketlane_02",
+        "category": "ai_infra",
+        "title": "Nitro AI project-status summarizer & automated follow-up drafting",
+        "evidence_url": "https://www.rocketlane.com/",
+        "required_skills": ["TypeScript", "LLM", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_rocketlane_01",
+        "date": "2026-07",
+        "summary": "Expanded Rocketlane Nitro AI agents for automated customer status updates and timesheet intelligence.",
+        "source_url": "https://www.rocketlane.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Customer portal status updates could include clickable task-citation pills linking directly to milestones.",
+      "Gantt dependency drag handles benefit from snap-to-week keyboard modifiers."
+    ],
+    "why_work_here": "Deeply thoughtful B2B UX founded by repeat SaaS builders (ex-Freshworks/Konotor).",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "murf-ai",
+    "name": "Murf AI",
+    "domain": "murf.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "Enterprise AI voiceover studio, dubbing suite, and ultra-fast developer TTS APIs.",
+    "tech_stack": ["Python", "PyTorch", "React", "TypeScript", "Next.js", "AWS"],
+    "active_needs": [
+      {
+        "id": "need_murf_01",
+        "category": "engineering",
+        "title": "Browser multi-track timeline editor & streaming TTS preview SDK",
+        "evidence_url": "https://murf.ai/careers",
+        "required_skills": ["React", "TypeScript", "Audio", "WebSockets", "Next.js"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_murf_02",
+        "category": "ai_infra",
+        "title": "Falcon/Gen2 API playground & multilingual dubbing pipeline",
+        "evidence_url": "https://murf.ai/api",
+        "required_skills": ["Python", "TypeScript", "REST API", "Streaming"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_murf_01",
+        "date": "2026-08",
+        "summary": "Scaled Murf Gen2 voice APIs supporting 20+ languages with fine-grained prosody controls.",
+        "source_url": "https://murf.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "API docs audio previewer can expose exact latency & character-cost telemetry per request.",
+      "Timeline pitch-curve handles would feel smoother with keyboard arrow nudging."
+    ],
+    "why_work_here": "Profitable-minded Bengaluru AI audio leader built by IIT Kharagpur alumni.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "qure-ai",
+    "name": "Qure.ai",
+    "domain": "qure.ai",
+    "city": "Mumbai",
+    "sector": "AI / Agents",
+    "stage": "Series B+",
+    "one_liner": "Clinical-grade medical imaging AI deployed across 90+ countries for radiology and TB screening.",
+    "tech_stack": ["Python", "PyTorch", "TypeScript", "React", "Docker", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_qure_01",
+        "category": "engineering",
+        "title": "Browser DICOM viewer & low-bandwidth clinic triage portal",
+        "evidence_url": "https://www.qure.ai/careers",
+        "required_skills": ["React", "TypeScript", "Performance", "Python"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_qure_02",
+        "category": "ai_infra",
+        "title": "Edge inference monitoring & hospital HL7/FHIR integration",
+        "evidence_url": "https://www.qure.ai/",
+        "required_skills": ["Python", "Docker", "PostgreSQL", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_qure_01",
+        "date": "2026-07",
+        "summary": "Expanded FDA-cleared neuro and chest X-ray AI deployments across global hospital networks.",
+        "source_url": "https://www.qure.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Clinician triage view can prefetch the next pending X-ray slice in the background for instant navigation.",
+      "Offline clinic sync queue should display clear per-scan upload progress."
+    ],
+    "why_work_here": "Real-world AI that saves lives at scale—deep IIT-B technical pedigree in Mumbai.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "hyperverge",
+    "name": "HyperVerge",
+    "domain": "hyperverge.co",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "AI-powered identity verification, liveness detection, and no-code onboarding orchestration.",
+    "tech_stack": ["Python", "TypeScript", "React", "Go", "Kubernetes", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_hyperverge_01",
+        "category": "engineering",
+        "title": "Lightweight WebRTC camera capture SDK for low-end Android browsers",
+        "evidence_url": "https://www.hyperverge.co/careers",
+        "required_skills": ["TypeScript", "WebRTC", "React", "Performance"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_hyperverge_02",
+        "category": "product",
+        "title": "No-code KYC workflow builder & drop-off funnel analytics",
+        "evidence_url": "https://www.hyperverge.co/",
+        "required_skills": ["React", "TypeScript", "Next.js"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_hyperverge_01",
+        "date": "2026-06",
+        "summary": "Rolled out deepfake-resistant passive liveness and agentic fraud checks for fintech onboarding.",
+        "source_url": "https://www.hyperverge.co/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Web KYC SDK demo could display frame-quality hints ('reduce glare') before uploading frames.",
+      "Workflow builder drop-off chart can highlight exact step latency bottlenecks."
+    ],
+    "why_work_here": "Deep IIT Madras computer-vision roots powering onboarding for India's largest banks and fintechs.",
+    "source_tags": ["official-careers", "official-site"]
+  },
+  {
+    "id": "gushwork",
+    "name": "Gushwork",
+    "domain": "gushwork.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Autonomous AI marketing and B2B inbound pipeline agents for industrial and services businesses.",
+    "tech_stack": ["Next.js", "TypeScript", "Python", "PostgreSQL", "Tailwind CSS", "LLM Agents"],
+    "active_needs": [
+      {
+        "id": "need_gushwork_01",
+        "category": "ai_infra",
+        "title": "Fact-grounded SEO/research agent & structured citation pipeline",
+        "evidence_url": "https://www.gushwork.ai/",
+        "required_skills": ["TypeScript", "Python", "Next.js", "LLM Agents", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_gushwork_02",
+        "category": "engineering",
+        "title": "Lead-enrichment CRM & interactive campaign attribution UI",
+        "evidence_url": "https://www.gushwork.ai/",
+        "required_skills": ["React", "TypeScript", "Tailwind CSS"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_gushwork_01",
+        "date": "2026-08",
+        "summary": "Expanded autonomous AI search & lead-generation workflows for B2B businesses.",
+        "source_url": "https://www.gushwork.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Generated landing pages could include an inline schema.org structured-data validator badge.",
+      "Lead inbox can surface domain MX & intent triggers directly in the list row."
+    ],
+    "why_work_here": "Fast-moving Bengaluru AI agent startup directly aligned with workflow automation and distribution.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "nurix-ai",
+    "name": "Nurix AI",
+    "domain": "nurix.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Enterprise custom AI voice and workflow agents with deep CRM and ERP integrations.",
+    "tech_stack": ["Python", "TypeScript", "Next.js", "WebRTC", "PostgreSQL", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_nurix_01",
+        "category": "ai_infra",
+        "title": "Low-latency multilingual voice agent & guardrail evaluation UI",
+        "evidence_url": "https://www.nurix.ai/",
+        "required_skills": ["TypeScript", "Python", "WebRTC", "Next.js", "LLM Agents"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_nurix_02",
+        "category": "engineering",
+        "title": "Human-in-the-loop escalation console & live transcript sync",
+        "evidence_url": "https://www.nurix.ai/",
+        "required_skills": ["React", "TypeScript", "WebSockets"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_nurix_01",
+        "date": "2026-07",
+        "summary": "Scaled custom enterprise voice and chat agent deployments across Indian fintech and consumer brands.",
+        "source_url": "https://www.nurix.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Call transcript review UI could link hallucination flags directly to knowledge-base chunks.",
+      "Agent handoff drawer can show CRM context summary in <100 words."
+    ],
+    "why_work_here": "Founded by Mukesh Bansal (Myntra/Cult.fit)—rare opportunity to build enterprise AI with elite operator DNA.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "soket-ai",
+    "name": "Soket AI",
+    "domain": "soket.ai",
+    "city": "Delhi NCR",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Open-source sovereign foundational models (Pragna) and multilingual AI for Indian languages.",
+    "tech_stack": ["Python", "PyTorch", "Next.js", "TypeScript", "Docker", "CUDA"],
+    "active_needs": [
+      {
+        "id": "need_soket_01",
+        "category": "engineering",
+        "title": "Open-source model eval leaderboard & interactive Indic chat UI",
+        "evidence_url": "https://soket.ai/",
+        "required_skills": ["Next.js", "TypeScript", "Python", "Streaming"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_soket_02",
+        "category": "ai_infra",
+        "title": "Tokenization & dataset curation pipeline visualization",
+        "evidence_url": "https://soket.ai/",
+        "required_skills": ["Python", "TypeScript", "React"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_soket_01",
+        "date": "2026-06",
+        "summary": "Advanced IndiaAI sovereign open-source LLM foundation model development for 22 scheduled languages.",
+        "source_url": "https://soket.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Indic tokenizer inspector could visualize tokens-per-word efficiency against GPT/Llama side-by-side.",
+      "Model card downloads would benefit from instant Ollama/vLLM one-line run commands."
+    ],
+    "why_work_here": "IndiaAI-selected foundational model team building open-source Indic AI from the ground up.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "karya",
+    "name": "Karya",
+    "domain": "karya.in",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Seed",
+    "one_liner": "Ethical AI data platform creating high-quality Indian-language speech & multimodal datasets.",
+    "tech_stack": ["TypeScript", "React", "Python", "PostgreSQL", "Node.js", "Tailwind CSS"],
+    "active_needs": [
+      {
+        "id": "need_karya_01",
+        "category": "engineering",
+        "title": "Audio-annotation QA workbench & dataset explorer web app",
+        "evidence_url": "https://www.karya.in/",
+        "required_skills": ["React", "TypeScript", "PostgreSQL", "Audio", "Tailwind CSS"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_karya_02",
+        "category": "product",
+        "title": "Automated speech quality scoring & contributor payout ledger",
+        "evidence_url": "https://www.karya.in/",
+        "required_skills": ["TypeScript", "Python", "Node.js"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_karya_01",
+        "date": "2026-07",
+        "summary": "Expanded open-source and enterprise Indian-language voice datasets across rural communities.",
+        "source_url": "https://www.karya.in/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Annotation QA queue could auto-skip silent clips and provide keyboard-only playback speed toggles.",
+      "Public dataset catalog cards can embed 5-second interactive audio samples."
+    ],
+    "why_work_here": "High-purpose technical team (Stanford/MSR alumni) solving India's hardest AI data bottleneck ethically.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "neysa",
+    "name": "Neysa",
+    "domain": "neysa.ai",
+    "city": "Mumbai",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "India's AI acceleration cloud platform providing managed GPU clusters and Velocis AI services.",
+    "tech_stack": ["Kubernetes", "Go", "Python", "React", "TypeScript", "Terraform"],
+    "active_needs": [
+      {
+        "id": "need_neysa_01",
+        "category": "engineering",
+        "title": "GPU cluster observability console & self-serve job launcher UI",
+        "evidence_url": "https://neysa.ai/",
+        "required_skills": ["React", "TypeScript", "Kubernetes", "Observability"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_neysa_02",
+        "category": "ai_infra",
+        "title": "Serverless inference endpoint scaler & token metering API",
+        "evidence_url": "https://neysa.ai/",
+        "required_skills": ["Go", "Python", "Kubernetes", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_neysa_01",
+        "date": "2026-07",
+        "summary": "Expanded sovereign GPU cloud capacity in India for model training and enterprise inference.",
+        "source_url": "https://neysa.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Cluster job launcher can show real-time H100/L40S spot-cost estimators before provisioning.",
+      "Inference endpoint logs could add one-click OpenAI-compatible SDK snippets."
+    ],
+    "why_work_here": "Building foundational sovereign AI compute infrastructure out of Mumbai with seasoned infra founders.",
+    "source_tags": ["official-site", "public-press"]
+  },
+  {
+    "id": "fampay",
+    "name": "FamPay",
+    "domain": "fampay.in",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series A",
+    "one_liner": "Gen-Z UPI payments, cards, and financial literacy app built by YC India alumni.",
+    "tech_stack": ["Python", "Django", "React", "Next.js", "TypeScript", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_fampay_01",
+        "category": "engineering",
+        "title": "High-engagement web growth loops & internal fraud ops tooling",
+        "evidence_url": "https://jobs.lever.co/fampay",
+        "required_skills": ["Next.js", "React", "TypeScript", "Python", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_fampay_02",
+        "category": "product",
+        "title": "Real-time spend-insights & gamified savings experiences",
+        "evidence_url": "https://fampay.in/",
+        "required_skills": ["React", "TypeScript", "Animation"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_fampay_01",
+        "date": "2026-07",
+        "summary": "Expanded FamX UPI & teen-to-young-adult financial ecosystem across India.",
+        "source_url": "https://fampay.in/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Web onboarding & referral landing pages could prefetch card-customizer assets for faster LCP.",
+      "Ops dispute console can surface UPI transaction trace timelines in one drawer."
+    ],
+    "why_work_here": "Youthful IIT-Roorkee founding team with exceptional consumer distribution intuition.",
+    "source_tags": ["lever-live", "yc-oss"],
+    "ats_source": {
+      "provider": "lever",
+      "slug": "fampay",
+      "careers_url": "https://jobs.lever.co/fampay"
+    }
+  },
+  {
+    "id": "pocket-fm",
+    "name": "Pocket FM",
+    "domain": "pocketfm.com",
+    "city": "Bengaluru",
+    "sector": "Consumer Tech",
+    "stage": "Series B+",
+    "one_liner": "Global audio series platform leveraging AI production pipelines for serialized fiction.",
+    "tech_stack": ["Python", "Go", "React", "Next.js", "TypeScript", "PostgreSQL"],
+    "active_needs": [
+      {
+        "id": "need_pocketfm_01",
+        "category": "ai_infra",
+        "title": "AI script-to-audio production studio & voice consistency checks",
+        "evidence_url": "https://jobs.lever.co/pocketfm",
+        "required_skills": ["React", "TypeScript", "Python", "Audio", "LLM"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_pocketfm_02",
+        "category": "engineering",
+        "title": "High-retention web reader/listener & subscription checkout",
+        "evidence_url": "https://pocketfm.com/",
+        "required_skills": ["Next.js", "TypeScript", "Performance"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_pocketfm_01",
+        "date": "2026-07",
+        "summary": "Expanded Pocket Novel & AI-assisted audio production workflows for global creators.",
+        "source_url": "https://pocketfm.com/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Creator studio timeline could allow inline pronunciation dictionary overrides per character.",
+      "Web listener landing pages can optimize hero cover LCP with priority image preloading."
+    ],
+    "why_work_here": "One of India's few global consumer-entertainment winners built with heavy AI & growth engineering.",
+    "source_tags": ["lever-live", "official-careers"],
+    "ats_source": {
+      "provider": "lever",
+      "slug": "pocketfm",
+      "careers_url": "https://jobs.lever.co/pocketfm"
+    }
+  },
+  {
+    "id": "clear",
+    "name": "Clear",
+    "domain": "clear.in",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "YC-backed tax, GST, e-invoicing, and automated finance compliance cloud for India.",
+    "tech_stack": ["Java", "Python", "React", "TypeScript", "PostgreSQL", "Kafka"],
+    "active_needs": [
+      {
+        "id": "need_clear_01",
+        "category": "engineering",
+        "title": "High-volume GST reconciliation grid & enterprise CFO dashboard",
+        "evidence_url": "https://boards.greenhouse.io/clear",
+        "required_skills": ["React", "TypeScript", "Performance", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_clear_02",
+        "category": "ai_infra",
+        "title": "AI invoice OCR & tax-notice classification copilot",
+        "evidence_url": "https://clear.in/",
+        "required_skills": ["Python", "PDF", "LLM", "TypeScript"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_clear_01",
+        "date": "2026-06",
+        "summary": "Expanded ClearFinance AI reconciliation and automated vendor compliance tools.",
+        "source_url": "https://clear.in/"
+      }
+    ],
+    "product_audit_hooks": [
+      "GST mismatch tables would be easier to audit with side-by-side supplier invoice PDF previews.",
+      "Tax filing checklist could pre-validate JSON schema errors before portal upload."
+    ],
+    "why_work_here": "India's first YC unicorn-scale fintech SaaS with huge enterprise data workflows.",
+    "source_tags": ["greenhouse-live", "yc-oss"],
+    "ats_source": {
+      "provider": "greenhouse",
+      "slug": "clear",
+      "careers_url": "https://boards.greenhouse.io/clear"
+    }
+  },
+  {
+    "id": "vahan",
+    "name": "Vahan",
+    "domain": "vahan.ai",
+    "city": "Bengaluru",
+    "sector": "AI / Agents",
+    "stage": "Series A",
+    "one_liner": "YC-backed AI recruiter and WhatsApp voice-agent platform for India's blue-collar workforce.",
+    "tech_stack": ["Python", "TypeScript", "React", "Node.js", "PostgreSQL", "WhatsApp API"],
+    "active_needs": [
+      {
+        "id": "need_vahan_01",
+        "category": "ai_infra",
+        "title": "Multilingual WhatsApp/voice screening agent & eval dashboard",
+        "evidence_url": "https://vahan.ai/",
+        "required_skills": ["TypeScript", "Python", "React", "LLM Agents", "Audio"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_vahan_02",
+        "category": "engineering",
+        "title": "Employer hiring pipeline CRM & automated payout tracking",
+        "evidence_url": "https://vahan.ai/",
+        "required_skills": ["React", "TypeScript", "Node.js", "PostgreSQL"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_vahan_01",
+        "date": "2026-07",
+        "summary": "Scaled Mitr AI voice recruiters conducting millions of vernacular candidate interviews across India.",
+        "source_url": "https://vahan.ai/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Recruiter CRM could show side-by-side translated transcripts for regional Hindi/Kannada voice calls.",
+      "Candidate batch export can warn on duplicate phone records before CSV download."
+    ],
+    "why_work_here": "Directly in the hiring & career-tech AI space with massive real-world Bharat distribution.",
+    "source_tags": ["yc-oss", "official-site"]
+  },
+  {
+    "id": "okcredit",
+    "name": "OkCredit",
+    "domain": "okcredit.in",
+    "city": "Bengaluru",
+    "sector": "Fintech",
+    "stage": "Series B+",
+    "one_liner": "YC-backed digital bookkeeping, invoicing, and merchant payments app for Indian shopkeepers.",
+    "tech_stack": ["Go", "Kotlin", "React", "TypeScript", "PostgreSQL", "Kubernetes"],
+    "active_needs": [
+      {
+        "id": "need_okcredit_01",
+        "category": "engineering",
+        "title": "Merchant web ledger sync & UPI collection link analytics",
+        "evidence_url": "https://okcredit.in/",
+        "required_skills": ["React", "TypeScript", "Go", "PostgreSQL"],
+        "urgency": "high"
+      },
+      {
+        "id": "need_okcredit_02",
+        "category": "product",
+        "title": "WhatsApp billing reminders & instant inventory workflows",
+        "evidence_url": "https://okcredit.in/",
+        "required_skills": ["TypeScript", "React", "REST API"],
+        "urgency": "medium"
+      }
+    ],
+    "recent_triggers": [
+      {
+        "id": "trig_okcredit_01",
+        "date": "2026-06",
+        "summary": "Scaled merchant credit & vernacular voice-entry bookkeeping tools across Bharat.",
+        "source_url": "https://okcredit.in/"
+      }
+    ],
+    "product_audit_hooks": [
+      "Web ledger export could auto-format monthly CA-ready Tally/Excel sheets.",
+      "Payment reminder previews can estimate WhatsApp delivery status."
+    ],
+    "why_work_here": "Iconic IIT-Kanpur YC founders building resilient offline-first fintech for Bharat.",
+    "source_tags": ["yc-oss", "official-site"]
+  }
+]
