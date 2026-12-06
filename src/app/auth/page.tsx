@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { KodaLogo } from "@/components/brand/KodaLogo";
 import { KodaWordmarkReveal } from "@/components/motion/KodaLoaders";
+import { navigateWithTransition } from "@/components/motion/RouteTransitionCurtain";
 import { BRAND } from "@/config/brand";
 
 const TopographicStrataScene = dynamic(
@@ -88,6 +89,12 @@ function AuthPageInner() {
       router.replace(`/auth?mode=${mode}`);
     }
   }, [searchParams, mode, router]);
+
+  const handleBackHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigateWithTransition(router, "/");
+  };
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
@@ -249,11 +256,12 @@ function AuthPageInner() {
         />
 
         <div className="relative z-10 pointer-events-none flex items-center justify-between gap-4">
-          <Link href="/" className="pointer-events-auto">
+          <Link href="/" onClick={handleBackHome} className="pointer-events-auto">
             <KodaLogo variant="mark-with-name" tone="light" size="md" />
           </Link>
           <Link
             href="/"
+            onClick={handleBackHome}
             className="pointer-events-auto lg:hidden inline-flex items-center gap-1.5 text-[12px] text-[#4e5852] hover:text-[#1e2421]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -269,34 +277,34 @@ function AuthPageInner() {
             Find founders worth{" "}
             <span className="font-serif-editorial italic text-[#c65d3b]">talking to</span>.
           </h1>
-          <p className="text-[15px] leading-[1.65] text-[#4e5852]">
+          <p className="text-[15px] leading-[1.65] text-[#353f3a]">
             {BRAND.tagline}
           </p>
 
-          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#1e2421]/[0.14]">
+          <div className="grid grid-cols-3 gap-4 rounded-2xl bg-[#f8f4ec]/80 backdrop-blur-md border border-[#1e2421]/[0.12] px-4 py-3.5 shadow-[0_8px_24px_-14px_rgba(30,36,33,0.18)]">
             <div>
-              <div className="font-mono-hud text-[12px] font-medium text-[#1e2421]">01 · CV</div>
-              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] mt-1">
+              <div className="font-mono-hud text-[12px] font-semibold text-[#132b2c]">01 · CV</div>
+              <div className="font-mono-hud text-[10.5px] font-medium uppercase tracking-[0.13em] text-[#2c3531] mt-1">
                 EXTRACT FACTS
               </div>
             </div>
             <div>
-              <div className="font-mono-hud text-[12px] font-medium text-[#c65d3b]">02 · MATCH</div>
-              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] mt-1">
+              <div className="font-mono-hud text-[12px] font-semibold text-[#b84e2c]">02 · MATCH</div>
+              <div className="font-mono-hud text-[10.5px] font-medium uppercase tracking-[0.13em] text-[#2c3531] mt-1">
                 DOMAIN &amp; ROLES
               </div>
             </div>
             <div>
-              <div className="font-mono-hud text-[12px] font-medium text-[#1f5e5b]">03 · PROVE</div>
-              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#4e5852] mt-1">
+              <div className="font-mono-hud text-[12px] font-semibold text-[#164e4b]">03 · PROVE</div>
+              <div className="font-mono-hud text-[10.5px] font-medium uppercase tracking-[0.13em] text-[#2c3531] mt-1">
                 REVIEW &amp; SEND
               </div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 pointer-events-none flex items-center gap-2 font-mono-hud text-[11px] text-[#4e5852]">
-          <ShieldCheck className="w-4 h-4 text-[#1f5e5b]" />
+        <div className="relative z-10 pointer-events-none inline-flex self-start items-center gap-2 rounded-full bg-[#f8f4ec]/75 backdrop-blur-sm border border-[#1e2421]/[0.1] px-3.5 py-1.5 font-mono-hud text-[11px] font-medium text-[#2c3531]">
+          <ShieldCheck className="w-4 h-4 text-[#164e4b]" />
           <span>Fresh workspace · Resume-driven discovery &amp; evidence-first outreach</span>
         </div>
       </aside>
@@ -306,6 +314,7 @@ function AuthPageInner() {
         <div className="flex items-center justify-between">
           <Link
             href="/"
+            onClick={handleBackHome}
             className="hidden lg:inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4e5852] hover:text-[#1e2421] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -625,9 +634,6 @@ function AuthPageInner() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[11px] text-[#7b857e]">
           <span>{BRAND.name} Studio Auth · Local Session</span>
-          <Link href="/app" className="hover:text-[#1e2421] transition-colors">
-            Skip directly to Workspace Preview →
-          </Link>
         </div>
       </main>
     </div>

@@ -9,9 +9,9 @@ function svgDataUri(svg: string): string {
 // Bespoke warm earthy architectural artworks tailored to each stage of koda (zero external CORS issues)
 const SCENE_CARDS = [
   {
-    title: "01 · Resume & 7-Stage Pool",
+    title: "01 · Resume-First Discovery",
     caption:
-      "Upload your PDF/DOCX resume first—extract structured proof-of-work and filter Indian startups strictly to suitable open roles across Ashby, Greenhouse, Lever & YC.",
+      "Upload your CV first—KODA separates coursework from work history, extracts verifiable builds, and surfaces Indian startups actively hiring roles built for your stack.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
         <radialGradient id="g1" cx="74%" cy="28%" r="74%">
@@ -28,30 +28,30 @@ const SCENE_CARDS = [
       <circle cx="808" cy="216" r="7" fill="#f8f4ec"/>
       <circle cx="622" cy="384" r="6" fill="#a8bba3"/>
       <rect x="52" y="68" width="538" height="504" rx="20" fill="#132b2c" fill-opacity="0.92" stroke="#f8f4ec" stroke-opacity="0.16"/>
-      <text x="84" y="114" fill="#e79d83" font-family="monospace" font-size="16" letter-spacing="3.5">7-STAGE POOL · RESUME-FIRST FILTER</text>
+      <text x="84" y="114" fill="#e79d83" font-family="monospace" font-size="16" letter-spacing="3.5">STAGE 01 · RESUME-FIRST STARTUP POOL</text>
       <text x="84" y="172" fill="#f8f4ec" font-family="sans-serif" font-size="25" font-weight="500">Sarvam AI</text>
-      <text x="276" y="172" fill="#a8bba3" font-family="monospace" font-size="16">ASHBY · VOICE AI</text>
+      <text x="276" y="172" fill="#a8bba3" font-family="monospace" font-size="16">LIVE ROLE · VOICE AI</text>
       <text x="84" y="202" fill="#dce5d8" font-family="sans-serif" font-size="17">Full-Stack WebRTC, Rust Audio · Series A · Bengaluru</text>
       <line x1="84" y1="224" x2="556" y2="224" stroke="#f8f4ec" stroke-opacity="0.12"/>
       <text x="84" y="268" fill="#f8f4ec" font-family="sans-serif" font-size="25" font-weight="500">Razorpay</text>
-      <text x="276" y="268" fill="#e79d83" font-family="monospace" font-size="16">GREENHOUSE · FINTECH</text>
+      <text x="276" y="268" fill="#e79d83" font-family="monospace" font-size="16">LIVE ROLE · FINTECH</text>
       <text x="84" y="298" fill="#dce5d8" font-family="sans-serif" font-size="17">Go Ledger Infra, Risk ML · Growth · Bengaluru</text>
       <line x1="84" y1="320" x2="556" y2="320" stroke="#f8f4ec" stroke-opacity="0.12"/>
       <text x="84" y="364" fill="#f8f4ec" font-family="sans-serif" font-size="25" font-weight="500">Composio</text>
-      <text x="276" y="364" fill="#a8bba3" font-family="monospace" font-size="16">ASHBY · DEVTOOLS</text>
+      <text x="276" y="364" fill="#a8bba3" font-family="monospace" font-size="16">LIVE ROLE · DEVTOOLS</text>
       <text x="84" y="394" fill="#dce5d8" font-family="sans-serif" font-size="17">Agent Toolkits, TypeScript SDK · Seed · Bengaluru</text>
       <line x1="84" y1="416" x2="556" y2="416" stroke="#f8f4ec" stroke-opacity="0.12"/>
       <text x="84" y="460" fill="#f8f4ec" font-family="sans-serif" font-size="25" font-weight="500">CRED</text>
-      <text x="276" y="460" fill="#e79d83" font-family="monospace" font-size="16">LEVER · CONSUMER</text>
+      <text x="276" y="460" fill="#e79d83" font-family="monospace" font-size="16">LIVE ROLE · CONSUMER</text>
       <text x="84" y="490" fill="#dce5d8" font-family="sans-serif" font-size="17">High-Scale Kotlin, Design Systems · Bengaluru</text>
       <rect x="84" y="516" width="265" height="32" rx="16" fill="#c65d3b" fill-opacity="0.22"/>
-      <text x="102" y="537" fill="#f8f4ec" font-family="monospace" font-size="14">SUITABLE OPEN ROLES ONLY</text>
+      <text x="102" y="537" fill="#f8f4ec" font-family="monospace" font-size="14">ONLY VERIFIED OPEN ROLES</text>
     </svg>`),
   },
   {
-    title: "02 · Domain Fit & Profiles",
+    title: "02 · Genuine Connection Engine",
     caption:
-      "Semantic domain-cluster matching pairs AI, Cloud, Fintech & DevTools work with explainable 60/40 scoring, founder avatars or company logos, and verified public hooks.",
+      "Every match scores your actual projects against founder priorities across 5 weighted dimensions—selecting one honest angle and showing why you belong in their inbox.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
         <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -62,49 +62,49 @@ const SCENE_CARDS = [
       <rect width="960" height="640" fill="url(#g2)"/>
       <circle cx="780" cy="180" r="190" fill="#c65d3b" fill-opacity="0.18"/>
       <rect x="56" y="68" width="848" height="504" rx="22" fill="#f8f4ec"/>
-      <text x="100" y="122" fill="#1f5e5b" font-family="monospace" font-size="16" letter-spacing="3.5">DOMAIN CLUSTER + FOUNDER PROFILE</text>
-      <text x="100" y="186" fill="#1e2421" font-family="sans-serif" font-size="50" font-weight="400">94 / 100 Match</text>
-      <text x="488" y="180" fill="#c65d3b" font-family="monospace" font-size="18">AI &amp; CLOUD CLUSTER + AVATAR</text>
+      <text x="100" y="122" fill="#1f5e5b" font-family="monospace" font-size="16" letter-spacing="3.5">STAGE 02 · GENUINE CONNECTION SCORE</text>
+      <text x="100" y="186" fill="#1e2421" font-family="sans-serif" font-size="50" font-weight="400">94 / 100 Fit</text>
+      <text x="488" y="180" fill="#c65d3b" font-family="monospace" font-size="18">5 WEIGHTED DIMENSIONS</text>
       <rect x="100" y="232" width="760" height="16" rx="8" fill="#efe9dc"/>
       <rect x="100" y="232" width="705" height="16" rx="8" fill="#c65d3b"/>
-      <text x="100" y="276" fill="#1e2421" font-family="monospace" font-size="16">ACTIVE HIRING FIT + DOMAIN CLUSTER · 56 / 60 PTS</text>
-      <text x="100" y="302" fill="#4e5852" font-family="sans-serif" font-size="17">Matches Python, PyTorch, AWS &amp; Voice AI role — filters unsuitable teams out</text>
+      <text x="100" y="276" fill="#1e2421" font-family="monospace" font-size="16">TECHNICAL + PROJECT RELEVANCE · 47 / 50 PTS</text>
+      <text x="100" y="302" fill="#4e5852" font-family="sans-serif" font-size="17">Connects your real builds directly to active startup architecture</text>
       <rect x="100" y="336" width="760" height="16" rx="8" fill="#efe9dc"/>
       <rect x="100" y="336" width="695" height="16" rx="8" fill="#1f5e5b"/>
-      <text x="100" y="380" fill="#1e2421" font-family="monospace" font-size="16">ALUMNI, PAST TEAMS &amp; ECOSYSTEM · 38 / 40 PTS</text>
-      <text x="100" y="406" fill="#4e5852" font-family="sans-serif" font-size="17">Founder avatar / company logo + verified public hook + Bengaluru hub</text>
+      <text x="100" y="380" fill="#1e2421" font-family="monospace" font-size="16">PRODUCT, RESEARCH &amp; ROLE FIT · 47 / 50 PTS</text>
+      <text x="100" y="406" fill="#4e5852" font-family="sans-serif" font-size="17">Verified company milestones, founder profile &amp; open engineering focus</text>
       <line x1="100" y1="436" x2="860" y2="436" stroke="#1e2421" stroke-opacity="0.12"/>
-      <text x="100" y="476" fill="#1f5e5b" font-family="monospace" font-size="16">EXPLAINABLE RELEVANCE THESIS</text>
-      <text x="100" y="514" fill="#1e2421" font-family="sans-serif" font-size="20">Clear reason why each founder belongs in your world</text>
+      <text x="100" y="476" fill="#1f5e5b" font-family="monospace" font-size="16">ONE STRONGEST ANGLE PER FOUNDER</text>
+      <text x="100" y="514" fill="#1e2421" font-family="sans-serif" font-size="20">Clear reason why you belong in their world—zero manufactured links</text>
     </svg>`),
   },
   {
-    title: "03 · Smartwriter Personalisation",
+    title: "03 · Email Personalization",
     caption:
-      "Generates 4 research-backed founder icebreakers, 3 voice tones, custom subject ideas, and natural proof-of-work drafts—checked by a zero-cliché quality linter.",
+      "Writes individually tailored notes across 3 distinct approaches and 6 natural tones—every factual sentence traced to a real source and cleared of AI fluff.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <rect width="960" height="640" fill="#172f30"/>
       <rect x="54" y="64" width="852" height="512" rx="22" fill="#fdfbf7" stroke="#c65d3b" stroke-opacity="0.35" stroke-width="2"/>
-      <text x="98" y="114" fill="#c65d3b" font-family="monospace" font-size="16" letter-spacing="3.5">SMARTWRITER PERSONALISATION · 3 VOICE TONES</text>
-      <text x="98" y="168" fill="#1e2421" font-family="sans-serif" font-size="28" font-weight="500">Subject: Sub-300ms WebRTC &amp; Voice Studio</text>
+      <text x="98" y="114" fill="#c65d3b" font-family="monospace" font-size="16" letter-spacing="3.5">STAGE 03 · MULTI-STAGE EMAIL PERSONALIZATION</text>
+      <text x="98" y="168" fill="#1e2421" font-family="sans-serif" font-size="28" font-weight="500">Subject: Voice AI Infra &amp; Sub-300ms WebRTC</text>
       <rect x="98" y="204" width="764" height="58" rx="10" fill="#c65d3b" fill-opacity="0.14"/>
-      <text x="118" y="232" fill="#1e2421" font-family="sans-serif" font-size="20">Hi Pratyush — saw Sarvam AI's Ashby note on low-latency browser audio.</text>
-      <text x="118" y="254" fill="#c65d3b" font-family="monospace" font-size="13">ICEBREAKER VECTOR 1 OF 4 · PUBLIC ASHBY ROLE</text>
+      <text x="118" y="232" fill="#1e2421" font-family="sans-serif" font-size="20">Hi Pratyush — following Sarvam AI's work on low-latency Indic voice agents.</text>
+      <text x="118" y="254" fill="#c65d3b" font-family="monospace" font-size="13">VERIFIED FOUNDER INSIGHT · SOURCE LINKED</text>
       <rect x="98" y="280" width="764" height="62" rx="10" fill="#a8bba3" fill-opacity="0.28"/>
-      <text x="118" y="308" fill="#1e2421" font-family="sans-serif" font-size="20">Cut WebRTC jitter 42% across 18k daily voice calls using Next.js + Rust.</text>
-      <text x="118" y="332" fill="#1f5e5b" font-family="monospace" font-size="13">NATURAL PROOF-OF-WORK · EXTRACTED FROM CV</text>
+      <text x="118" y="308" fill="#1e2421" font-family="sans-serif" font-size="20">Built OpusFrame (WebRTC + Next.js), cutting latency 42% (480ms -&gt; 275ms).</text>
+      <text x="118" y="332" fill="#1f5e5b" font-family="monospace" font-size="13">CANDIDATE PROOF · TRACED TO YOUR CV</text>
       <rect x="98" y="360" width="764" height="62" rx="10" fill="#efe9dc"/>
-      <text x="118" y="388" fill="#1e2421" font-family="sans-serif" font-size="20">Put together a 90-second benchmark note — happy to share a brief chat?</text>
-      <text x="118" y="412" fill="#4e5852" font-family="monospace" font-size="13">PEER BUILDER / ANALYTICAL / WARM DIRECT · REVIEW GATE</text>
+      <text x="118" y="388" fill="#1e2421" font-family="sans-serif" font-size="20">Would it make sense to connect for 10 minutes this week?</text>
+      <text x="118" y="412" fill="#4e5852" font-family="monospace" font-size="13">ANTI-AI FILTER + FINAL FACTUAL VERIFICATION</text>
       <line x1="98" y1="452" x2="862" y2="452" stroke="#1e2421" stroke-opacity="0.1"/>
-      <text x="98" y="494" fill="#1f5e5b" font-family="monospace" font-size="18">SIGNAL DENSITY: 96%   ·   AI CLICHES: 0</text>
-      <text x="98" y="530" fill="#4e5852" font-family="sans-serif" font-size="18">4 founder icebreakers + 3 subject ideas ready to edit</text>
+      <text x="98" y="494" fill="#1f5e5b" font-family="monospace" font-size="18">QUALITY EVALUATOR: 91 / 100   ·   UNSUPPORTED CLAIMS: 0</text>
+      <text x="98" y="530" fill="#4e5852" font-family="sans-serif" font-size="18">3 distinct approaches · 6 tones · Concise / Standard / Detailed</text>
     </svg>`),
   },
   {
-    title: "04 · 8 Honest Email Statuses",
+    title: "04 · Honest Email Verification",
     caption:
-      "Checks RFC syntax, disposable domains, live DNS MX/SPF/DMARC & public pages—saving an 8-field audit record per founder with explicit Approve/Reject review.",
+      "Multi-layer verification checks syntax, live DNS MX/SPF/DMARC & public records—saving an 8-field audit trail so you never mistake unconfirmed guesses for verified addresses.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
         <radialGradient id="g4" cx="25%" cy="80%" r="85%">
@@ -127,9 +127,9 @@ const SCENE_CARDS = [
     </svg>`),
   },
   {
-    title: "05 · Smart-Stop & UniBox",
+    title: "05 · Replies & Smart Follow-Ups",
     caption:
-      "Track replies in a Manyreach-style unified inbox with 7-intent AI triage, snoozes & notes—paired with Woodpecker Day +3/+7/+14 follow-ups that Smart-Stop on reply.",
+      "Manage every founder thread in one clean inbox with 7-intent automatic reply triage, one-click replies, and Day +3/+7/+14 follow-ups that stop the instant they reply.",
     image: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
       <defs>
         <linearGradient id="g5" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -140,18 +140,18 @@ const SCENE_CARDS = [
       </defs>
       <rect width="960" height="640" fill="url(#g5)"/>
       <rect x="64" y="76" width="832" height="488" rx="26" fill="#f8f4ec" fill-opacity="0.97"/>
-      <text x="112" y="138" fill="#c65d3b" font-family="monospace" font-size="16" letter-spacing="3.5">WOODPECKER FOLLOW-UPS + MANYREACH UNIBOX</text>
-      <text x="112" y="206" fill="#1e2421" font-family="sans-serif" font-size="44" font-weight="400">Smart-Stop -&gt; UniBox</text>
-      <text x="112" y="254" fill="#4e5852" font-family="sans-serif" font-size="22">Auto-triages replies and pauses follow-ups on reply, OOO, or bounce.</text>
+      <text x="112" y="138" fill="#c65d3b" font-family="monospace" font-size="16" letter-spacing="3.5">STAGE 05 · REPLY TRIAGE + SMART FOLLOW-UPS</text>
+      <text x="112" y="206" fill="#1e2421" font-family="sans-serif" font-size="44" font-weight="400">Reply -&gt; Auto-Stop</text>
+      <text x="112" y="254" fill="#4e5852" font-family="sans-serif" font-size="22">Classifies replies, pauses on Out-of-Office, and halts sequences on response.</text>
       <rect x="112" y="294" width="224" height="106" rx="14" fill="#efe9dc"/>
       <text x="136" y="346" fill="#1e2421" font-family="sans-serif" font-size="30" font-weight="500">7 Intents</text>
-      <text x="136" y="378" fill="#4e5852" font-family="monospace" font-size="14">UNIBOX TRIAGE</text>
+      <text x="136" y="378" fill="#4e5852" font-family="monospace" font-size="14">REPLY TRIAGE</text>
       <rect x="364" y="294" width="224" height="106" rx="14" fill="#efe9dc"/>
       <text x="388" y="346" fill="#c65d3b" font-family="sans-serif" font-size="30" font-weight="500">3 Steps</text>
       <text x="388" y="378" fill="#4e5852" font-family="monospace" font-size="14">DAY +3/+7/+14</text>
       <rect x="616" y="294" width="224" height="106" rx="14" fill="#efe9dc"/>
       <text x="640" y="346" fill="#1f5e5b" font-family="sans-serif" font-size="30" font-weight="500">Auto-Stop</text>
-      <text x="640" y="378" fill="#4e5852" font-family="monospace" font-size="14">SMART-STOP GUARD</text>
+      <text x="640" y="378" fill="#4e5852" font-family="monospace" font-size="14">ZERO SPAM GUARD</text>
       <rect x="112" y="438" width="328" height="62" rx="31" fill="#132b2c"/>
       <text x="150" y="476" fill="#f8f4ec" font-family="sans-serif" font-size="21" font-weight="500">Start With Your Resume -&gt;</text>
     </svg>`),
@@ -210,7 +210,7 @@ export function ScrollStorySection() {
             />
           </div>
           <span className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#e79d83]">
-            05 UNIBOX &amp; FOLLOW-UP
+            05 REPLIES &amp; FOLLOW-UPS
           </span>
         </div>
       </ArcGallery>

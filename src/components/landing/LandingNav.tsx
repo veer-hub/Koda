@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { KodaLogo } from "@/components/brand/KodaLogo";
+import { navigateWithTransition } from "@/components/motion/RouteTransitionCurtain";
 import { scrollToAnchor } from "@/lib/smooth-scroll-bus";
 
 const NAV_LINKS = [
@@ -18,6 +19,7 @@ const NAV_LINKS = [
 
 export function LandingNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const sliderTrackRef = useRef<HTMLDivElement>(null);
@@ -28,6 +30,13 @@ export function LandingNav() {
       setMobileOpen(false);
       scrollToAnchor(href);
     }
+  };
+
+  const handleAuthNav = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setMobileOpen(false);
+    navigateWithTransition(router, "/auth?mode=login");
   };
 
   const { scrollYProgress } = useScroll();
@@ -87,6 +96,7 @@ export function LandingNav() {
         <div className="hidden md:flex items-center gap-4">
           <Link
             href="/auth?mode=login"
+            onClick={handleAuthNav}
             className="rounded-full bg-[#132b2c] text-[#f8f4ec] hover:bg-[#1f5e5b] px-4 py-2 text-[13px] font-medium transition-colors"
           >
             Sign In / Sign Up
@@ -147,7 +157,7 @@ export function LandingNav() {
           <div className="pt-4 border-t border-[#1e2421]/10 flex flex-col gap-3">
             <Link
               href="/auth?mode=login"
-              onClick={() => setMobileOpen(false)}
+              onClick={handleAuthNav}
               className="rounded-full bg-[#132b2c] hover:bg-[#1f5e5b] py-2.5 text-center text-[14px] font-medium text-[#f8f4ec] transition-colors"
             >
               Sign In / Sign Up

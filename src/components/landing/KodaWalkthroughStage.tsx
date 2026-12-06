@@ -33,14 +33,14 @@ const WALKTHROUGH_STEPS = [
     id: 1,
     num: "2",
     title: "Find the right founders",
-    desc: "See Indian startup founders ranked by live ATS hiring urgency, stack overlap, and shared background.",
+    desc: "See Indian startup founders ranked by live hiring urgency, stack overlap, and genuine technical connection.",
     scrollAnchor: 0.52,
   },
   {
     id: 2,
     num: "3",
     title: "Review and send emails",
-    desc: `${BRAND.name} binds every sentence to real company signals and proof-of-work citations for safe review before sending.`,
+    desc: `${BRAND.name} binds every sentence to verified company sources and proof-of-work citations before review.`,
     scrollAnchor: 0.86,
   },
 ];
@@ -51,7 +51,7 @@ const RANKED_PREVIEW_ROWS = [
     founder: "Pratyush Kumar",
     company: "Sarvam AI",
     hub: "Bengaluru",
-    signal: "Ashby Live · Voice AI",
+    signal: "Live Role · Voice AI",
     score: 94,
   },
   {
@@ -59,7 +59,7 @@ const RANKED_PREVIEW_ROWS = [
     founder: "Harshil Mathur",
     company: "Razorpay",
     hub: "Bengaluru",
-    signal: "Greenhouse · Platform",
+    signal: "Live Role · Platform",
     score: 91,
   },
   {
@@ -67,7 +67,7 @@ const RANKED_PREVIEW_ROWS = [
     founder: "Karan Vaidya",
     company: "Composio",
     hub: "Bengaluru",
-    signal: "Ashby Live · Agent SDK",
+    signal: "Live Role · Agent SDK",
     score: 89,
   },
   {
@@ -75,7 +75,7 @@ const RANKED_PREVIEW_ROWS = [
     founder: "Vihaan Garg",
     company: "Plane",
     hub: "Bengaluru",
-    signal: "Ashby Live · Open Source",
+    signal: "Live Role · Open Source",
     score: 86,
   },
   {
@@ -83,7 +83,7 @@ const RANKED_PREVIEW_ROWS = [
     founder: "Ankit Nirmal",
     company: "SigNoz",
     hub: "Bengaluru",
-    signal: "Ashby Live · Observability",
+    signal: "Live Role · Observability",
     score: 84,
   },
 ];
@@ -497,7 +497,7 @@ export function KodaWalkthroughStage() {
                           <UnfoldingLetterLoader
                             tone="dark"
                             label="Your grounded drafts are generating"
-                            sublabel="Binding ATS roles & proof-of-work spans with zero AI clichés..."
+                            sublabel="Binding verified company signals & proof-of-work with zero AI clichés..."
                           />
                           <div className="h-1.5 w-full max-w-xs mx-auto rounded-full bg-[#f8f4ec]/[0.1] overflow-hidden">
                             <div
@@ -518,7 +518,7 @@ export function KodaWalkthroughStage() {
                               <br />
                               <br />
                               <mark className="bg-[#c65d3b]/35 text-[#fdfbf7] px-1 rounded border-b border-[#c65d3b]">
-                                Saw Sarvam AI&apos;s live Full-Stack Voice Studio opening on Ashby
+                                Following Sarvam AI&apos;s live Full-Stack Voice Studio opening
                               </mark>
                               . I recently shipped a{" "}
                               <mark className="bg-[#a8bba3]/25 text-[#fdfbf7] px-1 rounded border-b border-[#a8bba3]">

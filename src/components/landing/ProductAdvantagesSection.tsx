@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, CheckCircle2, Radar, ShieldCheck, Sparkles } from "lucide-react";
+import { navigateWithTransition } from "@/components/motion/RouteTransitionCurtain";
 
 const HEADLINE_WORDS = ["Built", "for", "founders", "who", "ignore", "cold", "templates."];
 
@@ -143,6 +145,13 @@ function GlassAdvantageCard({
 
 export function ProductAdvantagesSection() {
   const prefersReducedMotion = useReducedMotion();
+  const router = useRouter();
+
+  const handleGetStarted = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigateWithTransition(router, "/auth?mode=signup");
+  };
 
   return (
     <section
@@ -181,8 +190,8 @@ export function ProductAdvantagesSection() {
           transition={{ duration: 0.55, delay: 0.25 }}
           className="mx-auto max-w-[540px] text-[15.5px] sm:text-[17px] font-light leading-[1.6] text-[#cbd7cf]"
         >
-          7-stage resume-first discovery, Smartwriter multi-vector personalisation, 8 honest email
-          verification statuses, and Smart-Stop follow-up intelligence.
+          From resume intelligence and founder research to source-verified outreach and
+          auto-stopping follow-ups—every step built to earn real replies.
         </motion.p>
 
         <motion.div
@@ -199,22 +208,22 @@ export function ProductAdvantagesSection() {
         {/* Card 1: Warm Terracotta Clay */}
         <GlassAdvantageCard
           index={0}
-          title="7-Stage Resume Discovery"
-          outcome="Live Ashby, Greenhouse, Lever & YC roles filtered to your CV."
+          title="Live Startup Discovery"
+          outcome="Real open roles across India's fastest-moving startups, filtered directly to your CV."
           badge="radar"
-          statA={{ value: "7", label: "Pipeline Stages" }}
-          statB={{ value: "5", label: "Domain Clusters" }}
+          statA={{ value: "7", label: "Discovery Stages" }}
+          statB={{ value: "5", label: "Match Dimensions" }}
           gradient="radial-gradient(125% 105% at 15% 0%, #d46b48 0%, #632816 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#f3b39b]">
-            <span>7-STAGE POOL · REAL TIME</span>
-            <span>LIVE SYNC</span>
+            <span>LIVE HIRING FEED · INDIA</span>
+            <span>REAL-TIME SYNC</span>
           </div>
           <div className="divide-y divide-[#f8f4ec]/[0.1] text-[11.5px] my-auto">
             {[
-              { co: "Sarvam AI", role: "Voice Studio SWE", src: "Ashby" },
-              { co: "Razorpay", role: "Frontend Infra", src: "Greenhouse" },
-              { co: "Composio", role: "Agent SDK", src: "YC Live" },
+              { co: "Sarvam AI", role: "Voice Studio SWE", src: "Live Role" },
+              { co: "Razorpay", role: "Frontend Infra", src: "Live Role" },
+              { co: "Composio", role: "Agent SDK", src: "Live Role" },
             ].map((item) => (
               <div key={item.co} className="py-1.5 flex items-center justify-between gap-2">
                 <span className="truncate font-medium">
@@ -227,69 +236,69 @@ export function ProductAdvantagesSection() {
             ))}
           </div>
           <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
-            Founder avatars &amp; suitable roles ranked automatically
+            Only startups actively hiring for your stack
           </div>
         </GlassAdvantageCard>
 
         {/* Card 2: Deep Botanical Teal */}
         <GlassAdvantageCard
           index={1}
-          title="Smartwriter Personalisation"
-          outcome="4 founder icebreakers, 3 voice tones & natural proof-of-work binding."
+          title="Email Personalization"
+          outcome="Individually written notes answering why this founder, why this startup, and why you."
           badge="spark"
-          statA={{ value: "4", label: "Icebreaker Vectors" }}
-          statB={{ value: "0", label: "AI Clichés Allowed" }}
+          statA={{ value: "7", label: "Quality Criteria" }}
+          statB={{ value: "0", label: "Fabricated Claims" }}
           gradient="linear-gradient(155deg, #246b67 0%, #0f2c2d 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#a8bba3]">
-            <span>PEER BUILDER · 3 TONES</span>
-            <span>SIGNAL DENSITY 96%</span>
+            <span>FACT-VERIFIED · 6 TONES</span>
+            <span>EVALUATOR 91/100</span>
           </div>
           <p className="text-[11.5px] leading-[1.6] text-[#f8f4ec]/90 my-auto">
             Hi Harshil —{" "}
             <mark className="bg-[#c65d3b]/45 text-[#fdfbf7] px-1 rounded border-b border-[#e79d83]">
-              noticed Razorpay&apos;s Frontend Infra role
+              following Razorpay&apos;s Frontend Infra roadmap
             </mark>
             . Built{" "}
             <mark className="bg-[#a8bba3]/30 text-[#fdfbf7] px-1 rounded border-b border-[#a8bba3]">
-              sub-18ms Playwright CLS checks
+              sub-18ms layout-shift checks
             </mark>{" "}
             across PR previews.
           </p>
           <div className="flex items-center justify-between font-mono-hud text-[10px]">
             <span className="inline-flex items-center gap-1 text-[#a8bba3]">
-              <CheckCircle2 className="w-3 h-3" />4 icebreakers + 3 subjects
+              <CheckCircle2 className="w-3 h-3" />3 approaches + 3 subjects
             </span>
-            <span className="text-[#cbd7cf]/75">68 words</span>
+            <span className="text-[#cbd7cf]/75">94 words</span>
           </div>
         </GlassAdvantageCard>
 
         {/* Card 3: Soft Botanical Sage / Forest Olive */}
         <GlassAdvantageCard
           index={2}
-          title="Smart-Stop & UniBox CRM"
-          outcome="8 honest email statuses, 7-intent reply triage & conditional follow-ups."
+          title="Verified Reach & Follow-Ups"
+          outcome="8 honest email statuses, automatic reply triage, and follow-ups that stop on reply."
           badge="shield"
-          statA={{ value: "8", label: "Audit Statuses" }}
-          statB={{ value: "3", label: "Adaptive Follow-Ups" }}
+          statA={{ value: "8", label: "Email Statuses" }}
+          statB={{ value: "3", label: "Adaptive Steps" }}
           gradient="radial-gradient(125% 105% at 85% 0%, #688265 0%, #202e23 100%)"
         >
           <div className="flex items-center justify-between font-mono-hud text-[10px] text-[#dce5d8]">
-            <span>AUDIT + SMART-STOP</span>
-            <span>UNIBOX TRIAGE</span>
+            <span>DELIVERABILITY + TRIAGE</span>
+            <span>AUTO-STOP GUARD</span>
           </div>
           <div className="space-y-2 text-[11px] my-auto">
             <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
-              <span className="text-[#f8f4ec]/80">Email Audit · MX + Public</span>
+              <span className="text-[#f8f4ec]/80">DNS / MX / SPF / DMARC</span>
               <span className="font-mono-hud text-[#a8bba3]">DOMAIN_VALID</span>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-[#f8f4ec]/[0.08] px-2.5 py-1.5">
-              <span className="text-[#f8f4ec]/80">Day +3/+7/+14 Cadence</span>
+              <span className="text-[#f8f4ec]/80">Day +3 / +7 / +14 Follow-Ups</span>
               <span className="font-mono-hud text-[#f3b39b]">SMART STOP</span>
             </div>
           </div>
           <div className="font-mono-hud text-[10px] text-[#a8bba3]/80">
-            Auto-stops on reply, OOO, or bounce
+            Halts automatically on reply, OOO, or bounce
           </div>
         </GlassAdvantageCard>
       </div>
@@ -303,10 +312,11 @@ export function ProductAdvantagesSection() {
         className="mt-12 text-center"
       >
         <Link
-          href="/app/database"
+          href="/auth?mode=signup"
+          onClick={handleGetStarted}
           className="inline-flex items-center gap-2 rounded-full border border-[#f8f4ec]/25 bg-[#fdfbf7] hover:bg-[#f8f4ec] px-6 py-3 text-[13.5px] font-medium text-[#132b2c] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] transition-all duration-200"
         >
-          <span>Explore live database</span>
+          <span>Let&apos;s Get Started</span>
           <ArrowUpRight className="w-4 h-4 text-[#c65d3b]" />
         </Link>
       </motion.div>

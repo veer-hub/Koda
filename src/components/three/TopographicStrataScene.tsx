@@ -309,6 +309,7 @@ export function TopographicStrataScene({ scrollProgressRef }: TopographicStrataS
   const [isMobile, setIsMobile] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [webglReady, setWebglReady] = useState(true);
+  const [canvasReady, setCanvasReady] = useState(false);
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
@@ -351,15 +352,29 @@ export function TopographicStrataScene({ scrollProgressRef }: TopographicStrataS
 
   return (
     <div ref={wrapperRef} className="absolute inset-0 pointer-events-auto touch-pan-y">
-      <Canvas
-        frameloop={inView ? "always" : "never"}
-        dpr={[1, isMobile ? 1.25 : 1.5]}
-        orthographic
-        camera={{ position: [0, 0, 1], zoom: 1 }}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+      {/* Warm botanical strata underlay prevents any blank or dark flash before first WebGL frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_45%,rgba(198,93,59,0.20),rgba(168,187,163,0.24)_42%,rgba(31,94,91,0.16)_70%,#efe9dc_100%)]"
+      />
+      <div
+        className={`absolute inset-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          canvasReady ? "opacity-100" : "opacity-0"
+        }`}
       >
-        <StrataPlane reducedMotion={reducedMotion} scrollProgressRef={scrollProgressRef} />
-      </Canvas>
+        <Canvas
+          frameloop={inView ? "always" : "never"}
+          dpr={[1, isMobile ? 1.25 : 1.5]}
+          orthographic
+          camera={{ position: [0, 0, 1], zoom: 1 }}
+          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          onCreated={() => {
+            requestAnimationFrame(() => setCanvasReady(true));
+          }}
+        >
+          <StrataPlane reducedMotion={reducedMotion} scrollProgressRef={scrollProgressRef} />
+        </Canvas>
+      </div>
     </div>
   );
 }

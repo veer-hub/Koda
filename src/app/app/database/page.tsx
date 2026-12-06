@@ -117,7 +117,7 @@ export default function DatabasePage() {
             {startups.length} startups &amp; {founders.length} verified founders indexed ·{" "}
             {lastSync
               ? `Synced ${lastSync.atsBoardsChecked} boards (${lastSync.newJobsIngested} openings, ${lastSync.dnsVerifiedCount} DNS checks)`
-              : "Click Sync Live ATS to pull fresh Ashby, Greenhouse & Lever requisitions"}
+              : "Click Sync Live ATS to pull fresh requisitions from public startup career boards"}
           </div>
         </div>
 
@@ -151,7 +151,7 @@ export default function DatabasePage() {
       {isSyncingSignals && (
         <div className="koda-ivory-surface rounded-2xl border border-[#1f5e5b]/25 p-6">
           <ResearchScannerLoader
-            label="Scanning live Ashby, Greenhouse & Lever hiring boards..."
+            label="Scanning live public startup career boards..."
             sublabel="Indexing active requisitions and verifying startup domain MX records"
           />
         </div>

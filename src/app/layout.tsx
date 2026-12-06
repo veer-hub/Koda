@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { Toaster } from "sonner";
+import { RouteTransitionCurtain } from "@/components/motion/RouteTransitionCurtain";
 import { BRAND } from "@/config/brand";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         {children}
+        <RouteTransitionCurtain />
         <Toaster
           position="bottom-right"
           toastOptions={{

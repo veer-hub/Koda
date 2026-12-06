@@ -574,7 +574,7 @@ function ComposeInner() {
         </div>
         {lastSentThreadId && (
           <Link href="/app/crm" className="text-[12.5px] font-medium text-[#c65d3b] hover:underline">
-            View Logged Copy in UniBox CRM →
+            View Logged Copy in Outreach Inbox →
           </Link>
         )}
       </div>

@@ -212,7 +212,7 @@ export default function CrmPage() {
         </button>
       </div>
 
-      {/* Manyreach-Style Priority Intent Filter + Search */}
+      {/* Priority Intent Filter + Search */}
       <div className="koda-ivory-surface rounded-2xl p-4 space-y-3">
         <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">
           <div className="relative flex-1 max-w-md">
@@ -277,7 +277,7 @@ export default function CrmPage() {
         </div>
       </div>
 
-      {/* Empty State or Split UniBox */}
+      {/* Empty State or Split Outreach Inbox */}
       {outreachRecords.length === 0 ? (
         <div className="koda-ivory-surface rounded-2xl p-12 text-center space-y-4">
           <div className="mx-auto h-12 w-12 rounded-full bg-[#efe9dc] flex items-center justify-center text-[#1f5e5b]">
@@ -365,7 +365,7 @@ export default function CrmPage() {
             })}
           </div>
 
-          {/* Right Unified Conversation + Woodpecker Intelligence */}
+          {/* Right Unified Conversation + Smart-Stop Intelligence */}
           {activeEntry && (
             <div className="lg:sticky lg:top-[88px] koda-split-pane koda-scroll koda-ivory-surface rounded-2xl p-6 space-y-5">
               {/* Header & Stage Selector */}
@@ -411,7 +411,7 @@ export default function CrmPage() {
                 </div>
               </div>
 
-              {/* Manyreach AI Triage + Snooze Bar */}
+              {/* AI Reply Triage + Snooze Bar */}
               <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#dce5d8]/35 p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -446,7 +446,7 @@ export default function CrmPage() {
                 <p className="text-[12.5px] text-[#132b2c]">{activeEntry.triage.reason}</p>
               </div>
 
-              {/* Woodpecker Smart-Stop & Conditional Follow-Up Intelligence */}
+              {/* Smart-Stop & Conditional Follow-Up Intelligence */}
               <div className="rounded-xl border border-[#1e2421]/[0.12] bg-[#f8f4ec] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 font-mono-hud text-[10.5px] font-medium text-[#132b2c]">
@@ -563,12 +563,12 @@ export default function CrmPage() {
                 ))}
               </div>
 
-              {/* Inline Manyreach Quick Reply Composer */}
+              {/* Inline Quick Reply Composer */}
               <div className="rounded-xl border border-[#1e2421]/[0.12] bg-[#fdfbf7] p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#1f5e5b]">
                     <MessageSquarePlus className="w-3.5 h-3.5" />
-                    <span>UNIBOX QUICK REPLY</span>
+                    <span>QUICK REPLY</span>
                   </span>
                 </div>
 

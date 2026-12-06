@@ -961,8 +961,8 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
 
       const toastLabels: Record<string, string> = {
         reply: "Founder reply captured & classified.",
-        interested: "Interested reply captured — Woodpecker Smart Stop triggered.",
-        question: "Technical question classified in UniBox.",
+        interested: "Interested reply captured — Smart Stop triggered.",
+        question: "Technical question classified in Outreach Inbox.",
         not_now: "Later / deferment classified — snooze suggested.",
         ooo: "Out-of-Office detected — sequence paused automatically.",
         not_interested: "Opt-out logged — follow-ups permanently stopped.",

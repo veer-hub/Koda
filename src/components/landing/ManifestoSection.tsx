@@ -168,7 +168,7 @@ export function ManifestoSection() {
                 {liveAtsCount}
               </div>
               <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#4e5852] mt-1">
-                LIVE ATS BOARDS
+                LIVE CAREER BOARDS
               </div>
             </div>
           </div>
@@ -251,7 +251,7 @@ export function ManifestoSection() {
                     </p>
                   </div>
                   <span className="font-mono-hud text-[11px] text-[#c65d3b] shrink-0">
-                    {st.ats_source ? `${st.ats_source.provider.toUpperCase()} LIVE` : "PUBLIC SIGNAL"}
+                    {st.ats_source ? "LIVE CAREERS" : "PUBLIC SIGNAL"}
                   </span>
                 </div>
               ))}

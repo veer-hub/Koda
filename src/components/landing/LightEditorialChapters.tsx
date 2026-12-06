@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Clock, Minus, Plus, ShieldCheck } from "lucide-react";
+import { Clock, Minus, Plus, ShieldCheck } from "lucide-react";
 import { AmbientCursorBackdrop } from "@/components/motion/AmbientCursorBackdrop";
 import { CrmDealSection } from "@/components/landing/CrmDealSection";
 import { ProductAdvantagesSection } from "@/components/landing/ProductAdvantagesSection";
@@ -29,11 +28,11 @@ const FAQS = [
   },
   {
     q: "What happens after I send my first message to a founder?",
-    a: `${BRAND.name} logs the thread into your structured outreach CRM, monitors connected mailboxes for genuine replies or bounces, and stages a respectful Day +4 follow-up referencing the live role so warm conversations stay moving.`,
+    a: `${BRAND.name} logs the thread into your structured Outreach Inbox, classifies founder replies automatically, and stages conditional Day +3, Day +7, and Day +14 follow-ups that stop immediately if they respond or bounce.`,
   },
   {
     q: `How does ${BRAND.name} know which Indian startups are actually hiring right now?`,
-    a: "Rather than relying on stale spreadsheets, syncing pulls live engineering requisitions from public Ashby, Greenhouse, and Lever career boards while pairing domain MX/SPF/DMARC verification so you reach active teams cleanly.",
+    a: "Rather than relying on stale spreadsheets, live syncing checks startups' public career boards and company pages alongside DNS MX/SPF/DMARC verification so you reach active teams cleanly.",
   },
 ];
 
@@ -56,25 +55,6 @@ export function LightEditorialChapters() {
         <AmbientCursorBackdrop tone="deal" />
 
         <div className="relative z-10">
-          {/* Unified Closing CRM Strip sharing Section 08's dark teal horizon & cursor glow */}
-          <div className="py-14 px-5 sm:px-8 text-[#f8f4ec]">
-            <div className="mx-auto max-w-[1380px] flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-[19px] sm:text-[24px] font-light tracking-[-0.025em] text-[#f8f4ec]">
-                All dealt.{" "}
-                <span className="text-[#cbd7cf]">
-                  Move your cursor across the grid above or manage live threads inside the CRM.
-                </span>
-              </p>
-              <Link
-                href="/app/crm"
-                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#fdfbf7] text-[#132b2c] hover:bg-[#f8f4ec] px-5 py-3 text-[13px] font-medium shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] transition-colors"
-              >
-                <span>Open Outreach CRM</span>
-                <ArrowUpRight className="w-4 h-4 text-[#c65d3b]" />
-              </Link>
-            </div>
-          </div>
-
           {/* 09. Product Advantages (3D Apple-Glass Stacked Layers over extended Section 08 spotlight) */}
           <ProductAdvantagesSection />
         </div>
@@ -173,9 +153,9 @@ export function LightEditorialChapters() {
 
           <p className="mx-auto max-w-[580px] text-[16px] sm:text-[18px] leading-[1.65] text-[#4e5852]">
             We are finalizing student-friendly and builder tiers for {BRAND.name}. While plans are
-            under planning, every stage — structured PDF/DOCX CV parsing, 7-stage live startup
-            discovery, Smartwriter icebreakers &amp; voice tones, 8 honest email verification
-            statuses, and Smart-Stop + UniBox CRM — runs free locally with zero required API keys.
+            under planning, every stage — structured CV intelligence, live startup discovery,
+            source-verified email personalization, 8 honest email statuses, and Smart-Stop
+            follow-ups — runs free locally with zero required API keys.
           </p>
 
           <div className="mx-auto max-w-[740px] koda-ivory-surface rounded-2xl p-6 text-left grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -194,7 +174,7 @@ export function LightEditorialChapters() {
               </div>
               <div className="text-[15px] font-medium text-[#1e2421]">Full Methodology Unlocked</div>
               <p className="text-[12.5px] text-[#4e5852]">
-                7-stage discovery, 4-vector Smartwriter drafts, 8 email statuses &amp; UniBox CRM.
+                7-stage discovery, verified email personalization, 8 email statuses &amp; Outreach Inbox.
               </p>
             </div>
             <div className="space-y-1.5">
