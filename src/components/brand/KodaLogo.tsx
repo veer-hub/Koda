@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,8 @@ export function KodaLogo({
     size === "sm" ? "h-7 w-7" : size === "lg" ? "h-11 w-11" : "h-8 w-8";
   const textSize =
     size === "sm" ? "text-[17px]" : size === "lg" ? "text-[24px]" : "text-[19px]";
+  const lockupPx = size === "sm" ? 56 : size === "lg" ? 112 : 80;
+  const markPx = size === "sm" ? 28 : size === "lg" ? 44 : 32;
 
   if (variant === "lockup") {
     return (
@@ -30,9 +33,11 @@ export function KodaLogo({
           className
         )}
       >
-        <img
+        <Image
           src={BRAND.logoFull}
           alt={`${BRAND.name} logo`}
+          width={lockupPx}
+          height={lockupPx}
           className="h-full w-full object-cover select-none"
           draggable={false}
         />
@@ -49,9 +54,11 @@ export function KodaLogo({
           markSize
         )}
       >
-        <img
+        <Image
           src={BRAND.logoMark}
           alt={`${BRAND.name} emblem`}
+          width={markPx}
+          height={markPx}
           className="h-full w-full object-cover"
           draggable={false}
         />

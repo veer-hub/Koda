@@ -661,28 +661,31 @@ export function runFinalFactualVerification(params: {
     .filter((s) => s.length >= 12);
 
   const claims: FactualVerificationClaim[] = [];
-  const startupCorpus = normalizeToken(
-    [
-      founderIntel.startup_name,
-      founderIntel.what_company_builds,
-      founderIntel.problem_solved,
-      founderIntel.target_users_market,
-      ...founderIntel.findings.map((f) => f.information),
-    ].join(" ")
-  );
-  const candidateCorpus = normalizeToken(
-    [
-      candidateIntel.name,
-      candidateIntel.headline,
-      ...candidateIntel.technical_skills,
-      ...candidateIntel.projects.map((p) => `${p.title} ${p.contribution} ${p.stack.join(" ")}`),
-      ...candidateIntel.professional_experience,
-      ...candidateIntel.education,
-      ...candidateIntel.certifications,
-      ...candidateIntel.industry_interests,
-      ...candidateIntel.career_objectives,
-    ].join(" ")
-  );
+  const rawStartupText = [
+    founderIntel.startup_name,
+    founderIntel.what_company_builds,
+    founderIntel.problem_solved,
+    founderIntel.target_users_market,
+    ...founderIntel.findings.map((f) => f.information),
+  ]
+    .join(" ")
+    .toLowerCase();
+  const startupCorpus = normalizeToken(rawStartupText);
+
+  const rawCandidateText = [
+    candidateIntel.name,
+    candidateIntel.headline,
+    ...candidateIntel.technical_skills,
+    ...candidateIntel.projects.map((p) => `${p.title} ${p.contribution} ${p.stack.join(" ")}`),
+    ...candidateIntel.professional_experience,
+    ...candidateIntel.education,
+    ...candidateIntel.certifications,
+    ...candidateIntel.industry_interests,
+    ...candidateIntel.career_objectives,
+  ]
+    .join(" ")
+    .toLowerCase();
+  const candidateCorpus = normalizeToken(rawCandidateText);
 
   sentences.forEach((sentence, idx) => {
     // Pure low-friction CTA question with no factual assertion about hiring or metrics
@@ -717,7 +720,7 @@ export function runFinalFactualVerification(params: {
     const mentionsCandidateWork =
       mentionsProjectTitle ||
       mentionsExp ||
-      /\b(?:i built|i worked|i shipped|i cut|i reduced|i improved|i trained|i deployed|i engineered|i designed|i've been|while building|in my|i recently|my background|my work|my core|i could|i can|based on that track record|hands-on work|that resonated because|solving those constraints|academic build|prior to that)\b/i.test(
+      /\b(?:i built|i worked|i shipped|i cut|i reduced|i improved|i trained|i deployed|i engineered|i designed|i've been|while building|in my|i recently|my background|my work|my core|i could|i can|based on that track record|that hands-on|hands-on systems|hands-on work|that resonated because|solving those constraints|academic build|prior to that)\b/i.test(
         sentence
       );
     const mentionsFounder =
@@ -740,7 +743,13 @@ export function runFinalFactualVerification(params: {
     for (const num of numbersInSentence) {
       const bare = num.replace(/[^0-9.]/g, "");
       if (safeCtaNumbers.has(bare)) continue;
-      if (!candidateCorpus.includes(normalizeToken(num)) && !startupCorpus.includes(normalizeToken(num))) {
+      const numLower = num.toLowerCase().trim();
+      const normNum = normalizeToken(num);
+      const foundInRaw =
+        rawCandidateText.includes(numLower) || rawStartupText.includes(numLower);
+      const foundInNorm =
+        candidateCorpus.includes(normNum) || startupCorpus.includes(normNum);
+      if (!foundInRaw && !foundInNorm) {
         unverifiedNumber = true;
       }
     }
@@ -796,19 +805,33 @@ export function runFinalFactualVerification(params: {
           note: "Grounded in uploaded candidate profile / CV.",
         });
       } else {
-        const isValuePropInference = /\b(?:could contribute|can help|maps closely|aligns closely|paralleling|resonated|worth a)\b/i.test(
+        const multiClaimHits = normTokens.filter((t) => candidateCorpus.includes(t)).length;
+        const isValuePropInference = /\b(?:could contribute|could bring|can help|can step in|own concrete|maps closely|aligns closely|paralleling|resonated|worth a)\b/i.test(
           sentence
         );
-        claims.push({
-          id: `claim_${idx + 1}`,
-          statement: sentence,
-          subject,
-          supporting_source: candidateIntel.claims[0]?.source_quote,
-          status: isValuePropInference ? "inferred" : "unsupported",
-          note: isValuePropInference
-            ? "Inferred capability connection grounded in candidate stack."
-            : "No matching claim found in candidate resume.",
-        });
+        if (multiClaimHits >= 2) {
+          claims.push({
+            id: `claim_${idx + 1}`,
+            statement: sentence,
+            subject,
+            supporting_source: `Candidate skills & projects: ${candidateIntel.top_3_technical_strengths.join(", ")}`,
+            status: isValuePropInference ? "inferred" : "strongly_supported",
+            note: isValuePropInference
+              ? "Capability connection grounded across verified candidate skills."
+              : "Grounded across verified candidate profile claims.",
+          });
+        } else {
+          claims.push({
+            id: `claim_${idx + 1}`,
+            statement: sentence,
+            subject,
+            supporting_source: candidateIntel.claims[0]?.source_quote,
+            status: isValuePropInference ? "inferred" : "unsupported",
+            note: isValuePropInference
+              ? "Inferred capability connection grounded in candidate stack."
+              : "No matching claim found in candidate resume.",
+          });
+        }
       }
       return;
     }

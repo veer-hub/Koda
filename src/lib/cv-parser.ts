@@ -643,13 +643,13 @@ function formatMetricSummary(bullets: string[]): string {
   const second = ranked[1]?.trim();
 
   let combined = best;
-  if (second && best.length + second.length + 1 <= 240 && scoreBulletImpact(second) >= 4) {
+  if (second && best.length + second.length + 1 <= 300 && scoreBulletImpact(second) >= 4) {
     const firstWithPunct = TERMINAL_PUNCT_RE.test(best) ? best : `${best}.`;
     combined = `${firstWithPunct} ${second}`;
   }
 
-  if (combined.length > 280) {
-    const sentenceEnd = combined.slice(0, 280).lastIndexOf(". ");
+  if (combined.length > 320) {
+    const sentenceEnd = combined.slice(0, 320).lastIndexOf(". ");
     if (sentenceEnd >= 60) {
       return combined.slice(0, sentenceEnd + 1).trim();
     }

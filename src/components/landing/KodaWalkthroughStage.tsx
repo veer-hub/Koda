@@ -15,7 +15,6 @@ import {
   FileText,
   Send,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { KodaLogo } from "@/components/brand/KodaLogo";

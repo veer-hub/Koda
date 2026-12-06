@@ -4,7 +4,6 @@ import type {
   CandidateProfile,
   CandidateStructuredProject,
   ConnectionDimensionScores,
-  EvidenceConfidence,
   Founder,
   FounderIntelligenceProfile,
   FounderResearchFinding,

@@ -65,7 +65,7 @@ export function Preloader() {
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col items-center gap-6"
           >
-            <KodaLogo variant="mark-only" size="md" className="ring-1 ring-[#f8f4ec]/15" />
+            <KodaLogo variant="mark" tone="dark" size="md" className="rounded-[10px]" />
 
             <KodaWordmarkReveal tone="dark" size="lg" />
 

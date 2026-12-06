@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -121,9 +122,12 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <div className="min-w-0 flex items-center justify-between gap-2 w-full">
               <div className="flex items-center gap-2.5 min-w-0">
                 {authUser.avatar && (
-                  <img
+                  <Image
                     src={authUser.avatar}
                     alt={authUser.name}
+                    width={32}
+                    height={32}
+                    unoptimized
                     referrerPolicy="no-referrer"
                     className="h-8 w-8 rounded-full object-cover ring-1 ring-[#f8f4ec]/25 shrink-0"
                   />
