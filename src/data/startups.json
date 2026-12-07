@@ -7,14 +7,27 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "Full-stack sovereign Indic foundation models, voice agents, and enterprise AI infrastructure.",
-    "tech_stack": ["Python", "PyTorch", "Next.js", "TypeScript", "WebRTC", "FastAPI"],
+    "tech_stack": [
+      "Python",
+      "PyTorch",
+      "Next.js",
+      "TypeScript",
+      "WebRTC",
+      "FastAPI"
+    ],
     "active_needs": [
       {
         "id": "need_sarvam_01",
         "category": "ai_infra",
         "title": "Sub-300ms WebRTC voice streaming pipeline for Indic agents",
         "evidence_url": "https://jobs.ashbyhq.com/sarvam",
-        "required_skills": ["WebRTC", "TypeScript", "Next.js", "Streaming", "Audio"],
+        "required_skills": [
+          "WebRTC",
+          "TypeScript",
+          "Next.js",
+          "Streaming",
+          "Audio"
+        ],
         "urgency": "high"
       },
       {
@@ -22,7 +35,12 @@
         "category": "engineering",
         "title": "Developer playground and SDK docs UX for Sarvam APIs",
         "evidence_url": "https://docs.sarvam.ai/",
-        "required_skills": ["TypeScript", "React", "Next.js", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Next.js",
+          "REST API"
+        ],
         "urgency": "medium"
       }
     ],
@@ -39,7 +57,10 @@
       "API playground could pre-populate bilingual Hinglish/Tamil voice test payloads for instant zero-config evaluation."
     ],
     "why_work_here": "Rare chance to ship consumer-grade developer surfaces directly on top of India's flagship sovereign LLM and voice stack.",
-    "source_tags": ["ashby-live", "official-docs"],
+    "source_tags": [
+      "ashby-live",
+      "official-docs"
+    ],
     "ats_source": {
       "provider": "ashby",
       "slug": "sarvam",
@@ -54,14 +75,27 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Ultra-low-latency real-time voice AI and Lightning TTS/speech-to-speech models.",
-    "tech_stack": ["Python", "Rust", "Next.js", "TypeScript", "WebSockets", "WebRTC"],
+    "tech_stack": [
+      "Python",
+      "Rust",
+      "Next.js",
+      "TypeScript",
+      "WebSockets",
+      "WebRTC"
+    ],
     "active_needs": [
       {
         "id": "need_smallest_01",
         "category": "engineering",
         "title": "Real-time audio buffering & full-duplex WebSocket client SDK",
         "evidence_url": "https://jobs.ashbyhq.com/smallest",
-        "required_skills": ["WebSockets", "WebRTC", "TypeScript", "Next.js", "Audio"],
+        "required_skills": [
+          "WebSockets",
+          "WebRTC",
+          "TypeScript",
+          "Next.js",
+          "Audio"
+        ],
         "urgency": "high"
       },
       {
@@ -69,7 +103,12 @@
         "category": "product",
         "title": "Self-serve voice cloning & telephony agent builder dashboard",
         "evidence_url": "https://smallest.ai/waves",
-        "required_skills": ["React", "TypeScript", "Tailwind CSS", "Node.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Tailwind CSS",
+          "Node.js"
+        ],
         "urgency": "medium"
       }
     ],
@@ -86,7 +125,10 @@
       "Telephony SIP latency diagnostics could surface packet-loss percentiles directly in the call log drawer."
     ],
     "why_work_here": "Tiny, high-velocity engineering team obsessing over millisecond-level real-time voice UX.",
-    "source_tags": ["ashby-live", "official-site"],
+    "source_tags": [
+      "ashby-live",
+      "official-site"
+    ],
     "ats_source": {
       "provider": "ashby",
       "slug": "smallest",
@@ -101,14 +143,27 @@
     "sector": "DevTools",
     "stage": "Seed",
     "one_liner": "Managed tool-calling, OAuth, and integration runtime connecting AI agents to 250+ enterprise apps.",
-    "tech_stack": ["TypeScript", "Python", "Next.js", "PostgreSQL", "Redis", "OAuth 2.0"],
+    "tech_stack": [
+      "TypeScript",
+      "Python",
+      "Next.js",
+      "PostgreSQL",
+      "Redis",
+      "OAuth 2.0"
+    ],
     "active_needs": [
       {
         "id": "need_composio_01",
         "category": "engineering",
         "title": "Zero-friction OAuth token vault & webhook replay debugger UI",
         "evidence_url": "https://jobs.ashbyhq.com/composio",
-        "required_skills": ["TypeScript", "OAuth 2.0", "Next.js", "PostgreSQL", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "OAuth 2.0",
+          "Next.js",
+          "PostgreSQL",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -116,7 +171,12 @@
         "category": "ai_infra",
         "title": "MCP server tool-schema validator and eval harness",
         "evidence_url": "https://github.com/ComposioHQ/composio",
-        "required_skills": ["TypeScript", "Python", "OpenAPI", "LLM Agents"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "OpenAPI",
+          "LLM Agents"
+        ],
         "urgency": "high"
       }
     ],
@@ -133,7 +193,10 @@
       "TypeScript SDK action schema errors would benefit from one-click Zod snippet copy in the explorer."
     ],
     "why_work_here": "Open-source DevTools momentum with global AI-agent adoption and deeply technical IIT-B founders.",
-    "source_tags": ["ashby-live", "github-org"],
+    "source_tags": [
+      "ashby-live",
+      "github-org"
+    ],
     "ats_source": {
       "provider": "ashby",
       "slug": "composio",
@@ -148,14 +211,27 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "Enterprise AI Gateway and Kubernetes-native ML/LLM deployment control plane.",
-    "tech_stack": ["Python", "Go", "TypeScript", "React", "Kubernetes", "PostgreSQL"],
+    "tech_stack": [
+      "Python",
+      "Go",
+      "TypeScript",
+      "React",
+      "Kubernetes",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_truefoundry_01",
         "category": "ai_infra",
         "title": "Multi-provider LLM gateway routing & token-cost observability UI",
         "evidence_url": "https://www.truefoundry.com/careers",
-        "required_skills": ["TypeScript", "React", "Python", "Kubernetes", "Observability"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Python",
+          "Kubernetes",
+          "Observability"
+        ],
         "urgency": "high"
       },
       {
@@ -163,7 +239,12 @@
         "category": "engineering",
         "title": "Real-time trace waterfall viewer for multi-step agent runs",
         "evidence_url": "https://www.truefoundry.com/",
-        "required_skills": ["React", "TypeScript", "Streaming", "PostgreSQL"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Streaming",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
       }
     ],
@@ -180,7 +261,10 @@
       "Prompt cache hit-rate cards lack per-tenant cost-saved breakdowns in the overview header."
     ],
     "why_work_here": "Enterprise-grade AI infrastructure built by ex-Meta/IIT KGP engineers solving hard latency and governance problems.",
-    "source_tags": ["official-careers", "official-blog"]
+    "source_tags": [
+      "official-careers",
+      "official-blog"
+    ]
   },
   {
     "id": "portkey",
@@ -190,14 +274,26 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Open-source AI Gateway, prompt management, and guardrails control plane for production LLM apps.",
-    "tech_stack": ["TypeScript", "Node.js", "Next.js", "Cloudflare Workers", "ClickHouse", "PostgreSQL"],
+    "tech_stack": [
+      "TypeScript",
+      "Node.js",
+      "Next.js",
+      "Cloudflare Workers",
+      "ClickHouse",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_portkey_01",
         "category": "engineering",
         "title": "Low-latency edge gateway adapters & guardrail plugin marketplace",
         "evidence_url": "https://github.com/Portkey-AI/gateway",
-        "required_skills": ["TypeScript", "Node.js", "Edge Workers", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "Edge Workers",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -205,7 +301,12 @@
         "category": "product",
         "title": "Prompt diffing & A/B replay workbench in web console",
         "evidence_url": "https://portkey.ai/",
-        "required_skills": ["Next.js", "TypeScript", "React", "ClickHouse"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "React",
+          "ClickHouse"
+        ],
         "urgency": "medium"
       }
     ],
@@ -222,7 +323,10 @@
       "Guardrail rejection logs can surface token savings alongside blocked request counts."
     ],
     "why_work_here": "Fastest-growing open-source TypeScript AI gateway team out of India with massive production scale.",
-    "source_tags": ["github-org", "official-site"]
+    "source_tags": [
+      "github-org",
+      "official-site"
+    ]
   },
   {
     "id": "emergent",
@@ -232,14 +336,27 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "Autonomous full-stack software engineering agents that plan, code, test, and deploy production apps.",
-    "tech_stack": ["TypeScript", "Python", "Next.js", "Docker", "Kubernetes", "PostgreSQL"],
+    "tech_stack": [
+      "TypeScript",
+      "Python",
+      "Next.js",
+      "Docker",
+      "Kubernetes",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_emergent_01",
         "category": "ai_infra",
         "title": "Ephemeral sandbox preview & live browser verification loop",
         "evidence_url": "https://emergent.sh/",
-        "required_skills": ["TypeScript", "Docker", "Next.js", "Playwright", "Node.js"],
+        "required_skills": [
+          "TypeScript",
+          "Docker",
+          "Next.js",
+          "Playwright",
+          "Node.js"
+        ],
         "urgency": "high"
       },
       {
@@ -247,7 +364,12 @@
         "category": "engineering",
         "title": "Streaming multi-agent diff viewer & checkpoint rollback UI",
         "evidence_url": "https://emergent.sh/",
-        "required_skills": ["React", "TypeScript", "WebSockets", "Tailwind CSS"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "WebSockets",
+          "Tailwind CSS"
+        ],
         "urgency": "high"
       }
     ],
@@ -264,7 +386,10 @@
       "Checkpoint restore could show a 3-line file-count diff before confirming rollback."
     ],
     "why_work_here": "At the frontier of agentic coding products globally—perfect fit for builders sharp with AI-native workflows.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "kombai",
@@ -274,14 +399,27 @@
     "sector": "DevTools",
     "stage": "Seed",
     "one_liner": "AI agent purpose-built for frontend engineering—turning designs and specs into clean React/Tailwind code.",
-    "tech_stack": ["TypeScript", "React", "Next.js", "Tailwind CSS", "Python", "AST"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Python",
+      "AST"
+    ],
     "active_needs": [
       {
         "id": "need_kombai_01",
         "category": "engineering",
         "title": "React + Tailwind v4 AST component synthesis & visual diff harness",
         "evidence_url": "https://kombai.com/",
-        "required_skills": ["React", "TypeScript", "Tailwind CSS", "AST", "Playwright"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Tailwind CSS",
+          "AST",
+          "Playwright"
+        ],
         "urgency": "high"
       },
       {
@@ -289,8 +427,28 @@
         "category": "product",
         "title": "Interactive IDE extension & browser preview inspector",
         "evidence_url": "https://kombai.com/",
-        "required_skills": ["TypeScript", "React", "CSS", "Node.js"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "CSS",
+          "Node.js"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_kombai_03",
+        "category": "design",
+        "title": "Design-token benchmark evaluation, UI ergonomics & Figma workflow craft",
+        "evidence_url": "https://kombai.com/",
+        "required_skills": [
+          "Figma",
+          "Design Systems",
+          "Product Design",
+          "UI/UX",
+          "Prototyping"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -306,7 +464,10 @@
       "Token-mapping inspector can let devs lock custom CSS variables before code generation."
     ],
     "why_work_here": "Deep frontend engineering craft meets specialized visual+code AI models.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "rocket-new",
@@ -316,14 +477,27 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Prompt-to-production full-stack web and mobile app builder with clean code export.",
-    "tech_stack": ["TypeScript", "Next.js", "React", "Tailwind CSS", "Supabase", "Node.js"],
+    "tech_stack": [
+      "TypeScript",
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Supabase",
+      "Node.js"
+    ],
     "active_needs": [
       {
         "id": "need_rocket_01",
         "category": "engineering",
         "title": "Instant WebContainer/preview bundler & Supabase schema wiring",
         "evidence_url": "https://www.rocket.new/",
-        "required_skills": ["Next.js", "TypeScript", "Supabase", "React", "PostgreSQL"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "Supabase",
+          "React",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -331,8 +505,27 @@
         "category": "product",
         "title": "1-click Figma/spec import to multi-screen interactive prototype",
         "evidence_url": "https://www.rocket.new/",
-        "required_skills": ["TypeScript", "React", "Tailwind CSS"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Tailwind CSS"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_rocket_03",
+        "category": "design",
+        "title": "Prompt-to-UI visual hierarchy templates, Figma parity & multi-screen prototyping",
+        "evidence_url": "https://www.rocket.new/",
+        "required_skills": [
+          "Figma",
+          "Product Design",
+          "UI/UX",
+          "Prototyping",
+          "User Research"
+        ],
+        "urgency": "medium",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -348,7 +541,10 @@
       "Mobile/desktop responsive toggle in the preview frame would benefit from preset Indian budget-device viewports."
     ],
     "why_work_here": "High-shipping remote Indian product team competing head-to-head with global AI app builders.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "supermemory",
@@ -358,14 +554,25 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Universal long-term memory API and context engine for AI agents and consumer knowledge apps.",
-    "tech_stack": ["TypeScript", "Cloudflare Workers", "Next.js", "PostgreSQL", "Vector Search"],
+    "tech_stack": [
+      "TypeScript",
+      "Cloudflare Workers",
+      "Next.js",
+      "PostgreSQL",
+      "Vector Search"
+    ],
     "active_needs": [
       {
         "id": "need_supermemory_01",
         "category": "ai_infra",
         "title": "Sub-100ms hybrid graph + vector memory retrieval SDK",
         "evidence_url": "https://github.com/supermemoryai/supermemory",
-        "required_skills": ["TypeScript", "Cloudflare Workers", "Vector Search", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "Cloudflare Workers",
+          "Vector Search",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -373,7 +580,12 @@
         "category": "engineering",
         "title": "Interactive memory graph explorer & Chrome extension sync",
         "evidence_url": "https://supermemory.ai/",
-        "required_skills": ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+        "required_skills": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Tailwind CSS"
+        ],
         "urgency": "medium"
       }
     ],
@@ -390,7 +602,10 @@
       "TypeScript SDK quickstart would benefit from an interactive curl-to-TS snippet switcher."
     ],
     "why_work_here": "Builder-first culture led by a young open-source founder shipping fast at global developer scale.",
-    "source_tags": ["github-org", "official-site"]
+    "source_tags": [
+      "github-org",
+      "official-site"
+    ]
   },
   {
     "id": "maxim-ai",
@@ -400,14 +615,27 @@
     "sector": "DevTools",
     "stage": "Seed",
     "one_liner": "End-to-end AI simulation, evaluation, and observability platform for agentic applications.",
-    "tech_stack": ["TypeScript", "React", "Go", "Python", "ClickHouse", "PostgreSQL"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Go",
+      "Python",
+      "ClickHouse",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_maxim_01",
         "category": "engineering",
         "title": "Agent simulation replay UI & rubric evaluator builder",
         "evidence_url": "https://www.getmaxim.ai/",
-        "required_skills": ["React", "TypeScript", "Next.js", "Python", "Observability"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "Python",
+          "Observability"
+        ],
         "urgency": "high"
       },
       {
@@ -415,7 +643,12 @@
         "category": "ai_infra",
         "title": "Bifrost LLM gateway OpenTelemetry trace ingestion",
         "evidence_url": "https://github.com/maximhq/bifrost",
-        "required_skills": ["Go", "TypeScript", "OpenTelemetry", "REST API"],
+        "required_skills": [
+          "Go",
+          "TypeScript",
+          "OpenTelemetry",
+          "REST API"
+        ],
         "urgency": "medium"
       }
     ],
@@ -432,7 +665,10 @@
       "Simulation persona templates for Indian customer-support edge cases would speed up onboarding."
     ],
     "why_work_here": "Solves the hardest bottleneck in AI engineering—knowing whether an agent actually works before shipping.",
-    "source_tags": ["github-org", "official-site"]
+    "source_tags": [
+      "github-org",
+      "official-site"
+    ]
   },
   {
     "id": "signoz",
@@ -442,14 +678,27 @@
     "sector": "DevTools",
     "stage": "Series A",
     "one_liner": "Open-source OpenTelemetry-native APM, logs, metrics, and distributed traces platform (Datadog alternative).",
-    "tech_stack": ["TypeScript", "React", "Go", "ClickHouse", "OpenTelemetry", "Kubernetes"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Go",
+      "ClickHouse",
+      "OpenTelemetry",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_signoz_01",
         "category": "engineering",
         "title": "High-density trace flamegraph & query builder React performance",
         "evidence_url": "https://jobs.ashbyhq.com/signoz",
-        "required_skills": ["React", "TypeScript", "ClickHouse", "OpenTelemetry", "Performance"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "ClickHouse",
+          "OpenTelemetry",
+          "Performance"
+        ],
         "urgency": "high"
       },
       {
@@ -457,7 +706,12 @@
         "category": "product",
         "title": "AI-assisted PromQL/ClickHouse alert rule composer",
         "evidence_url": "https://github.com/SigNoz/signoz",
-        "required_skills": ["TypeScript", "React", "Go", "Observability"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Go",
+          "Observability"
+        ],
         "urgency": "medium"
       }
     ],
@@ -474,7 +728,11 @@
       "Dashboard widget sharing could export lightweight read-only snapshots for incident postmortems."
     ],
     "why_work_here": "YC-backed open-source DevTools category leader with deep Go + React + ClickHouse engineering.",
-    "source_tags": ["ashby-live", "yc-oss", "github-org"],
+    "source_tags": [
+      "ashby-live",
+      "yc-oss",
+      "github-org"
+    ],
     "ats_source": {
       "provider": "ashby",
       "slug": "signoz",
@@ -489,14 +747,26 @@
     "sector": "DevTools",
     "stage": "Series B+",
     "one_liner": "Open-source internal app and AI workflow builder connecting any database or API in minutes.",
-    "tech_stack": ["TypeScript", "React", "Java", "PostgreSQL", "Docker", "Tailwind CSS"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Java",
+      "PostgreSQL",
+      "Docker",
+      "Tailwind CSS"
+    ],
     "active_needs": [
       {
         "id": "need_appsmith_01",
         "category": "engineering",
         "title": "Canvas drag-and-drop layout engine & reactive JS binding editor",
         "evidence_url": "https://github.com/appsmithorg/appsmith",
-        "required_skills": ["React", "TypeScript", "Performance", "AST"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Performance",
+          "AST"
+        ],
         "urgency": "high"
       },
       {
@@ -504,8 +774,28 @@
         "category": "ai_infra",
         "title": "AI copilot for SQL query & workflow automation generation",
         "evidence_url": "https://www.appsmith.com/",
-        "required_skills": ["TypeScript", "PostgreSQL", "LLM Agents", "React"],
+        "required_skills": [
+          "TypeScript",
+          "PostgreSQL",
+          "LLM Agents",
+          "React"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_appsmith_03",
+        "category": "design",
+        "title": "Visual builder ergonomics, widget palette UX & Figma design system",
+        "evidence_url": "https://www.appsmith.com/",
+        "required_skills": [
+          "Product Design",
+          "Figma",
+          "Design Systems",
+          "User Research",
+          "Product Management"
+        ],
+        "urgency": "medium",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -521,7 +811,10 @@
       "Template gallery filters would be faster with instant client-side fuzzy matching."
     ],
     "why_work_here": "World-class React state-management and visual builder engineering out of Bengaluru.",
-    "source_tags": ["github-org", "official-site"]
+    "source_tags": [
+      "github-org",
+      "official-site"
+    ]
   },
   {
     "id": "hasura",
@@ -531,14 +824,27 @@
     "sector": "DevTools",
     "stage": "Series B+",
     "one_liner": "Instant GraphQL/Data API layer and PromptQL semantic AI engine over enterprise operational databases.",
-    "tech_stack": ["Haskell", "Rust", "TypeScript", "React", "PostgreSQL", "GraphQL"],
+    "tech_stack": [
+      "Haskell",
+      "Rust",
+      "TypeScript",
+      "React",
+      "PostgreSQL",
+      "GraphQL"
+    ],
     "active_needs": [
       {
         "id": "need_hasura_01",
         "category": "ai_infra",
         "title": "PromptQL interactive data-analyst canvas & citation provenance UI",
         "evidence_url": "https://hasura.io/",
-        "required_skills": ["TypeScript", "React", "PostgreSQL", "GraphQL", "AI"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "PostgreSQL",
+          "GraphQL",
+          "AI"
+        ],
         "urgency": "high"
       },
       {
@@ -546,7 +852,12 @@
         "category": "engineering",
         "title": "DDN connector schema visualizer & local CLI dev UX",
         "evidence_url": "https://github.com/hasura/graphql-engine",
-        "required_skills": ["TypeScript", "Node.js", "PostgreSQL", "GraphQL"],
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "PostgreSQL",
+          "GraphQL"
+        ],
         "urgency": "medium"
       }
     ],
@@ -563,7 +874,10 @@
       "Local DDN CLI init wizard could auto-detect Docker Postgres containers."
     ],
     "why_work_here": "Iconic Indian DevTools pioneer bridging formal data modeling with deterministic AI querying.",
-    "source_tags": ["github-org", "official-site"]
+    "source_tags": [
+      "github-org",
+      "official-site"
+    ]
   },
   {
     "id": "chatwoot",
@@ -573,14 +887,27 @@
     "sector": "DevTools",
     "stage": "Seed",
     "one_liner": "Open-source omnichannel customer engagement suite and Captain AI support agent.",
-    "tech_stack": ["Ruby on Rails", "Vue.js", "TypeScript", "PostgreSQL", "Redis", "Tailwind CSS"],
+    "tech_stack": [
+      "Ruby on Rails",
+      "Vue.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Redis",
+      "Tailwind CSS"
+    ],
     "active_needs": [
       {
         "id": "need_chatwoot_01",
         "category": "ai_infra",
         "title": "Captain AI copilot citation grounding & WhatsApp/email thread sync",
         "evidence_url": "https://github.com/chatwoot/chatwoot",
-        "required_skills": ["TypeScript", "PostgreSQL", "Redis", "OAuth 2.0", "AI"],
+        "required_skills": [
+          "TypeScript",
+          "PostgreSQL",
+          "Redis",
+          "OAuth 2.0",
+          "AI"
+        ],
         "urgency": "high"
       },
       {
@@ -588,7 +915,12 @@
         "category": "engineering",
         "title": "High-speed omnichannel inbox keyboard shortcuts & triage UI",
         "evidence_url": "https://www.chatwoot.com/",
-        "required_skills": ["TypeScript", "JavaScript", "Tailwind CSS", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "REST API"
+        ],
         "urgency": "medium"
       }
     ],
@@ -605,7 +937,10 @@
       "IMAP/OAuth channel health status badge would help admins spot expired refresh tokens early."
     ],
     "why_work_here": "Beloved YC-backed open-source product with transparent engineering and global SaaS traction.",
-    "source_tags": ["yc-oss", "github-org"]
+    "source_tags": [
+      "yc-oss",
+      "github-org"
+    ]
   },
   {
     "id": "plane-so",
@@ -615,14 +950,27 @@
     "sector": "DevTools",
     "stage": "Series A",
     "one_liner": "Open-source Jira/Linear alternative for modern engineering project tracking and AI workflows.",
-    "tech_stack": ["Next.js", "TypeScript", "Python", "Django", "PostgreSQL", "Tailwind CSS"],
+    "tech_stack": [
+      "Next.js",
+      "TypeScript",
+      "Python",
+      "Django",
+      "PostgreSQL",
+      "Tailwind CSS"
+    ],
     "active_needs": [
       {
         "id": "need_plane_01",
         "category": "engineering",
         "title": "Zero-latency optimistic issue board & rich-text collaborative editor",
         "evidence_url": "https://jobs.ashbyhq.com/plane",
-        "required_skills": ["Next.js", "TypeScript", "React", "Tailwind CSS", "PostgreSQL"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "React",
+          "Tailwind CSS",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -630,8 +978,28 @@
         "category": "product",
         "title": "GitHub PR auto-triage & cycle analytics dashboard",
         "evidence_url": "https://github.com/makeplane/plane",
-        "required_skills": ["TypeScript", "Python", "REST API", "React"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "REST API",
+          "React"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_plane_03",
+        "category": "design",
+        "title": "High-density workspace UI craft, Figma component tokens & product UX",
+        "evidence_url": "https://plane.so/",
+        "required_skills": [
+          "Product Design",
+          "Figma",
+          "Design Systems",
+          "UI/UX",
+          "Prototyping"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -647,7 +1015,10 @@
       "Cycle burndown chart tooltips can show scope-creep deltas clearly."
     ],
     "why_work_here": "One of India's sharpest Next.js + TypeScript product teams competing directly with Linear and Atlassian.",
-    "source_tags": ["ashby-live", "github-org"],
+    "source_tags": [
+      "ashby-live",
+      "github-org"
+    ],
     "ats_source": {
       "provider": "ashby",
       "slug": "plane",
@@ -662,14 +1033,26 @@
     "sector": "DevTools",
     "stage": "Seed",
     "one_liner": "Open-source lightweight API development ecosystem built for speed and developer ergonomics.",
-    "tech_stack": ["TypeScript", "Vue.js", "Rust", "NestJS", "PostgreSQL", "GraphQL"],
+    "tech_stack": [
+      "TypeScript",
+      "Vue.js",
+      "Rust",
+      "NestJS",
+      "PostgreSQL",
+      "GraphQL"
+    ],
     "active_needs": [
       {
         "id": "need_hoppscotch_01",
         "category": "engineering",
         "title": "OpenAPI/MCP request generator & local agent interceptor",
         "evidence_url": "https://github.com/hoppscotch/hoppscotch",
-        "required_skills": ["TypeScript", "REST API", "GraphQL", "Rust"],
+        "required_skills": [
+          "TypeScript",
+          "REST API",
+          "GraphQL",
+          "Rust"
+        ],
         "urgency": "high"
       },
       {
@@ -677,7 +1060,11 @@
         "category": "product",
         "title": "Collaborative team collections & CI CLI runner UX",
         "evidence_url": "https://hoppscotch.io/",
-        "required_skills": ["TypeScript", "Node.js", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
       }
     ],
@@ -694,7 +1081,10 @@
       "Response header inspector could flag missing CORS/cache directives automatically."
     ],
     "why_work_here": "Iconic remote-first Indian open-source engineering culture with 65k+ GitHub stars.",
-    "source_tags": ["github-org", "official-site"]
+    "source_tags": [
+      "github-org",
+      "official-site"
+    ]
   },
   {
     "id": "testsigma",
@@ -704,14 +1094,27 @@
     "sector": "DevTools",
     "stage": "Series A",
     "one_liner": "Agentic AI test automation platform for web, mobile, and API quality engineering.",
-    "tech_stack": ["Java", "TypeScript", "React", "Playwright", "Python", "Kubernetes"],
+    "tech_stack": [
+      "Java",
+      "TypeScript",
+      "React",
+      "Playwright",
+      "Python",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_testsigma_01",
         "category": "ai_infra",
         "title": "Self-healing Playwright selector agent & visual regression diffing",
         "evidence_url": "https://testsigma.com/careers",
-        "required_skills": ["Playwright", "TypeScript", "React", "AI", "DOM"],
+        "required_skills": [
+          "Playwright",
+          "TypeScript",
+          "React",
+          "AI",
+          "DOM"
+        ],
         "urgency": "high"
       },
       {
@@ -719,7 +1122,11 @@
         "category": "engineering",
         "title": "Real-time test execution trace & network HAR timeline viewer",
         "evidence_url": "https://testsigma.com/",
-        "required_skills": ["React", "TypeScript", "Node.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Node.js"
+        ],
         "urgency": "medium"
       }
     ],
@@ -736,7 +1143,10 @@
       "NLP test step recorder would benefit from instant TypeScript Playwright export."
     ],
     "why_work_here": "Deep practical AI applied to software testing with real enterprise customers worldwide.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "lambdatest",
@@ -746,14 +1156,27 @@
     "sector": "DevTools",
     "stage": "Series B+",
     "one_liner": "AI-native unified cloud testing grid and HyperExecute orchestration platform.",
-    "tech_stack": ["Go", "Node.js", "React", "TypeScript", "Kubernetes", "Playwright"],
+    "tech_stack": [
+      "Go",
+      "Node.js",
+      "React",
+      "TypeScript",
+      "Kubernetes",
+      "Playwright"
+    ],
     "active_needs": [
       {
         "id": "need_lambdatest_01",
         "category": "engineering",
         "title": "KaneAI natural-language test authoring & live browser stream UI",
         "evidence_url": "https://www.lambdatest.com/careers",
-        "required_skills": ["React", "TypeScript", "Playwright", "WebRTC", "Node.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Playwright",
+          "WebRTC",
+          "Node.js"
+        ],
         "urgency": "high"
       },
       {
@@ -761,7 +1184,12 @@
         "category": "ai_infra",
         "title": "SmartUI visual layout-shift & diff anomaly detection",
         "evidence_url": "https://www.lambdatest.com/",
-        "required_skills": ["TypeScript", "Python", "Playwright", "Performance"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "Playwright",
+          "Performance"
+        ],
         "urgency": "medium"
       }
     ],
@@ -778,7 +1206,10 @@
       "Network waterfall export in live browser sessions could add one-click cURL copy."
     ],
     "why_work_here": "Delhi NCR's standout global DevTools powerhouse operating massive low-latency browser infrastructure.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "browserstack",
@@ -788,14 +1219,27 @@
     "sector": "DevTools",
     "stage": "Series B+",
     "one_liner": "Global cloud web and mobile testing infrastructure powering 50,000+ engineering teams.",
-    "tech_stack": ["Ruby", "Go", "Node.js", "React", "TypeScript", "Kubernetes"],
+    "tech_stack": [
+      "Ruby",
+      "Go",
+      "Node.js",
+      "React",
+      "TypeScript",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_browserstack_01",
         "category": "engineering",
         "title": "Accessibility & Percy visual testing workflow automation UI",
         "evidence_url": "https://www.browserstack.com/careers",
-        "required_skills": ["React", "TypeScript", "Node.js", "Playwright", "Accessibility"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Node.js",
+          "Playwright",
+          "Accessibility"
+        ],
         "urgency": "high"
       },
       {
@@ -803,7 +1247,12 @@
         "category": "ai_infra",
         "title": "AI root-cause clustering across CI test failure logs",
         "evidence_url": "https://www.browserstack.com/",
-        "required_skills": ["Python", "TypeScript", "LLM", "Observability"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "LLM",
+          "Observability"
+        ],
         "urgency": "medium"
       }
     ],
@@ -820,7 +1269,10 @@
       "Live device session toolbar can surface keyboard shortcut overlays cleanly."
     ],
     "why_work_here": "Mumbai's flagship profitable global SaaS company founded by IIT-B alumni with high engineering bar.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "razorpay",
@@ -830,14 +1282,27 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "Full-stack payments, banking (RazorpayX), and AI checkout infrastructure for Indian businesses.",
-    "tech_stack": ["Go", "PHP", "Java", "React", "TypeScript", "Kubernetes"],
+    "tech_stack": [
+      "Go",
+      "PHP",
+      "Java",
+      "React",
+      "TypeScript",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_razorpay_01",
         "category": "engineering",
         "title": "High-conversion Magic Checkout & UPI Intent web SDK optimization",
         "evidence_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited",
-        "required_skills": ["TypeScript", "React", "Performance", "Web SDK", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Performance",
+          "Web SDK",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -845,8 +1310,29 @@
         "category": "ai_infra",
         "title": "RAY AI merchant copilot & automated reconciliation workflows",
         "evidence_url": "https://razorpay.com/",
-        "required_skills": ["Python", "TypeScript", "LLM Agents", "PostgreSQL"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "LLM Agents",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_razorpay_03",
+        "category": "ops_finance",
+        "title": "RazorpayX finance operations, merchant reconciliation & FP&A analytics",
+        "evidence_url": "https://razorpay.com/",
+        "required_skills": [
+          "FP&A",
+          "Bank Reconciliation",
+          "Financial Modeling",
+          "SQL",
+          "Excel",
+          "Power BI"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -862,7 +1348,10 @@
       "Checkout SDK bundle analyzer documentation can highlight tree-shakeable imports."
     ],
     "why_work_here": "YC India's benchmark fintech engineering org led by IIT-Roorkee founders operating at UPI-scale reliability.",
-    "source_tags": ["greenhouse-live", "yc-oss"],
+    "source_tags": [
+      "greenhouse-live",
+      "yc-oss"
+    ],
     "ats_source": {
       "provider": "greenhouse",
       "slug": "razorpaysoftwareprivatelimited",
@@ -877,14 +1366,26 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "Payments, instant payouts, and Secure ID verification APIs for Indian internet businesses.",
-    "tech_stack": ["Java", "Go", "Node.js", "React", "TypeScript", "PostgreSQL"],
+    "tech_stack": [
+      "Java",
+      "Go",
+      "Node.js",
+      "React",
+      "TypeScript",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_cashfree_01",
         "category": "engineering",
         "title": "Instant KYC/Bank verification SDK & developer sandbox UX",
         "evidence_url": "https://www.cashfree.com/careers/",
-        "required_skills": ["TypeScript", "React", "Node.js", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Node.js",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -892,8 +1393,27 @@
         "category": "product",
         "title": "Cross-border payment routing & settlement visibility portal",
         "evidence_url": "https://www.cashfree.com/",
-        "required_skills": ["React", "TypeScript", "PostgreSQL"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_cashfree_03",
+        "category": "ops_finance",
+        "title": "Payment settlement reconciliation, risk ops & finance compliance",
+        "evidence_url": "https://www.cashfree.com/careers/",
+        "required_skills": [
+          "Bank Reconciliation",
+          "Risk Management",
+          "Compliance",
+          "SQL",
+          "Excel"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -909,7 +1429,10 @@
       "Webhook failure alerts in merchant portal can surface exact HTTP response bodies inline."
     ],
     "why_work_here": "YC-backed Bengaluru fintech with strong developer-first API DNA.",
-    "source_tags": ["yc-oss", "official-careers"]
+    "source_tags": [
+      "yc-oss",
+      "official-careers"
+    ]
   },
   {
     "id": "setu",
@@ -919,14 +1442,27 @@
     "sector": "Fintech",
     "stage": "Series A",
     "one_liner": "India's API infrastructure for Account Aggregator, UPI, BBPS, and embedded financial data.",
-    "tech_stack": ["Go", "Python", "TypeScript", "React", "PostgreSQL", "Kubernetes"],
+    "tech_stack": [
+      "Go",
+      "Python",
+      "TypeScript",
+      "React",
+      "PostgreSQL",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_setu_01",
         "category": "engineering",
         "title": "Account Aggregator consent journey web SDK & low-bandwidth UX",
         "evidence_url": "https://setu.co/careers",
-        "required_skills": ["TypeScript", "React", "Next.js", "Performance", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Next.js",
+          "Performance",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -934,7 +1470,12 @@
         "category": "ai_infra",
         "title": "Sesame LLM financial-statement insight extraction API",
         "evidence_url": "https://setu.co/",
-        "required_skills": ["Python", "TypeScript", "LLM", "PostgreSQL"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "LLM",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
       }
     ],
@@ -951,7 +1492,10 @@
       "Error code reference tables would benefit from copyable Next.js retry wrappers."
     ],
     "why_work_here": "Arguably India's cleanest fintech developer experience team building core DPI/AA rails.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "plum",
@@ -961,14 +1505,27 @@
     "sector": "Fintech",
     "stage": "Series A",
     "one_liner": "Modern employee health insurance, telehealth, and corporate benefits platform for Indian startups.",
-    "tech_stack": ["Node.js", "TypeScript", "React", "Next.js", "PostgreSQL", "AWS"],
+    "tech_stack": [
+      "Node.js",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "PostgreSQL",
+      "AWS"
+    ],
     "active_needs": [
       {
         "id": "need_plum_01",
         "category": "engineering",
         "title": "AI-assisted claims document extraction & instant eligibility UI",
         "evidence_url": "https://www.plumhq.com/careers",
-        "required_skills": ["TypeScript", "React", "Node.js", "PostgreSQL", "PDF"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Node.js",
+          "PostgreSQL",
+          "PDF"
+        ],
         "urgency": "high"
       },
       {
@@ -976,8 +1533,27 @@
         "category": "product",
         "title": "HRMS sync automation & self-serve policy endorsement portal",
         "evidence_url": "https://www.plumhq.com/",
-        "required_skills": ["Next.js", "TypeScript", "REST API"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "REST API"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_plum_03",
+        "category": "ops_finance",
+        "title": "Corporate benefits operations, claims audit analytics & B2B account growth",
+        "evidence_url": "https://www.plumhq.com/careers",
+        "required_skills": [
+          "Auditing",
+          "Operations",
+          "Excel",
+          "Compliance",
+          "Account Management"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -993,7 +1569,10 @@
       "HR onboarding checklist could auto-detect CSV column mismatches before upload."
     ],
     "why_work_here": "Loved by Indian startup founders for crisp design and zero-nonsense product execution.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "ditto",
@@ -1003,14 +1582,26 @@
     "sector": "Fintech",
     "stage": "Seed",
     "one_liner": "Spam-free insurance advisory platform by Finshots simplifying term and health coverage for Indians.",
-    "tech_stack": ["Next.js", "TypeScript", "React", "Node.js", "PostgreSQL", "Tailwind CSS"],
+    "tech_stack": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Tailwind CSS"
+    ],
     "active_needs": [
       {
         "id": "need_ditto_01",
         "category": "product",
         "title": "Interactive policy comparison & hidden-clause explainer UI",
         "evidence_url": "https://joinditto.in/careers/",
-        "required_skills": ["Next.js", "TypeScript", "React", "Tailwind CSS"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "React",
+          "Tailwind CSS"
+        ],
         "urgency": "high"
       },
       {
@@ -1018,8 +1609,27 @@
         "category": "engineering",
         "title": "Advisory call-prep & structured policy-wording search engine",
         "evidence_url": "https://joinditto.in/",
-        "required_skills": ["TypeScript", "Node.js", "PostgreSQL", "Search"],
+        "required_skills": [
+          "TypeScript",
+          "Node.js",
+          "PostgreSQL",
+          "Search"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_ditto_03",
+        "category": "gtm",
+        "title": "Zero-spam consumer growth, content strategy & advisory funnel optimization",
+        "evidence_url": "https://joinditto.in/careers/",
+        "required_skills": [
+          "Growth Marketing",
+          "Content Marketing",
+          "Go-To-Market Strategy",
+          "Strategy"
+        ],
+        "urgency": "high",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -1035,7 +1645,10 @@
       "Understand-Your-Policy tool can accept PDF policy brochures for instant clause lookup."
     ],
     "why_work_here": "High-trust consumer brand where clear UX and honest copywriting directly drive growth.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "smallcase",
@@ -1045,14 +1658,26 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "Model-portfolio investing platform and WealthTech API gateway powering India's retail brokers.",
-    "tech_stack": ["TypeScript", "React", "Next.js", "Node.js", "Python", "PostgreSQL"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "Python",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_smallcase_01",
         "category": "engineering",
         "title": "Publisher Gateway order-execution SDK & portfolio rebalance UX",
         "evidence_url": "https://www.smallcase.com/careers/",
-        "required_skills": ["TypeScript", "React", "Node.js", "Performance"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Node.js",
+          "Performance"
+        ],
         "urgency": "high"
       },
       {
@@ -1060,8 +1685,41 @@
         "category": "product",
         "title": "Interactive backtest & factor-attribution visualization cards",
         "evidence_url": "https://www.smallcase.com/",
-        "required_skills": ["React", "TypeScript", "Data Visualization"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Data Visualization"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_smallcase_03",
+        "category": "ops_finance",
+        "title": "WealthTech portfolio research, financial analysis & broker partnership ops",
+        "evidence_url": "https://www.smallcase.com/careers/",
+        "required_skills": [
+          "Financial Statement Analysis",
+          "Financial Modeling",
+          "Excel",
+          "Operations"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
+      },
+      {
+        "id": "need_smallcase_04",
+        "category": "design",
+        "title": "Retail WealthTech UX research, information architecture & design systems",
+        "evidence_url": "https://www.smallcase.com/careers/",
+        "required_skills": [
+          "Product Design",
+          "Figma",
+          "User Research",
+          "UI/UX",
+          "Design Systems"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -1077,7 +1735,10 @@
       "Gateway SDK docs would benefit from a live sandbox token generator."
     ],
     "why_work_here": "Gold-standard consumer fintech UI/UX built by an IIT Kharagpur founding trio.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "groww",
@@ -1087,14 +1748,27 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "India's largest retail investing platform across stocks, mutual funds, F&O, and UPI payments.",
-    "tech_stack": ["Java", "Spring Boot", "React", "Next.js", "TypeScript", "Kubernetes"],
+    "tech_stack": [
+      "Java",
+      "Spring Boot",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_groww_01",
         "category": "engineering",
         "title": "Sub-second WebSocket market-depth chart & terminal performance",
         "evidence_url": "https://boards.greenhouse.io/groww",
-        "required_skills": ["React", "TypeScript", "WebSockets", "Performance", "Next.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "WebSockets",
+          "Performance",
+          "Next.js"
+        ],
         "urgency": "high"
       },
       {
@@ -1102,8 +1776,28 @@
         "category": "product",
         "title": "915 trading terminal keyboard-first order workflow",
         "evidence_url": "https://groww.in/",
-        "required_skills": ["React", "TypeScript", "Accessibility"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Accessibility"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_groww_03",
+        "category": "data",
+        "title": "Retail investing funnel analytics, cohort retention & revenue reporting",
+        "evidence_url": "https://groww.in/",
+        "required_skills": [
+          "Data Analytics",
+          "SQL",
+          "Power BI",
+          "Tableau",
+          "Excel",
+          "Financial Modeling"
+        ],
+        "urgency": "medium",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -1119,7 +1813,10 @@
       "Order-ticket keyboard shortcuts cheat sheet can be surfaced via ? overlay."
     ],
     "why_work_here": "Massive consumer scale where frontend latency and visual clarity directly serve tens of millions of Indians.",
-    "source_tags": ["greenhouse-live", "official-careers"],
+    "source_tags": [
+      "greenhouse-live",
+      "official-careers"
+    ],
     "ats_source": {
       "provider": "greenhouse",
       "slug": "groww",
@@ -1134,14 +1831,27 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "High-trust financial, credit, UPI, and commerce ecosystem for India's top creditworthy consumers.",
-    "tech_stack": ["Kotlin", "Go", "React", "Next.js", "TypeScript", "AWS"],
+    "tech_stack": [
+      "Kotlin",
+      "Go",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "AWS"
+    ],
     "active_needs": [
       {
         "id": "need_cred_01",
         "category": "engineering",
         "title": "High-craft web motion systems & design-system component library",
         "evidence_url": "https://jobs.lever.co/cred",
-        "required_skills": ["React", "TypeScript", "CSS", "Animation", "Performance"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "CSS",
+          "Animation",
+          "Performance"
+        ],
         "urgency": "high"
       },
       {
@@ -1149,8 +1859,43 @@
         "category": "product",
         "title": "CRED Garage & bill-insight financial intelligence surfaces",
         "evidence_url": "https://cred.club/",
-        "required_skills": ["Next.js", "TypeScript", "Product Design"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "Product Design"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_cred_03",
+        "category": "ops_finance",
+        "title": "Credit risk analytics, FP&A cost optimization & Founder's Office strategy",
+        "evidence_url": "https://cred.club/",
+        "required_skills": [
+          "FP&A",
+          "Risk Management",
+          "Founder's Office",
+          "Strategy",
+          "SQL",
+          "Excel"
+        ],
+        "urgency": "medium",
+        "signal_category": "product_opportunity_hypothesis"
+      },
+      {
+        "id": "need_cred_04",
+        "category": "design",
+        "title": "Neopop craft, micro-interaction systems & visual product design",
+        "evidence_url": "https://cred.club/",
+        "required_skills": [
+          "Product Design",
+          "Figma",
+          "Design Systems",
+          "UI/UX",
+          "Prototyping"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -1166,7 +1911,10 @@
       "Web checkout flows can maintain zero CLS during QR UPI state transitions."
     ],
     "why_work_here": "Unmatched bar for design engineering, visual craft, and consumer product taste in India.",
-    "source_tags": ["lever-live", "official-careers"],
+    "source_tags": [
+      "lever-live",
+      "official-careers"
+    ],
     "ats_source": {
       "provider": "lever",
       "slug": "cred",
@@ -1181,14 +1929,27 @@
     "sector": "Consumer Tech",
     "stage": "Series B+",
     "one_liner": "10-minute quick-commerce platform powered by hyperlocal dark-store logistics and real-time ML.",
-    "tech_stack": ["Go", "Python", "React", "Next.js", "TypeScript", "Kafka"],
+    "tech_stack": [
+      "Go",
+      "Python",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Kafka"
+    ],
     "active_needs": [
       {
         "id": "need_zepto_01",
         "category": "engineering",
         "title": "Zepto Web storefront LCP optimization & instant cart hydration",
         "evidence_url": "https://www.zeptonow.com/careers",
-        "required_skills": ["Next.js", "React", "TypeScript", "Performance", "Tailwind CSS"],
+        "required_skills": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Performance",
+          "Tailwind CSS"
+        ],
         "urgency": "high"
       },
       {
@@ -1196,8 +1957,29 @@
         "category": "ai_infra",
         "title": "Semantic Hinglish search & dark-store ETA anomaly prediction",
         "evidence_url": "https://www.zeptonow.com/",
-        "required_skills": ["Python", "Search", "Kafka", "TypeScript"],
+        "required_skills": [
+          "Python",
+          "Search",
+          "Kafka",
+          "TypeScript"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_zepto_03",
+        "category": "ops_finance",
+        "title": "Dark-store unit economics, CapEx/OpEx FP&A & inventory operations analytics",
+        "evidence_url": "https://www.zeptonow.com/careers",
+        "required_skills": [
+          "FP&A",
+          "Budgeting",
+          "Variance Analysis",
+          "Excel",
+          "Operations",
+          "SQL"
+        ],
+        "urgency": "high",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -1213,7 +1995,10 @@
       "Search autosuggest could handle phonetic Hinglish typos ('dahi', 'nimbu') with zero extra roundtrips."
     ],
     "why_work_here": "Relentless execution speed and extreme real-world consumer scale.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "sprinto",
@@ -1223,14 +2008,27 @@
     "sector": "Vertical SaaS",
     "stage": "Series B+",
     "one_liner": "Automated SOC 2, ISO 27001, GDPR, and HIPAA compliance platform for cloud startups.",
-    "tech_stack": ["TypeScript", "React", "Node.js", "GraphQL", "PostgreSQL", "AWS"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "GraphQL",
+      "PostgreSQL",
+      "AWS"
+    ],
     "active_needs": [
       {
         "id": "need_sprinto_01",
         "category": "engineering",
         "title": "Cloud posture connector SDK & automated evidence-check dashboard",
         "evidence_url": "https://sprinto.com/careers/",
-        "required_skills": ["TypeScript", "React", "Node.js", "GraphQL", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Node.js",
+          "GraphQL",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -1238,8 +2036,28 @@
         "category": "ai_infra",
         "title": "AI security-questionnaire autofill grounded in verified controls",
         "evidence_url": "https://sprinto.com/",
-        "required_skills": ["TypeScript", "LLM", "Search", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "LLM",
+          "Search",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_sprinto_03",
+        "category": "ops_finance",
+        "title": "SOC 2 / ISO 27001 compliance advisory, audit readiness & GRC operations",
+        "evidence_url": "https://sprinto.com/careers/",
+        "required_skills": [
+          "Compliance",
+          "SOC 2",
+          "Auditing",
+          "Risk Management",
+          "Operations"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -1255,7 +2073,10 @@
       "AWS IAM check failures would resolve faster with copyable Terraform remediation blocks."
     ],
     "why_work_here": "Global SaaS velocity built by repeat IIT-B founders with crisp TypeScript/GraphQL architecture.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "scrut-automation",
@@ -1265,14 +2086,27 @@
     "sector": "Vertical SaaS",
     "stage": "Series A",
     "one_liner": "Smart GRC and risk-first security compliance automation platform for mid-market cloud teams.",
-    "tech_stack": ["Node.js", "TypeScript", "React", "PostgreSQL", "AWS", "Python"],
+    "tech_stack": [
+      "Node.js",
+      "TypeScript",
+      "React",
+      "PostgreSQL",
+      "AWS",
+      "Python"
+    ],
     "active_needs": [
       {
         "id": "need_scrut_01",
         "category": "engineering",
         "title": "Risk-register workflow UI & automated SaaS integration connectors",
         "evidence_url": "https://www.scrut.io/careers",
-        "required_skills": ["React", "TypeScript", "Node.js", "PostgreSQL", "REST API"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Node.js",
+          "PostgreSQL",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -1280,8 +2114,28 @@
         "category": "ai_infra",
         "title": "Evidence-gap detection copilot over uploaded SOC2 policies",
         "evidence_url": "https://www.scrut.io/",
-        "required_skills": ["Python", "TypeScript", "PDF", "LLM"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "PDF",
+          "LLM"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_scrut_03",
+        "category": "ops_finance",
+        "title": "Risk & compliance advisory, statutory audit mapping & enterprise GRC ops",
+        "evidence_url": "https://www.scrut.io/careers",
+        "required_skills": [
+          "Compliance",
+          "Auditing",
+          "Risk Management",
+          "Operations",
+          "Consulting"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -1297,7 +2151,10 @@
       "Policy PDF diff view can highlight newly added audit clauses automatically."
     ],
     "why_work_here": "High-growth Delhi NCR B2B SaaS competing globally in automated security and GRC.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "atomicwork",
@@ -1307,14 +2164,27 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "Agentic AI employee service management (ITSM) platform built natively for Slack and Teams.",
-    "tech_stack": ["TypeScript", "React", "Next.js", "Python", "PostgreSQL", "Kafka"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Python",
+      "PostgreSQL",
+      "Kafka"
+    ],
     "active_needs": [
       {
         "id": "need_atomicwork_01",
         "category": "ai_infra",
         "title": "Atom AI Slack/Teams workflow agent & tool-execution audit trail",
         "evidence_url": "https://www.atomicwork.com/careers",
-        "required_skills": ["TypeScript", "Python", "LLM Agents", "OAuth 2.0", "React"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "LLM Agents",
+          "OAuth 2.0",
+          "React"
+        ],
         "urgency": "high"
       },
       {
@@ -1322,7 +2192,12 @@
         "category": "engineering",
         "title": "Visual workflow automation builder & asset CMDB graph UI",
         "evidence_url": "https://www.atomicwork.com/",
-        "required_skills": ["React", "TypeScript", "Next.js", "Tailwind CSS"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "Tailwind CSS"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1339,7 +2214,10 @@
       "Incident SLA timers in the triage queue would benefit from subtle color-coded urgency pills."
     ],
     "why_work_here": "Seasoned enterprise founders (ex-Freshworks/Nutanix) building a genuine AI-native ITSM challenger.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "devrev",
@@ -1349,14 +2227,27 @@
     "sector": "AI / Agents",
     "stage": "Series B+",
     "one_liner": "Agentic CRM and product engineering platform uniting customer support, issues, and knowledge graphs.",
-    "tech_stack": ["Go", "Rust", "TypeScript", "React", "GraphQL", "Kubernetes"],
+    "tech_stack": [
+      "Go",
+      "Rust",
+      "TypeScript",
+      "React",
+      "GraphQL",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_devrev_01",
         "category": "engineering",
         "title": "Airdrop data-sync connectors & high-density PLG workspace UI",
         "evidence_url": "https://boards.greenhouse.io/devrev",
-        "required_skills": ["TypeScript", "React", "Go", "GraphQL", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "Go",
+          "GraphQL",
+          "REST API"
+        ],
         "urgency": "high"
       },
       {
@@ -1364,7 +2255,12 @@
         "category": "ai_infra",
         "title": "Turing AI agent grounding & ticket-to-PR lineage linking",
         "evidence_url": "https://devrev.ai/",
-        "required_skills": ["TypeScript", "Python", "LLM Agents", "Search"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "LLM Agents",
+          "Search"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1381,7 +2277,10 @@
       "Snap-in SDK docs would be faster with interactive TypeScript manifest validation."
     ],
     "why_work_here": "Exceptional systems + product craft led by Nutanix co-founder Dheeraj Pandey with a massive Bengaluru R&D hub.",
-    "source_tags": ["greenhouse-live", "official-careers"],
+    "source_tags": [
+      "greenhouse-live",
+      "official-careers"
+    ],
     "ats_source": {
       "provider": "greenhouse",
       "slug": "devrev",
@@ -1396,14 +2295,26 @@
     "sector": "Vertical SaaS",
     "stage": "Series B+",
     "one_liner": "Active metadata control plane and AI-ready data catalog for modern enterprise data teams.",
-    "tech_stack": ["TypeScript", "React", "Go", "Java", "PostgreSQL", "Kubernetes"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Go",
+      "Java",
+      "PostgreSQL",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_atlan_01",
         "category": "engineering",
         "title": "Column-level data lineage canvas & fast React metadata explorer",
         "evidence_url": "https://atlan.com/careers/",
-        "required_skills": ["React", "TypeScript", "Performance", "GraphQL"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Performance",
+          "GraphQL"
+        ],
         "urgency": "high"
       },
       {
@@ -1411,8 +2322,28 @@
         "category": "ai_infra",
         "title": "Atlan AI metadata enrichment & context-layer MCP connector",
         "evidence_url": "https://atlan.com/",
-        "required_skills": ["Python", "TypeScript", "LLM", "SQL"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "LLM",
+          "SQL"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_atlan_03",
+        "category": "gtm",
+        "title": "B2B SaaS go-to-market strategy, enterprise sales ops & revenue analytics",
+        "evidence_url": "https://atlan.com/careers/",
+        "required_skills": [
+          "Go-To-Market Strategy",
+          "Strategy",
+          "B2B Sales",
+          "SQL",
+          "Tableau"
+        ],
+        "urgency": "medium",
+        "signal_category": "public_hiring_signal"
       }
     ],
     "recent_triggers": [
@@ -1428,7 +2359,10 @@
       "Glossary term verification badges can surface last-verified timestamps directly on hover."
     ],
     "why_work_here": "Category-defining global data infrastructure company born in India with legendary engineering standards.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "superops",
@@ -1438,14 +2372,26 @@
     "sector": "Vertical SaaS",
     "stage": "Series B+",
     "one_liner": "AI-powered unified PSA-RMM platform built for modern Managed Service Providers (MSPs).",
-    "tech_stack": ["TypeScript", "React", "Java", "Go", "PostgreSQL", "AWS"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Java",
+      "Go",
+      "PostgreSQL",
+      "AWS"
+    ],
     "active_needs": [
       {
         "id": "need_superops_01",
         "category": "engineering",
         "title": "Monica AI technician copilot & real-time endpoint telemetry UI",
         "evidence_url": "https://superops.com/careers",
-        "required_skills": ["React", "TypeScript", "Node.js", "WebSockets"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Node.js",
+          "WebSockets"
+        ],
         "urgency": "high"
       },
       {
@@ -1453,7 +2399,11 @@
         "category": "product",
         "title": "Automated patch-management policy & client SLA reporting",
         "evidence_url": "https://superops.com/",
-        "required_skills": ["TypeScript", "React", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1470,7 +2420,10 @@
       "Alert grouping drawer could collapse noisy duplicate disk-threshold pings."
     ],
     "why_work_here": "Clean modern SaaS craft disrupting legacy IT tooling from India for global MSPs.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "rocketlane",
@@ -1480,14 +2433,26 @@
     "sector": "Vertical SaaS",
     "stage": "Series B+",
     "one_liner": "AI-powered PSA and collaborative customer onboarding platform for B2B implementation teams.",
-    "tech_stack": ["TypeScript", "React", "Node.js", "PostgreSQL", "Redis", "AWS"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Redis",
+      "AWS"
+    ],
     "active_needs": [
       {
         "id": "need_rocketlane_01",
         "category": "engineering",
         "title": "Interactive Gantt/resource-planning grid & client portal speed",
         "evidence_url": "https://www.rocketlane.com/careers",
-        "required_skills": ["React", "TypeScript", "Performance", "Node.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Performance",
+          "Node.js"
+        ],
         "urgency": "high"
       },
       {
@@ -1495,7 +2460,11 @@
         "category": "ai_infra",
         "title": "Nitro AI project-status summarizer & automated follow-up drafting",
         "evidence_url": "https://www.rocketlane.com/",
-        "required_skills": ["TypeScript", "LLM", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "LLM",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1512,7 +2481,10 @@
       "Gantt dependency drag handles benefit from snap-to-week keyboard modifiers."
     ],
     "why_work_here": "Deeply thoughtful B2B UX founded by repeat SaaS builders (ex-Freshworks/Konotor).",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "murf-ai",
@@ -1522,14 +2494,27 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "Enterprise AI voiceover studio, dubbing suite, and ultra-fast developer TTS APIs.",
-    "tech_stack": ["Python", "PyTorch", "React", "TypeScript", "Next.js", "AWS"],
+    "tech_stack": [
+      "Python",
+      "PyTorch",
+      "React",
+      "TypeScript",
+      "Next.js",
+      "AWS"
+    ],
     "active_needs": [
       {
         "id": "need_murf_01",
         "category": "engineering",
         "title": "Browser multi-track timeline editor & streaming TTS preview SDK",
         "evidence_url": "https://murf.ai/careers",
-        "required_skills": ["React", "TypeScript", "Audio", "WebSockets", "Next.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Audio",
+          "WebSockets",
+          "Next.js"
+        ],
         "urgency": "high"
       },
       {
@@ -1537,7 +2522,12 @@
         "category": "ai_infra",
         "title": "Falcon/Gen2 API playground & multilingual dubbing pipeline",
         "evidence_url": "https://murf.ai/api",
-        "required_skills": ["Python", "TypeScript", "REST API", "Streaming"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "REST API",
+          "Streaming"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1554,7 +2544,10 @@
       "Timeline pitch-curve handles would feel smoother with keyboard arrow nudging."
     ],
     "why_work_here": "Profitable-minded Bengaluru AI audio leader built by IIT Kharagpur alumni.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "qure-ai",
@@ -1564,14 +2557,26 @@
     "sector": "AI / Agents",
     "stage": "Series B+",
     "one_liner": "Clinical-grade medical imaging AI deployed across 90+ countries for radiology and TB screening.",
-    "tech_stack": ["Python", "PyTorch", "TypeScript", "React", "Docker", "PostgreSQL"],
+    "tech_stack": [
+      "Python",
+      "PyTorch",
+      "TypeScript",
+      "React",
+      "Docker",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_qure_01",
         "category": "engineering",
         "title": "Browser DICOM viewer & low-bandwidth clinic triage portal",
         "evidence_url": "https://www.qure.ai/careers",
-        "required_skills": ["React", "TypeScript", "Performance", "Python"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Performance",
+          "Python"
+        ],
         "urgency": "high"
       },
       {
@@ -1579,7 +2584,12 @@
         "category": "ai_infra",
         "title": "Edge inference monitoring & hospital HL7/FHIR integration",
         "evidence_url": "https://www.qure.ai/",
-        "required_skills": ["Python", "Docker", "PostgreSQL", "REST API"],
+        "required_skills": [
+          "Python",
+          "Docker",
+          "PostgreSQL",
+          "REST API"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1596,7 +2606,10 @@
       "Offline clinic sync queue should display clear per-scan upload progress."
     ],
     "why_work_here": "Real-world AI that saves lives at scale—deep IIT-B technical pedigree in Mumbai.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "hyperverge",
@@ -1606,14 +2619,26 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "AI-powered identity verification, liveness detection, and no-code onboarding orchestration.",
-    "tech_stack": ["Python", "TypeScript", "React", "Go", "Kubernetes", "PostgreSQL"],
+    "tech_stack": [
+      "Python",
+      "TypeScript",
+      "React",
+      "Go",
+      "Kubernetes",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_hyperverge_01",
         "category": "engineering",
         "title": "Lightweight WebRTC camera capture SDK for low-end Android browsers",
         "evidence_url": "https://www.hyperverge.co/careers",
-        "required_skills": ["TypeScript", "WebRTC", "React", "Performance"],
+        "required_skills": [
+          "TypeScript",
+          "WebRTC",
+          "React",
+          "Performance"
+        ],
         "urgency": "high"
       },
       {
@@ -1621,7 +2646,11 @@
         "category": "product",
         "title": "No-code KYC workflow builder & drop-off funnel analytics",
         "evidence_url": "https://www.hyperverge.co/",
-        "required_skills": ["React", "TypeScript", "Next.js"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Next.js"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1638,7 +2667,10 @@
       "Workflow builder drop-off chart can highlight exact step latency bottlenecks."
     ],
     "why_work_here": "Deep IIT Madras computer-vision roots powering onboarding for India's largest banks and fintechs.",
-    "source_tags": ["official-careers", "official-site"]
+    "source_tags": [
+      "official-careers",
+      "official-site"
+    ]
   },
   {
     "id": "gushwork",
@@ -1648,14 +2680,27 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Autonomous AI marketing and B2B inbound pipeline agents for industrial and services businesses.",
-    "tech_stack": ["Next.js", "TypeScript", "Python", "PostgreSQL", "Tailwind CSS", "LLM Agents"],
+    "tech_stack": [
+      "Next.js",
+      "TypeScript",
+      "Python",
+      "PostgreSQL",
+      "Tailwind CSS",
+      "LLM Agents"
+    ],
     "active_needs": [
       {
         "id": "need_gushwork_01",
         "category": "ai_infra",
         "title": "Fact-grounded SEO/research agent & structured citation pipeline",
         "evidence_url": "https://www.gushwork.ai/",
-        "required_skills": ["TypeScript", "Python", "Next.js", "LLM Agents", "PostgreSQL"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "Next.js",
+          "LLM Agents",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -1663,8 +2708,27 @@
         "category": "engineering",
         "title": "Lead-enrichment CRM & interactive campaign attribution UI",
         "evidence_url": "https://www.gushwork.ai/",
-        "required_skills": ["React", "TypeScript", "Tailwind CSS"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Tailwind CSS"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_gushwork_03",
+        "category": "gtm",
+        "title": "B2B inbound growth marketing, SEO strategy & client funnel analytics",
+        "evidence_url": "https://www.gushwork.ai/",
+        "required_skills": [
+          "Growth Marketing",
+          "SEO",
+          "Go-To-Market Strategy",
+          "B2B Sales",
+          "CRM"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -1680,7 +2744,10 @@
       "Lead inbox can surface domain MX & intent triggers directly in the list row."
     ],
     "why_work_here": "Fast-moving Bengaluru AI agent startup directly aligned with workflow automation and distribution.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "nurix-ai",
@@ -1690,14 +2757,27 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Enterprise custom AI voice and workflow agents with deep CRM and ERP integrations.",
-    "tech_stack": ["Python", "TypeScript", "Next.js", "WebRTC", "PostgreSQL", "Kubernetes"],
+    "tech_stack": [
+      "Python",
+      "TypeScript",
+      "Next.js",
+      "WebRTC",
+      "PostgreSQL",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_nurix_01",
         "category": "ai_infra",
         "title": "Low-latency multilingual voice agent & guardrail evaluation UI",
         "evidence_url": "https://www.nurix.ai/",
-        "required_skills": ["TypeScript", "Python", "WebRTC", "Next.js", "LLM Agents"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "WebRTC",
+          "Next.js",
+          "LLM Agents"
+        ],
         "urgency": "high"
       },
       {
@@ -1705,7 +2785,11 @@
         "category": "engineering",
         "title": "Human-in-the-loop escalation console & live transcript sync",
         "evidence_url": "https://www.nurix.ai/",
-        "required_skills": ["React", "TypeScript", "WebSockets"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "WebSockets"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1722,7 +2806,10 @@
       "Agent handoff drawer can show CRM context summary in <100 words."
     ],
     "why_work_here": "Founded by Mukesh Bansal (Myntra/Cult.fit)—rare opportunity to build enterprise AI with elite operator DNA.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "soket-ai",
@@ -1732,14 +2819,26 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Open-source sovereign foundational models (Pragna) and multilingual AI for Indian languages.",
-    "tech_stack": ["Python", "PyTorch", "Next.js", "TypeScript", "Docker", "CUDA"],
+    "tech_stack": [
+      "Python",
+      "PyTorch",
+      "Next.js",
+      "TypeScript",
+      "Docker",
+      "CUDA"
+    ],
     "active_needs": [
       {
         "id": "need_soket_01",
         "category": "engineering",
         "title": "Open-source model eval leaderboard & interactive Indic chat UI",
         "evidence_url": "https://soket.ai/",
-        "required_skills": ["Next.js", "TypeScript", "Python", "Streaming"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "Python",
+          "Streaming"
+        ],
         "urgency": "high"
       },
       {
@@ -1747,7 +2846,11 @@
         "category": "ai_infra",
         "title": "Tokenization & dataset curation pipeline visualization",
         "evidence_url": "https://soket.ai/",
-        "required_skills": ["Python", "TypeScript", "React"],
+        "required_skills": [
+          "Python",
+          "TypeScript",
+          "React"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1764,7 +2867,10 @@
       "Model card downloads would benefit from instant Ollama/vLLM one-line run commands."
     ],
     "why_work_here": "IndiaAI-selected foundational model team building open-source Indic AI from the ground up.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "karya",
@@ -1774,14 +2880,27 @@
     "sector": "AI / Agents",
     "stage": "Seed",
     "one_liner": "Ethical AI data platform creating high-quality Indian-language speech & multimodal datasets.",
-    "tech_stack": ["TypeScript", "React", "Python", "PostgreSQL", "Node.js", "Tailwind CSS"],
+    "tech_stack": [
+      "TypeScript",
+      "React",
+      "Python",
+      "PostgreSQL",
+      "Node.js",
+      "Tailwind CSS"
+    ],
     "active_needs": [
       {
         "id": "need_karya_01",
         "category": "engineering",
         "title": "Audio-annotation QA workbench & dataset explorer web app",
         "evidence_url": "https://www.karya.in/",
-        "required_skills": ["React", "TypeScript", "PostgreSQL", "Audio", "Tailwind CSS"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Audio",
+          "Tailwind CSS"
+        ],
         "urgency": "high"
       },
       {
@@ -1789,7 +2908,11 @@
         "category": "product",
         "title": "Automated speech quality scoring & contributor payout ledger",
         "evidence_url": "https://www.karya.in/",
-        "required_skills": ["TypeScript", "Python", "Node.js"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "Node.js"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1806,7 +2929,10 @@
       "Public dataset catalog cards can embed 5-second interactive audio samples."
     ],
     "why_work_here": "High-purpose technical team (Stanford/MSR alumni) solving India's hardest AI data bottleneck ethically.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "neysa",
@@ -1816,14 +2942,26 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "India's AI acceleration cloud platform providing managed GPU clusters and Velocis AI services.",
-    "tech_stack": ["Kubernetes", "Go", "Python", "React", "TypeScript", "Terraform"],
+    "tech_stack": [
+      "Kubernetes",
+      "Go",
+      "Python",
+      "React",
+      "TypeScript",
+      "Terraform"
+    ],
     "active_needs": [
       {
         "id": "need_neysa_01",
         "category": "engineering",
         "title": "GPU cluster observability console & self-serve job launcher UI",
         "evidence_url": "https://neysa.ai/",
-        "required_skills": ["React", "TypeScript", "Kubernetes", "Observability"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Kubernetes",
+          "Observability"
+        ],
         "urgency": "high"
       },
       {
@@ -1831,7 +2969,12 @@
         "category": "ai_infra",
         "title": "Serverless inference endpoint scaler & token metering API",
         "evidence_url": "https://neysa.ai/",
-        "required_skills": ["Go", "Python", "Kubernetes", "REST API"],
+        "required_skills": [
+          "Go",
+          "Python",
+          "Kubernetes",
+          "REST API"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1848,7 +2991,10 @@
       "Inference endpoint logs could add one-click OpenAI-compatible SDK snippets."
     ],
     "why_work_here": "Building foundational sovereign AI compute infrastructure out of Mumbai with seasoned infra founders.",
-    "source_tags": ["official-site", "public-press"]
+    "source_tags": [
+      "official-site",
+      "public-press"
+    ]
   },
   {
     "id": "fampay",
@@ -1858,14 +3004,27 @@
     "sector": "Fintech",
     "stage": "Series A",
     "one_liner": "Gen-Z UPI payments, cards, and financial literacy app built by YC India alumni.",
-    "tech_stack": ["Python", "Django", "React", "Next.js", "TypeScript", "PostgreSQL"],
+    "tech_stack": [
+      "Python",
+      "Django",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_fampay_01",
         "category": "engineering",
         "title": "High-engagement web growth loops & internal fraud ops tooling",
         "evidence_url": "https://jobs.lever.co/fampay",
-        "required_skills": ["Next.js", "React", "TypeScript", "Python", "PostgreSQL"],
+        "required_skills": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Python",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -1873,8 +3032,26 @@
         "category": "product",
         "title": "Real-time spend-insights & gamified savings experiences",
         "evidence_url": "https://fampay.in/",
-        "required_skills": ["React", "TypeScript", "Animation"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Animation"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_fampay_03",
+        "category": "gtm",
+        "title": "Gen-Z campus GTM strategy, growth experiments & student community partnerships",
+        "evidence_url": "https://fampay.in/",
+        "required_skills": [
+          "Go-To-Market Strategy",
+          "Growth Marketing",
+          "Partnerships",
+          "Data Analytics"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -1890,7 +3067,10 @@
       "Ops dispute console can surface UPI transaction trace timelines in one drawer."
     ],
     "why_work_here": "Youthful IIT-Roorkee founding team with exceptional consumer distribution intuition.",
-    "source_tags": ["lever-live", "yc-oss"],
+    "source_tags": [
+      "lever-live",
+      "yc-oss"
+    ],
     "ats_source": {
       "provider": "lever",
       "slug": "fampay",
@@ -1905,14 +3085,27 @@
     "sector": "Consumer Tech",
     "stage": "Series B+",
     "one_liner": "Global audio series platform leveraging AI production pipelines for serialized fiction.",
-    "tech_stack": ["Python", "Go", "React", "Next.js", "TypeScript", "PostgreSQL"],
+    "tech_stack": [
+      "Python",
+      "Go",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL"
+    ],
     "active_needs": [
       {
         "id": "need_pocketfm_01",
         "category": "ai_infra",
         "title": "AI script-to-audio production studio & voice consistency checks",
         "evidence_url": "https://jobs.lever.co/pocketfm",
-        "required_skills": ["React", "TypeScript", "Python", "Audio", "LLM"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Python",
+          "Audio",
+          "LLM"
+        ],
         "urgency": "high"
       },
       {
@@ -1920,7 +3113,11 @@
         "category": "engineering",
         "title": "High-retention web reader/listener & subscription checkout",
         "evidence_url": "https://pocketfm.com/",
-        "required_skills": ["Next.js", "TypeScript", "Performance"],
+        "required_skills": [
+          "Next.js",
+          "TypeScript",
+          "Performance"
+        ],
         "urgency": "medium"
       }
     ],
@@ -1937,7 +3134,10 @@
       "Web listener landing pages can optimize hero cover LCP with priority image preloading."
     ],
     "why_work_here": "One of India's few global consumer-entertainment winners built with heavy AI & growth engineering.",
-    "source_tags": ["lever-live", "official-careers"],
+    "source_tags": [
+      "lever-live",
+      "official-careers"
+    ],
     "ats_source": {
       "provider": "lever",
       "slug": "pocketfm",
@@ -1952,14 +3152,26 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "YC-backed tax, GST, e-invoicing, and automated finance compliance cloud for India.",
-    "tech_stack": ["Java", "Python", "React", "TypeScript", "PostgreSQL", "Kafka"],
+    "tech_stack": [
+      "Java",
+      "Python",
+      "React",
+      "TypeScript",
+      "PostgreSQL",
+      "Kafka"
+    ],
     "active_needs": [
       {
         "id": "need_clear_01",
         "category": "engineering",
         "title": "High-volume GST reconciliation grid & enterprise CFO dashboard",
         "evidence_url": "https://boards.greenhouse.io/clear",
-        "required_skills": ["React", "TypeScript", "Performance", "PostgreSQL"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Performance",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -1967,8 +3179,29 @@
         "category": "ai_infra",
         "title": "AI invoice OCR & tax-notice classification copilot",
         "evidence_url": "https://clear.in/",
-        "required_skills": ["Python", "PDF", "LLM", "TypeScript"],
+        "required_skills": [
+          "Python",
+          "PDF",
+          "LLM",
+          "TypeScript"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_clear_03",
+        "category": "ops_finance",
+        "title": "GST & e-invoicing compliance workflows, tax reconciliation & CFO advisory ops",
+        "evidence_url": "https://clear.in/",
+        "required_skills": [
+          "GST Compliance",
+          "TDS",
+          "Auditing",
+          "Financial Modeling",
+          "Excel",
+          "SQL"
+        ],
+        "urgency": "high",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -1984,7 +3217,10 @@
       "Tax filing checklist could pre-validate JSON schema errors before portal upload."
     ],
     "why_work_here": "India's first YC unicorn-scale fintech SaaS with huge enterprise data workflows.",
-    "source_tags": ["greenhouse-live", "yc-oss"],
+    "source_tags": [
+      "greenhouse-live",
+      "yc-oss"
+    ],
     "ats_source": {
       "provider": "greenhouse",
       "slug": "clear",
@@ -1999,14 +3235,27 @@
     "sector": "AI / Agents",
     "stage": "Series A",
     "one_liner": "YC-backed AI recruiter and WhatsApp voice-agent platform for India's blue-collar workforce.",
-    "tech_stack": ["Python", "TypeScript", "React", "Node.js", "PostgreSQL", "WhatsApp API"],
+    "tech_stack": [
+      "Python",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "WhatsApp API"
+    ],
     "active_needs": [
       {
         "id": "need_vahan_01",
         "category": "ai_infra",
         "title": "Multilingual WhatsApp/voice screening agent & eval dashboard",
         "evidence_url": "https://vahan.ai/",
-        "required_skills": ["TypeScript", "Python", "React", "LLM Agents", "Audio"],
+        "required_skills": [
+          "TypeScript",
+          "Python",
+          "React",
+          "LLM Agents",
+          "Audio"
+        ],
         "urgency": "high"
       },
       {
@@ -2014,8 +3263,28 @@
         "category": "engineering",
         "title": "Employer hiring pipeline CRM & automated payout tracking",
         "evidence_url": "https://vahan.ai/",
-        "required_skills": ["React", "TypeScript", "Node.js", "PostgreSQL"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Node.js",
+          "PostgreSQL"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_vahan_03",
+        "category": "ops_finance",
+        "title": "Marketplace supply operations, payout reconciliation & unit-economics tracking",
+        "evidence_url": "https://vahan.ai/",
+        "required_skills": [
+          "Operations",
+          "Bank Reconciliation",
+          "Excel",
+          "Data Analytics",
+          "SQL"
+        ],
+        "urgency": "medium",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -2031,7 +3300,10 @@
       "Candidate batch export can warn on duplicate phone records before CSV download."
     ],
     "why_work_here": "Directly in the hiring & career-tech AI space with massive real-world Bharat distribution.",
-    "source_tags": ["yc-oss", "official-site"]
+    "source_tags": [
+      "yc-oss",
+      "official-site"
+    ]
   },
   {
     "id": "okcredit",
@@ -2041,14 +3313,26 @@
     "sector": "Fintech",
     "stage": "Series B+",
     "one_liner": "YC-backed digital bookkeeping, invoicing, and merchant payments app for Indian shopkeepers.",
-    "tech_stack": ["Go", "Kotlin", "React", "TypeScript", "PostgreSQL", "Kubernetes"],
+    "tech_stack": [
+      "Go",
+      "Kotlin",
+      "React",
+      "TypeScript",
+      "PostgreSQL",
+      "Kubernetes"
+    ],
     "active_needs": [
       {
         "id": "need_okcredit_01",
         "category": "engineering",
         "title": "Merchant web ledger sync & UPI collection link analytics",
         "evidence_url": "https://okcredit.in/",
-        "required_skills": ["React", "TypeScript", "Go", "PostgreSQL"],
+        "required_skills": [
+          "React",
+          "TypeScript",
+          "Go",
+          "PostgreSQL"
+        ],
         "urgency": "high"
       },
       {
@@ -2056,8 +3340,27 @@
         "category": "product",
         "title": "WhatsApp billing reminders & instant inventory workflows",
         "evidence_url": "https://okcredit.in/",
-        "required_skills": ["TypeScript", "React", "REST API"],
+        "required_skills": [
+          "TypeScript",
+          "React",
+          "REST API"
+        ],
         "urgency": "medium"
+      },
+      {
+        "id": "need_okcredit_03",
+        "category": "ops_finance",
+        "title": "SMB bookkeeping workflows, merchant ledger analytics & financial operations",
+        "evidence_url": "https://okcredit.in/",
+        "required_skills": [
+          "Accounting",
+          "Tally",
+          "Bank Reconciliation",
+          "Operations",
+          "Excel"
+        ],
+        "urgency": "medium",
+        "signal_category": "product_opportunity_hypothesis"
       }
     ],
     "recent_triggers": [
@@ -2073,6 +3376,9 @@
       "Payment reminder previews can estimate WhatsApp delivery status."
     ],
     "why_work_here": "Iconic IIT-Kanpur YC founders building resilient offline-first fintech for Bharat.",
-    "source_tags": ["yc-oss", "official-site"]
+    "source_tags": [
+      "yc-oss",
+      "official-site"
+    ]
   }
 ]

@@ -113,4 +113,47 @@ describe("Real-Time Live ATS & YC Signal Normalizer", () => {
     expect(discovered[0].startup.city).toBe("Bengaluru");
     expect(discovered[0].founder.inferred_email_pattern).toBe("{first}@acmevoice.in");
   });
+
+  it("ingests non-engineering startup roles (Design, Growth/GTM, Founder's Office) with accurate category fallbacks", () => {
+    const needs = normalizeAtsJobs("ashby", "composio", {
+      jobs: [
+        {
+          title: "Senior Product Designer",
+          department: "Design",
+          location: "Bengaluru",
+        },
+        {
+          title: "Visual Brand Specialist",
+          department: "Design",
+          location: "Bengaluru",
+        },
+        {
+          title: "Growth Marketing Lead",
+          department: "Marketing",
+          location: "Remote",
+        },
+        {
+          title: "Founder's Office Associate",
+          department: "Strategy",
+          location: "Bengaluru",
+        },
+        {
+          title: "Office Facilities Coordinator",
+          department: "Operations",
+          location: "Bengaluru",
+        },
+      ],
+    });
+
+    expect(needs).toHaveLength(4);
+    expect(needs[0].category).toBe("design");
+    expect(needs[0].required_skills).toContain("Product Design");
+    expect(needs[0].required_skills).not.toContain("Product Management");
+    expect(needs[1].category).toBe("design");
+    expect(needs[1].required_skills).toEqual(["Product Design", "Figma"]);
+    expect(needs[2].category).toBe("gtm");
+    expect(needs[2].required_skills).toContain("Growth Marketing");
+    expect(needs[3].category).toBe("ops_finance");
+    expect(needs[3].required_skills).toContain("Founder's Office");
+  });
 });

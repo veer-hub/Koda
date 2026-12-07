@@ -1,5 +1,6 @@
 import type {
   CandidateProfile,
+  CandidateTrack,
   CompanyNeed,
   Founder,
   MatchFactCitation,
@@ -137,7 +138,236 @@ const DOMAIN_CLUSTERS: DomainClusterRule[] = [
     candidateSignals: /\b(react|next\.?js|typescript|tailwind|node\.?js|webrtc|websockets|frontend|full[- ]?stack|design systems)\b/i,
     startupSignals: /\b(web|webrtc|realtime|studio|saas|frontend|consumer|workspace|design|collaboration)\b/i,
   },
+  {
+    name: "Product & Design Systems",
+    candidateSignals: /\b(figma|product design|ui\/ux|user research|wireframing|prototyping|design systems|product management|roadmapping|a\/b testing|framer)\b/i,
+    startupSignals: /\b(product|design|ux|ui|figma|studio|workspace|collaboration|consumer|b2b)\b/i,
+  },
+  {
+    name: "Growth, Marketing & GTM",
+    candidateSignals: /\b(growth marketing|performance marketing|seo|content marketing|b2b sales|enterprise sales|outbound|demand generation|partnerships|customer success|hubspot|salesforce|crm|brand strategy|gtm)\b/i,
+    startupSignals: /\b(gtm|growth|marketing|sales|inbound|outbound|crm|pipeline|customer|b2b|saas)\b/i,
+  },
+  {
+    name: "Data & Business Analytics",
+    candidateSignals: /\b(sql|data analytics|business intelligence|tableau|power bi|looker|mixpanel|amplitude|excel|dbt|snowflake|bigquery|statistics)\b/i,
+    startupSignals: /\b(data|analytics|clickhouse|sql|telemetry|catalog|metadata|bi|warehouse)\b/i,
+  },
+  {
+    name: "Finance, Compliance & Ops",
+    candidateSignals: /\b(financial modeling|accounting|corporate finance|fp&a|risk management|compliance|soc 2|legal|operations|supply chain|procurement|founder'?s office|strategy|consulting|chief of staff|gst|tds|audit|tally|sap|oracle|reconciliation|capex|opex|budget|variance|financial statement|bookkeeping|ledger|vouching|itr|bba|b\.com|chartered accountant)\b/i,
+    startupSignals: /\b(finance|fintech|compliance|soc 2|grc|risk|tax|gst|tds|ledger|audit|reconciliation|fp&a|ops_finance|banking|treasury|wealth|insurance|security|operations|gtm)\b/i,
+  },
 ];
+
+const SPECIALIST_NON_TECH_SIGNAL_RE =
+  /\b(biotechnology|clinical research|clinical trials?|pharmacovigilance|bioinformatics|mechanical engineering|cad|autocad|solidworks|ansys|matlab|revit|hardware|embedded systems|medicine|mbbs|b\.?pharm|civil engineering|chemical engineering|metallurgy|architecture|interior design|fashion|journalism|hospitality|structural engineering|corporate law|llb|contract drafting|m&a|talent acquisition|hrbp|workday|premiere pro|after effects|filmmaking|teaching|curriculum design)\b/gi;
+
+const TRACK_RULES: Array<{ track: CandidateTrack; regex: RegExp }> = [
+  {
+    track: "Engineering & AI",
+    regex: /\b(typescript|javascript|python|go|golang|rust|java|c\+\+|react|next\.?js|node\.?js|pytorch|tensorflow|llm|rag|kubernetes|docker|aws|gcp|webrtc|websockets|postgres|software engineer|full[- ]?stack|backend|frontend)\b/gi,
+  },
+  {
+    track: "Product & Design",
+    regex: /\b(figma|product design|ui\/ux|user research|wireframing|prototyping|design systems|product management|product manager|roadmapping|a\/b testing|framer)\b/gi,
+  },
+  {
+    track: "Growth, Sales & GTM",
+    regex: /\b(growth marketing|performance marketing|seo|content marketing|b2b sales|enterprise sales|cold outbound|demand generation|partnerships|customer success|hubspot|salesforce|crm|copywriting|brand strategy|social media|go-to-market|gtm)\b/gi,
+  },
+  {
+    track: "Data & Analytics",
+    regex: /\b(sql|data analytics|business intelligence|tableau|power bi|looker|mixpanel|amplitude|excel|dbt|snowflake|bigquery|statistics|spss|pivot tables)\b/gi,
+  },
+  {
+    track: "Finance, Risk & Ops",
+    regex: /\b(financial modeling|accounting|corporate finance|fp&a|risk management|compliance|soc 2|legal|contract negotiation|operations|supply chain|procurement|gst|tds|auditing|audit|tally|sap|oracle|reconciliation|budgeting|variance analysis|financial statement|bookkeeping|ledger|bba|chartered accountant)\b/gi,
+  },
+  {
+    track: "Founder's Office & Strategy",
+    regex: /\b(founder'?s office|chief of staff|strategy|venture capital|consulting|project management)\b/gi,
+  },
+];
+
+const BUSINESS_NON_TECH_SKILL_SET = new Set([
+  "figma",
+  "product design",
+  "ui/ux",
+  "design systems",
+  "user research",
+  "prototyping",
+  "product management",
+  "roadmapping",
+  "growth marketing",
+  "performance marketing",
+  "seo",
+  "content marketing",
+  "b2b sales",
+  "enterprise sales",
+  "outbound gtm",
+  "crm",
+  "partnerships",
+  "customer success",
+  "data analytics",
+  "business intelligence",
+  "tableau",
+  "power bi",
+  "financial modeling",
+  "fp&a",
+  "accounting",
+  "corporate finance",
+  "compliance",
+  "soc 2",
+  "risk management",
+  "legal",
+  "strategy",
+  "founder's office",
+  "operations",
+  "excel",
+  "tally",
+  "sap",
+  "oracle erp",
+  "gst compliance",
+  "tds",
+  "auditing",
+  "bank reconciliation",
+  "budgeting",
+  "variance analysis",
+  "go-to-market strategy",
+  "financial statement analysis",
+  "canva",
+  "powerpoint",
+  "pivot tables",
+  "spss",
+  "sql",
+]);
+
+function isNeedCompatibleWithTrack(
+  need: CompanyNeed,
+  track: CandidateTrack,
+  reqMatches: string[]
+): boolean {
+  if (track === "Engineering & AI") return true;
+  if (track === "Other / Specialist Domain") {
+    return reqMatches.length >= 2;
+  }
+  if (need.category === "engineering" || need.category === "ai_infra") {
+    return reqMatches.length >= 3;
+  }
+  if (need.category === "product") {
+    const hasBusinessMatch = reqMatches.some((s) =>
+      BUSINESS_NON_TECH_SKILL_SET.has(s.toLowerCase())
+    );
+    return hasBusinessMatch || reqMatches.length >= 2;
+  }
+  return true;
+}
+
+function trackCategoryPriority(need: CompanyNeed, track: CandidateTrack): number {
+  if (track === "Engineering & AI") return need.is_live_ats ? 10 : 5;
+  const preferred: Record<CandidateTrack, string[]> = {
+    "Finance, Risk & Ops": ["ops_finance", "data", "gtm"],
+    "Founder's Office & Strategy": ["ops_finance", "gtm", "product"],
+    "Growth, Sales & GTM": ["gtm", "ops_finance", "product"],
+    "Product & Design": ["design", "product", "gtm"],
+    "Data & Analytics": ["data", "ops_finance", "gtm"],
+    "Other / Specialist Domain": ["ops_finance", "gtm", "product", "data", "design"],
+    "Engineering & AI": ["engineering", "ai_infra", "product"],
+  };
+  const idx = preferred[track].indexOf(need.category);
+  const trackScore = idx === -1 ? 0 : (preferred[track].length - idx) * 10;
+  return trackScore + (need.is_live_ats ? 20 : 0);
+}
+
+export function detectCandidateFunctionalTrack(candidate: CandidateProfile): {
+  track: CandidateTrack;
+  isTechAligned: boolean;
+  detectedSignals: string[];
+} {
+  const corpus = extractCandidateCorpus(candidate);
+  const specialistMatches = Array.from(
+    new Set((corpus.match(SPECIALIST_NON_TECH_SIGNAL_RE) ?? []).map((s) => s.toLowerCase()))
+  );
+
+  let bestTrack: CandidateTrack = "Engineering & AI";
+  let bestCount = 0;
+  let bestSignals: string[] = [];
+
+  for (const rule of TRACK_RULES) {
+    const matches = Array.from(
+      new Set((corpus.match(rule.regex) ?? []).map((s) => s.toLowerCase()))
+    );
+    if (matches.length > bestCount) {
+      bestCount = matches.length;
+      bestTrack = rule.track;
+      bestSignals = matches;
+    }
+  }
+
+  if (specialistMatches.length > 0 && specialistMatches.length >= bestCount) {
+    return {
+      track: "Other / Specialist Domain",
+      isTechAligned: false,
+      detectedSignals: specialistMatches.slice(0, 6),
+    };
+  }
+
+  if (bestCount === 0) {
+    return {
+      track: "Other / Specialist Domain",
+      isTechAligned: false,
+      detectedSignals: candidate.skills.slice(0, 5),
+    };
+  }
+
+  return {
+    track: bestTrack,
+    isTechAligned: true,
+    detectedSignals: bestSignals.slice(0, 6),
+  };
+}
+
+export interface CatalogCoverageAssessment {
+  candidateTrack: CandidateTrack;
+  isTechAligned: boolean;
+  hasCoverageGap: boolean;
+  suitableCount: number;
+  topScore: number;
+  reason: string;
+}
+
+export function assessCatalogCoverage(
+  candidate: CandidateProfile,
+  rankedMatches: MatchResult[]
+): CatalogCoverageAssessment {
+  const detected = detectCandidateFunctionalTrack(candidate);
+  const suitableCount = rankedMatches.filter((m) => m.hasSuitableOpening).length;
+  const topScore = rankedMatches[0]?.totalScore ?? 0;
+  const hasCoverageGap =
+    rankedMatches.length > 0 &&
+    (!detected.isTechAligned
+      ? topScore < 60
+      : suitableCount === 0 || (topScore < 45 && suitableCount <= 2));
+
+  let reason = "";
+  if (!hasCoverageGap) {
+    reason = `${suitableCount} startup matches align with your ${detected.track} profile (top score ${topScore}/100).`;
+  } else if (!detected.isTechAligned || detected.track === "Other / Specialist Domain") {
+    reason = `Your resume reads primarily as ${detected.track}. KODA's built-in seed directory focuses on Indian Tech, AI, and Fintech startups, so scores remain honestly low rather than inflated.`;
+  } else {
+    reason = `Only ${suitableCount} built-in roles matched your ${detected.track} skills strongly (top score ${topScore}/100). Many startups host non-engineering openings on their live ATS boards or require adding companies tailored to your track.`;
+  }
+
+  return {
+    candidateTrack: detected.track,
+    isTechAligned: detected.isTechAligned,
+    hasCoverageGap,
+    suitableCount,
+    topScore,
+    reason,
+  };
+}
 
 function extractCandidateCorpus(candidate: CandidateProfile): string {
   return [
@@ -204,6 +434,7 @@ export function rankFoundersForCandidate(
   const candidateCompanyNormalized = candidate.past_companies.map((c) => normalizeToken(c));
   const candidateInterestTokens = toTokenSet(candidate.interests);
   const candidateCorpus = extractCandidateCorpus(candidate);
+  const candidateTrackInfo = detectCandidateFunctionalTrack(candidate);
 
   const candidateClusters = DOMAIN_CLUSTERS.filter((c) => c.candidateSignals.test(candidateCorpus));
 
@@ -231,6 +462,9 @@ export function rankFoundersForCandidate(
 
     for (const need of startup.active_needs) {
       const reqMatches = overlapCount(need.required_skills, candidateSkillTokens);
+      if (!isNeedCompatibleWithTrack(need, candidateTrackInfo.track, reqMatches)) {
+        continue;
+      }
       const weightedMatchSum = reqMatches.reduce((sum, s) => sum + skillWeight(s), 0);
       const weightedTotal = Math.max(
         1,
@@ -246,7 +480,10 @@ export function rankFoundersForCandidate(
         Math.round(ratio * 26 + Math.min(6, powTextHits.length * 2) + urgencyBonus + liveFreshnessBonus)
       );
 
-      if (reqMatches.length > 0 || powTextHits.length > 0) {
+      if (
+        reqMatches.length > 0 ||
+        (candidateTrackInfo.track !== "Other / Specialist Domain" && powTextHits.length > 0)
+      ) {
         matchedNeeds.push(need);
       }
       if (candidateRaw > bestNeedScore) {
@@ -254,10 +491,17 @@ export function rankFoundersForCandidate(
       }
     }
 
-    // Prioritize verified open roles first when selecting primaryNeed
-    matchedNeeds.sort((a, b) => Number(Boolean(b.is_live_ats)) - Number(Boolean(a.is_live_ats)));
+    // Prioritize track-compatible & verified open roles first when selecting primaryNeed
+    matchedNeeds.sort(
+      (a, b) =>
+        trackCategoryPriority(b, candidateTrackInfo.track) -
+        trackCategoryPriority(a, candidateTrackInfo.track)
+    );
 
-    const primaryNeed = matchedNeeds[0] ?? startup.active_needs[0];
+    const primaryNeed =
+      matchedNeeds[0] ??
+      startup.active_needs.find((n) => isNeedCompatibleWithTrack(n, candidateTrackInfo.track, [])) ??
+      startup.active_needs[0];
     const classifiedPrimary = primaryNeed
       ? classifyHiringSignal(primaryNeed, startup)
       : classifyHiringSignal(
@@ -342,12 +586,16 @@ export function rankFoundersForCandidate(
       });
     }
 
-    // 1B. Tech Stack Overlap (0 - 15 pts) with generic-tech inflation guard
-    const matchedSkills = overlapCount(startup.tech_stack, candidateSkillTokens);
+    // 1B. Role Skill / Tech Stack Overlap (0 - 15 pts) with generic-tech inflation guard
+    const roleComparisonSkills =
+      candidateTrackInfo.track !== "Engineering & AI" && primaryNeed
+        ? primaryNeed.required_skills
+        : startup.tech_stack;
+    const matchedSkills = overlapCount(roleComparisonSkills, candidateSkillTokens);
     const weightedMatchedStack = matchedSkills.reduce((sum, s) => sum + skillWeight(s), 0);
     const weightedStackDenom = Math.max(
       1,
-      startup.tech_stack.slice(0, 5).reduce((sum, s) => sum + skillWeight(s), 0)
+      roleComparisonSkills.slice(0, 5).reduce((sum, s) => sum + skillWeight(s), 0)
     );
     const stackPoints = Math.min(
       15,
@@ -355,13 +603,13 @@ export function rankFoundersForCandidate(
     );
     reasons.push({
       axis: "need_fit",
-      label: "Tech Stack Match",
+      label: candidateTrackInfo.track === "Engineering & AI" ? "Tech Stack Match" : "Role Skill Overlap",
       points: stackPoints,
       maxPoints: 15,
       detail:
         matchedSkills.length > 0
-          ? `Shared stack: ${matchedSkills.slice(0, 4).join(", ")}`
-          : `Stack uses ${startup.tech_stack.slice(0, 3).join(", ")}`,
+          ? `Shared skills: ${matchedSkills.slice(0, 4).join(", ")}`
+          : `Role asks for ${roleComparisonSkills.slice(0, 3).join(", ")}`,
     });
 
     // Missing Skills computation (transparent skill gap ledger)
@@ -498,7 +746,10 @@ export function rankFoundersForCandidate(
     const warmthScore = Math.min(40, alumniCompanyPoints + cityThemePoints);
     const totalScore = Math.min(100, needFitScore + warmthScore);
     const hasSuitableOpening =
-      matchedNeeds.length > 0 || (matchedDomainClusters.length > 0 && matchedSkills.length > 0);
+      matchedNeeds.length > 0 ||
+      (candidateTrackInfo.track === "Engineering & AI" &&
+        matchedDomainClusters.length > 0 &&
+        matchedSkills.length > 0);
     const openingRejectionReason = hasSuitableOpening
       ? undefined
       : `Low skill/need overlap with ${startup.name} (${missingSkills.slice(0, 3).join(", ") || startup.sector} missing from confirmed profile)`;
@@ -520,12 +771,12 @@ export function rankFoundersForCandidate(
           bestPow ? ` and ${bestPow.title}` : ""
         }.`;
       } else {
-        whyRelevant = `Product/engineering opportunity hypothesis at ${startup.name} ("${primaryOpening}") — no verified open job listing confirmed, but directly aligns with your ${sharedStackCopy} skills${
+        whyRelevant = `Opportunity hypothesis at ${startup.name} ("${primaryOpening}") — no verified open job listing confirmed, but directly aligns with your ${sharedStackCopy} skills${
           bestPow ? ` and ${bestPow.title}` : ""
         }.`;
       }
     } else if (hasSuitableOpening) {
-      whyRelevant = `Aligned ${matchedDomainClusters.join(" & ")} engineering focus with ${founder.name}'s work in ${founder.themes_and_interests.slice(0, 2).join(" & ") || startup.sector} (no confirmed hiring listing matched directly).`;
+      whyRelevant = `Aligned ${matchedDomainClusters.join(" & ")} focus with ${founder.name}'s work in ${founder.themes_and_interests.slice(0, 2).join(" & ") || startup.sector} (no confirmed hiring listing matched directly).`;
     } else {
       whyRelevant = `Weak match: ${startup.stage} ${startup.sector} startup in ${startup.city} with limited overlap against your confirmed profile.`;
     }

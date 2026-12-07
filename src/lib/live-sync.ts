@@ -14,7 +14,10 @@ import {
 import { getLiveSnapshot, saveLiveSnapshot } from "@/lib/live-store";
 
 const RELEVANT_ROLE_REGEX =
-  /\b(engineer|developer|software|full[- ]?stack|front[- ]?end|back[- ]?end|ai|ml|machine learning|llm|agent|voice|infra|platform|product|intern|sde|founding|typescript|react|next|python|go)\b/i;
+  /\b(engineer|developer|software|full[- ]?stack|front[- ]?end|back[- ]?end|ai|ml|machine learning|llm|agent|voice|infra|platform|product|design|ux|ui|figma|brand|growth|marketing|seo|content|sales|gtm|account executive|business development|bd|partnerships|customer success|data|analytics|analyst|bi|finance|financial|accounting|risk|compliance|legal|strategy|founder'?s office|chief of staff|operations lead|head of operations|ops manager|intern|sde|founding|typescript|react|next|python|go)\b/i;
+
+const EXCLUDED_FACILITIES_REGEX =
+  /\b(facilities|coordinator|receptionist|janitor|housekeeping|security guard|office boy|office assistant)\b/i;
 
 const SKILL_KEYWORDS: Array<[RegExp, string]> = [
   [/\btypescript\b|\bts\b/i, "TypeScript"],
@@ -35,7 +38,34 @@ const SKILL_KEYWORDS: Array<[RegExp, string]> = [
   [/\boauth\b|\bauth\b/i, "OAuth 2.0"],
   [/\bapi\b|\bsdk\b/i, "REST API"],
   [/\bobservability\b|\btelemetry\b|\btrace/i, "Observability"],
-  [/\bproduct\b/i, "Product Design"],
+  [/\bfigma\b/i, "Figma"],
+  [/\bdesign system/i, "Design Systems"],
+  [/\buser research\b|\bux research\b/i, "User Research"],
+  [/\bprototyp/i, "Prototyping"],
+  [/\bproduct design(?:er)?\b/i, "Product Design"],
+  [/\bui\/ux\b|\bux\b|\bux design\b/i, "UI/UX"],
+  [/\bproduct manag(?:er|ement)\b|\broadmap\b/i, "Product Management"],
+  [/\bgrowth\b/i, "Growth Marketing"],
+  [/\bperformance marketing\b|\bpaid ads?\b|\bmeta ads\b|\bgoogle ads\b/i, "Performance Marketing"],
+  [/\bseo\b/i, "SEO"],
+  [/\bcontent\b/i, "Content Marketing"],
+  [/\benterprise sales\b/i, "Enterprise Sales"],
+  [/\bsales\b|\bgtm\b|\baccount executive\b|\bbdr\b|\bsdr\b/i, "B2B Sales"],
+  [/\boutbound\b/i, "Outbound GTM"],
+  [/\bcrm\b|\bhubspot\b|\bsalesforce\b/i, "CRM"],
+  [/\bpartnership/i, "Partnerships"],
+  [/\bcustomer success\b/i, "Customer Success"],
+  [/\bsql\b/i, "SQL"],
+  [/\bdata analy/i, "Data Analytics"],
+  [/\btableau\b/i, "Tableau"],
+  [/\bpower ?bi\b/i, "Power BI"],
+  [/\bfinancial model|\bfp&a\b|\bfinance\b/i, "Financial Modeling"],
+  [/\bcompliance\b|\bsoc ?2\b|\blegal\b/i, "Compliance"],
+  [/\brisk\b/i, "Risk Management"],
+  [/\bstrateg/i, "Strategy"],
+  [/\bfounder'?s office\b|\bchief of staff\b/i, "Founder's Office"],
+  [/\boperations\b|\bops\b/i, "Operations"],
+  [/\bexcel\b/i, "Excel"],
 ];
 
 function inferCategoryFromRole(title: string, dept = ""): NeedCategory {
@@ -43,16 +73,49 @@ function inferCategoryFromRole(title: string, dept = ""): NeedCategory {
   if (/\b(ai|ml|llm|voice|speech|agent|inference|model|rag)\b/.test(combined)) {
     return "ai_infra";
   }
-  if (/\b(product|design|pm|ux|ui)\b/.test(combined)) {
+  if (/\b(design|designer|ux|ui|figma|brand|creative)\b/.test(combined)) {
+    return "design";
+  }
+  if (/\b(product manager|product lead|associate product|pm|roadmap|product)\b/.test(combined)) {
     return "product";
   }
-  if (/\b(growth|gtm|sales|marketing|founder's office)\b/.test(combined)) {
+  if (/\b(growth|gtm|sales|marketing|seo|content|account executive|partnerships|customer success|bdr|sdr)\b/.test(combined)) {
     return "gtm";
+  }
+  if (/\b(data analyst|business analyst|analytics|bi|tableau|power ?bi|sql)\b/.test(combined)) {
+    return "data";
+  }
+  if (/\b(finance|financial|accounting|fp&a|risk|compliance|legal|founder'?s office|chief of staff|strategy|operations)\b/.test(combined)) {
+    return "ops_finance";
   }
   return "engineering";
 }
 
-function extractRoleSkills(title: string, extraText = ""): string[] {
+function getCategoryFallbackSkills(category: NeedCategory): string[] {
+  switch (category) {
+    case "design":
+      return ["Product Design", "Figma"];
+    case "product":
+      return ["Product Management", "User Research"];
+    case "gtm":
+      return ["Growth Marketing", "B2B Sales"];
+    case "data":
+      return ["SQL", "Data Analytics"];
+    case "ops_finance":
+      return ["Strategy", "Operations"];
+    case "ai_infra":
+      return ["Python", "LLM Agents"];
+    case "engineering":
+    default:
+      return ["TypeScript", "Full-Stack"];
+  }
+}
+
+function extractRoleSkills(
+  title: string,
+  extraText = "",
+  category: NeedCategory = "engineering"
+): string[] {
   const combined = `${title} ${extraText}`;
   const matched: string[] = [];
   for (const [regex, label] of SKILL_KEYWORDS) {
@@ -61,7 +124,7 @@ function extractRoleSkills(title: string, extraText = ""): string[] {
     }
   }
   if (matched.length === 0) {
-    matched.push("TypeScript", "Full-Stack");
+    matched.push(...getCategoryFallbackSkills(category));
   }
   return matched.slice(0, 5);
 }
@@ -111,20 +174,27 @@ export function normalizeAtsJobs(
       const title = String(job.title || "").trim();
       const dept = String(job.department || job.team || "");
       const loc = String(job.location || "India");
-      if (!title || !RELEVANT_ROLE_REGEX.test(`${title} ${dept}`)) continue;
+      if (
+        !title ||
+        EXCLUDED_FACILITIES_REGEX.test(title) ||
+        !RELEVANT_ROLE_REGEX.test(`${title} ${dept}`)
+      ) {
+        continue;
+      }
 
       const jobUrl = String(job.jobUrl || job.applyUrl || `https://jobs.ashbyhq.com/${slug}`);
       const postedAt = job.publishedAt ? String(job.publishedAt).slice(0, 10) : undefined;
       const desc = String(job.descriptionPlain || "").replace(/\s+/g, " ").trim();
       const employmentType = String(job.employmentType || (job.isRemote ? "Remote" : "") || "").trim() || undefined;
       const checkedAt = new Date().toISOString();
+      const category = inferCategoryFromRole(title, dept);
 
       results.push({
         id: `live_ashby_${slug}_${slugifyId(title)}`,
-        category: inferCategoryFromRole(title, dept),
+        category,
         title: `Live Role: ${title}`,
         evidence_url: jobUrl,
-        required_skills: extractRoleSkills(title, `${dept} ${desc.slice(0, 400)}`),
+        required_skills: extractRoleSkills(title, `${dept} ${desc.slice(0, 400)}`, category),
         urgency: /\b(intern|founding|staff|lead|ai|voice)\b/i.test(title) ? "high" : "medium",
         is_live_ats: true,
         posted_at: postedAt,
@@ -150,18 +220,21 @@ export function normalizeAtsJobs(
       const title = String(job.title || "").trim();
       const locObj = job.location as { name?: string } | undefined;
       const loc = String(locObj?.name || "India");
-      if (!title || !RELEVANT_ROLE_REGEX.test(title)) continue;
+      if (!title || EXCLUDED_FACILITIES_REGEX.test(title) || !RELEVANT_ROLE_REGEX.test(title)) {
+        continue;
+      }
 
       const jobUrl = String(job.absolute_url || `https://boards.greenhouse.io/${slug}`);
       const postedAt = job.updated_at ? String(job.updated_at).slice(0, 10) : undefined;
       const checkedAt = new Date().toISOString();
+      const category = inferCategoryFromRole(title);
 
       results.push({
         id: `live_gh_${slug}_${slugifyId(title)}`,
-        category: inferCategoryFromRole(title),
+        category,
         title: `Live Role: ${title}`,
         evidence_url: jobUrl,
-        required_skills: extractRoleSkills(title, loc),
+        required_skills: extractRoleSkills(title, loc, category),
         urgency: /\b(intern|founding|ai|principal|staff)\b/i.test(title) ? "high" : "medium",
         is_live_ats: true,
         posted_at: postedAt,
@@ -183,7 +256,13 @@ export function normalizeAtsJobs(
       const cats = (job.categories || {}) as { team?: string; location?: string };
       const dept = String(cats.team || "");
       const loc = String(cats.location || "India");
-      if (!title || !RELEVANT_ROLE_REGEX.test(`${title} ${dept}`)) continue;
+      if (
+        !title ||
+        EXCLUDED_FACILITIES_REGEX.test(title) ||
+        !RELEVANT_ROLE_REGEX.test(`${title} ${dept}`)
+      ) {
+        continue;
+      }
 
       const jobUrl = String(job.hostedUrl || `https://jobs.lever.co/${slug}`);
       const createdAt =
@@ -193,13 +272,14 @@ export function normalizeAtsJobs(
       const commitment = String((cats as { commitment?: string }).commitment || "").trim() || undefined;
       const plainDesc = String(job.descriptionPlain || "").replace(/\s+/g, " ").trim();
       const checkedAt = new Date().toISOString();
+      const category = inferCategoryFromRole(title, dept);
 
       results.push({
         id: `live_lever_${slug}_${slugifyId(title)}`,
-        category: inferCategoryFromRole(title, dept),
+        category,
         title: `Live Role: ${title}`,
         evidence_url: jobUrl,
-        required_skills: extractRoleSkills(title, `${dept} ${plainDesc.slice(0, 400)}`),
+        required_skills: extractRoleSkills(title, `${dept} ${plainDesc.slice(0, 400)}`, category),
         urgency: /\b(intern|founding|ai|lead)\b/i.test(title) ? "high" : "medium",
         is_live_ats: true,
         posted_at: createdAt,
@@ -235,7 +315,7 @@ export async function fetchLiveAtsNeedsForStartup(startup: Startup): Promise<Com
     const res = await fetch(url, { signal: AbortSignal.timeout(5500) });
     if (!res.ok) return [];
     const json = await res.json();
-    return normalizeAtsJobs(provider, slug, json, 3);
+    return normalizeAtsJobs(provider, slug, json, 5);
   } catch {
     return [];
   }
@@ -254,7 +334,7 @@ export function mergeLiveNeedsIntoStartup(
   const freshNeeds = liveNeeds.filter((n) => !existingTitles.has(n.title.toLowerCase()));
 
   // Preserve curated bottlenecks and prepend live ATS openings so matches stay fresh
-  const mergedNeeds = [...freshNeeds, ...startup.active_needs].slice(0, 6);
+  const mergedNeeds = [...freshNeeds, ...startup.active_needs].slice(0, 8);
 
   return {
     startup: {

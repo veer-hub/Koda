@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import {
+  AlertTriangle,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -11,6 +12,7 @@ import {
   ExternalLink,
   FileText,
   PenLine,
+  Plus,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -18,6 +20,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { LOADER_CYCLE_MS, SculpturalSpinner } from "@/components/motion/KodaLoaders";
 import { FounderAvatar, extractFounderProfileLink } from "@/components/workspace/FounderAvatar";
 import { PipelineStageTheater } from "@/components/workspace/PipelineStageTheater";
@@ -34,6 +37,7 @@ const STAGE_CYCLE_MS = [
 ] as const;
 import { buildBaselineEmailReport, buildVerificationDimensions } from "@/lib/email-discovery";
 import { classifyHiringSignal } from "@/lib/hiring-signals";
+import { assessCatalogCoverage } from "@/lib/matcher";
 import type {
   City,
   EmailDiscoveryReport,
@@ -63,6 +67,8 @@ export default function DiscoverPage() {
     pipelineError,
     verifyError,
     runDiscoveryPipeline,
+    syncLiveSignals,
+    trackCustomStartup,
     startups,
     rankedMatches,
     selectedFounderId,
@@ -81,6 +87,12 @@ export default function DiscoverPage() {
   const [liveAtsOnly, setLiveAtsOnly] = useState(false);
   const [suitableOnly, setSuitableOnly] = useState(true);
   const [inspectorTab, setInspectorTab] = useState<"email" | "overview">("email");
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customName, setCustomName] = useState("");
+  const [customDomain, setCustomDomain] = useState("");
+  const [customSector, setCustomSector] = useState("");
+  const [customFounder, setCustomFounder] = useState("");
+  const [customCity, setCustomCity] = useState<City>("Bengaluru");
 
   interface TheaterRunState {
     mode: "pipeline" | "verify" | "sync";
@@ -225,6 +237,34 @@ export default function DiscoverPage() {
     }, 550);
     return () => window.clearTimeout(hideTimer);
   }, [theaterRun?.isComplete]);
+
+  const coverage = useMemo(
+    () => assessCatalogCoverage(candidate, rankedMatches),
+    [candidate, rankedMatches]
+  );
+
+  const handleTrackCustom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customName.trim() || !customDomain.trim() || !customFounder.trim()) {
+      toast.error("Enter startup name, official domain, and founder name.");
+      return;
+    }
+    const ok = await trackCustomStartup({
+      name: customName.trim(),
+      domain: customDomain.trim(),
+      city: customCity,
+      sector: customSector.trim() || coverage.candidateTrack,
+      founderName: customFounder.trim(),
+    });
+    if (ok) {
+      setCustomName("");
+      setCustomDomain("");
+      setCustomSector("");
+      setCustomFounder("");
+      setShowCustomForm(false);
+      setSuitableOnly(false);
+    }
+  };
 
   const suitableMatches = useMemo(
     () => rankedMatches.filter((m) => m.hasSuitableOpening),
@@ -556,6 +596,113 @@ export default function DiscoverPage() {
         />
       ) : (
         <>
+          {coverage.hasCoverageGap && (
+            <div className="koda-ivory-surface rounded-2xl p-5 border border-[#c65d3b]/35 bg-[#c65d3b]/[0.05] space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="inline-flex items-center gap-1.5 font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#c65d3b]">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>
+                      CATALOG COVERAGE NOTICE · DETECTED TRACK: {coverage.candidateTrack}
+                    </span>
+                  </div>
+                  <p className="text-[13px] leading-relaxed text-[#1e2421]">
+                    {coverage.reason}{" "}
+                    <span className="text-[#4e5852]">
+                      KODA keeps scores strictly grounded in verifiable role &amp; skill overlap rather
+                      than inflating mismatched scores.
+                    </span>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void syncLiveSignals()}
+                    disabled={isSyncingSignals}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#1f5e5b]/35 bg-[#fdfbf7] hover:border-[#1f5e5b] px-3.5 py-1.5 text-[12px] font-medium text-[#132b2c] cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#1f5e5b] ${isSyncingSignals ? "animate-spin" : ""}`} />
+                    <span>{isSyncingSignals ? "Syncing..." : "Sync Multi-Track ATS Roles"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowCustomForm((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#c65d3b] hover:bg-[#ad4c2d] px-3.5 py-1.5 text-[12px] font-medium text-[#fdfbf7] cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Track Startup in Your Domain</span>
+                  </button>
+
+                  {suitableOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setSuitableOnly(false)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#1e2421]/[0.16] bg-[#f8f4ec] hover:border-[#132b2c] px-3.5 py-1.5 text-[12px] font-medium text-[#1e2421] cursor-pointer"
+                    >
+                      <span>View All as Category C Pitches</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {showCustomForm && (
+                <form
+                  onSubmit={(e) => void handleTrackCustom(e)}
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-3 border-t border-[#1e2421]/[0.1]"
+                >
+                  <input
+                    type="text"
+                    placeholder="Company name"
+                    value={customName}
+                    onChange={(e) => setCustomName(e.target.value)}
+                    className="rounded-xl border border-[#1e2421]/[0.14] bg-[#fdfbf7] px-3 py-2 text-[12.5px]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Domain (e.g. acme.in)"
+                    value={customDomain}
+                    onChange={(e) => setCustomDomain(e.target.value)}
+                    className="rounded-xl border border-[#1e2421]/[0.14] bg-[#fdfbf7] px-3 py-2 text-[12.5px]"
+                  />
+                  <input
+                    type="text"
+                    placeholder={`Sector (e.g. ${coverage.candidateTrack})`}
+                    value={customSector}
+                    onChange={(e) => setCustomSector(e.target.value)}
+                    className="rounded-xl border border-[#1e2421]/[0.14] bg-[#fdfbf7] px-3 py-2 text-[12.5px]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Founder name"
+                    value={customFounder}
+                    onChange={(e) => setCustomFounder(e.target.value)}
+                    className="rounded-xl border border-[#1e2421]/[0.14] bg-[#fdfbf7] px-3 py-2 text-[12.5px]"
+                  />
+                  <select
+                    value={customCity}
+                    onChange={(e) => setCustomCity(e.target.value as City)}
+                    className="rounded-xl border border-[#1e2421]/[0.14] bg-[#fdfbf7] px-3 py-2 text-[12.5px]"
+                  >
+                    {CITY_FILTERS.filter((c): c is City => c !== "All").map((city) => (
+                      <option key={city} value={city}>
+                        {city}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={isSyncingSignals}
+                    className="rounded-xl bg-[#132b2c] hover:bg-[#1f5e5b] px-4 py-2 text-[12.5px] font-medium text-[#f8f4ec] cursor-pointer disabled:opacity-60"
+                  >
+                    {isSyncingSignals ? "Adding..." : "Verify & Add"}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+
           {/* Filters */}
       <div className="koda-ivory-surface rounded-2xl p-5 space-y-4">
         <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between">

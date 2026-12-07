@@ -10,8 +10,25 @@ export const AtsSourceSchema = z.object({
 });
 export type AtsSource = z.infer<typeof AtsSourceSchema>;
 
-export const NeedCategorySchema = z.enum(["engineering", "product", "gtm", "ai_infra"]);
+export const NeedCategorySchema = z.enum([
+  "engineering",
+  "product",
+  "design",
+  "gtm",
+  "ai_infra",
+  "data",
+  "ops_finance",
+]);
 export type NeedCategory = z.infer<typeof NeedCategorySchema>;
+
+export type CandidateTrack =
+  | "Engineering & AI"
+  | "Product & Design"
+  | "Growth, Sales & GTM"
+  | "Data & Analytics"
+  | "Finance, Risk & Ops"
+  | "Founder's Office & Strategy"
+  | "Other / Specialist Domain";
 
 export const CitySchema = z.enum(["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Remote"]);
 export type City = z.infer<typeof CitySchema>;

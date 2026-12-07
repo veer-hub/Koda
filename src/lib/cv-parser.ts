@@ -123,6 +123,90 @@ const KNOWN_SKILLS = [
   "Search",
   "WebGL",
   "Three.js",
+  "Product Management",
+  "Product Design",
+  "UI/UX",
+  "Figma",
+  "Design Systems",
+  "User Research",
+  "Wireframing",
+  "Prototyping",
+  "Roadmapping",
+  "A/B Testing",
+  "Framer",
+  "Growth Marketing",
+  "Performance Marketing",
+  "SEO",
+  "Content Marketing",
+  "B2B Sales",
+  "Enterprise Sales",
+  "Account Management",
+  "Cold Outbound",
+  "Demand Generation",
+  "Partnerships",
+  "Customer Success",
+  "HubSpot",
+  "Salesforce",
+  "CRM",
+  "Copywriting",
+  "Brand Strategy",
+  "Social Media",
+  "Data Analytics",
+  "Business Intelligence",
+  "Tableau",
+  "Power BI",
+  "Looker",
+  "Mixpanel",
+  "Amplitude",
+  "Excel",
+  "dbt",
+  "Snowflake",
+  "BigQuery",
+  "Statistics",
+  "Financial Modeling",
+  "Accounting",
+  "Corporate Finance",
+  "FP&A",
+  "Risk Management",
+  "Compliance",
+  "SOC 2",
+  "Legal",
+  "Contract Negotiation",
+  "Operations",
+  "Supply Chain",
+  "Procurement",
+  "Founder's Office",
+  "Strategy",
+  "Venture Capital",
+  "Consulting",
+  "Project Management",
+  "Biotechnology",
+  "Clinical Research",
+  "Bioinformatics",
+  "Mechanical Engineering",
+  "CAD",
+  "SolidWorks",
+  "Hardware",
+  "Embedded Systems",
+  "Healthcare",
+  "Public Policy",
+  "Journalism",
+  "Architecture",
+  "Tally",
+  "SAP",
+  "Oracle ERP",
+  "GST Compliance",
+  "TDS",
+  "Auditing",
+  "Bank Reconciliation",
+  "Budgeting",
+  "Variance Analysis",
+  "Go-To-Market Strategy",
+  "Financial Statement Analysis",
+  "SPSS",
+  "Canva",
+  "PowerPoint",
+  "Pivot Tables",
 ];
 
 const SKILL_ALIASES: Array<{ canonical: string; patterns: RegExp[] }> = [
@@ -143,6 +227,19 @@ const SKILL_ALIASES: Array<{ canonical: string; patterns: RegExp[] }> = [
   { canonical: "C++", patterns: [/(?:^|[\s,/(|])c\+\+(?=$|[\s,/)|.])/i] },
   { canonical: "C#", patterns: [/(?:^|[\s,/(|])c#(?=$|[\s,/)|.])/i] },
   { canonical: "Go", patterns: [/\bGolang\b/i, /(?:^|[\s,/(|])Go(?=$|[\s,/)|.])/] },
+  { canonical: "UI/UX", patterns: [/\bui\s*\/\s*ux\b/i, /\bux\s+design\b/i, /\bui\s+design\b/i] },
+  { canonical: "Product Management", patterns: [/\bproduct\s+manager\b/i, /\bproduct\s+management\b/i] },
+  { canonical: "FP&A", patterns: [/\bfp\s*&\s*a\b/i, /\bfinance planning and analysis\b/i] },
+  { canonical: "SOC 2", patterns: [/\bsoc\s*2\b/i] },
+  { canonical: "Founder's Office", patterns: [/\bfounder'?s\s+office\b/i, /\bchief\s+of\s+staff\b/i] },
+  { canonical: "GST Compliance", patterns: [/\bgst\b/i] },
+  { canonical: "TDS", patterns: [/\btds\b/i] },
+  { canonical: "Auditing", patterns: [/\baudit(?:ing|s)?\b/i] },
+  { canonical: "Bank Reconciliation", patterns: [/\breconciliation/i] },
+  { canonical: "Go-To-Market Strategy", patterns: [/\bgo[\s-]*to[\s-]*market\b/i, /\bgtm\b/i] },
+  { canonical: "Budgeting", patterns: [/\bbudget(?:ing|s)?\b/i] },
+  { canonical: "Oracle ERP", patterns: [/\boracle\b/i] },
+  { canonical: "Pivot Tables", patterns: [/\bpivot\s*tables?\b/i] },
 ];
 
 const KNOWN_INTERESTS = [
@@ -168,6 +265,16 @@ const KNOWN_INTERESTS = [
   "Full-Stack Engineering",
   "Multilingual AI",
   "Edge AI",
+  "Growth & GTM",
+  "B2B Sales",
+  "Brand & Marketing",
+  "Design Systems",
+  "Data Analytics",
+  "Corporate Finance",
+  "Strategy & Operations",
+  "Founder's Office",
+  "Healthcare & Biotech",
+  "Climate & Hardware",
 ];
 
 const EDUCATION_PATTERNS = [
@@ -176,6 +283,7 @@ const EDUCATION_PATTERNS = [
   /\b(IIIT\s+(?:Hyderabad|Delhi|Allahabad|Bangalore))\b/gi,
   /\b(NIT\s+(?:Surathkal|Trichy|Warangal|Calicut|Surat|Rourkela|Allahabad))\b/gi,
   /\b(IIM\s+(?:Ahmedabad|Bangalore|Calcutta|Lucknow))\b/gi,
+  /\b(Delhi\s+Technological\s+University(?:\s*\([^)]+\))?|DTU|NSUT|SRCC|Shri\s+Ram\s+College\s+of\s+Commerce|NMIMS|Symbiosis|Christ\s+University|Ashoka\s+University|St\.?\s*Stephen'?s\s+College)\b/gi,
   /\b(Stanford University|Carnegie Mellon University|UC Berkeley|ETH Zurich|University of Pennsylvania|SRM University|Delhi University)\b/gi,
 ];
 
@@ -242,15 +350,15 @@ const TRAILING_TITLE_STOPWORD_RE =
   /\s+\b(?:a|an|the|that|which|for|of|with|using|via|in|on|to|and|or|by|into|from|at|as)$/i;
 const TERMINAL_PUNCT_RE = /[.!?]["')\]]*$/;
 const ACTION_VERB_START_RE =
-  /^(?:Built|Achieved|Developed|Created|Implemented|Engineered|Designed|Trained|Led|Worked|Used|Shipped|Reduced|Improved|Optimized|Automated|Deployed|Maintained|Collaborated|Researched|Analyzed|Integrated|Managed|Architected|Launched|Constructed)\b/i;
+  /^(?:Built|Rebuilt|Achieved|Developed|Created|Implemented|Engineered|Designed|Redesigned|Trained|Led|Worked|Used|Shipped|Reduced|Improved|Optimized|Automated|Deployed|Maintained|Collaborated|Researched|Analyzed|Analysed|Integrated|Managed|Architected|Launched|Constructed|Conducted|Prepared|Supported|Assisted|Provided|Evaluated|Reviewed|Executed|Negotiated|Drafted|Delivered|Coordinated|Spearheaded|Streamlined|Formulated|Authored|Published|Modeled|Modelled|Established|Tested|Validated|Audited|Examined|Verified)\b/i;
 const BIO_OR_DEGREE_NOISE_RE =
   /\b(?:B\.?Tech|M\.?Tech|B\.?E\.?|B\.?Sc|M\.?Sc|CGPA|GPA|student\s*\(?\d{4}\)?|focused\s+on\s+applied|passionate\s+about|seeking\s+(?:an?|full-time|intern)|looking\s+for)\b/i;
 const SKILL_CATEGORY_LINE_RE =
   /^(?:Languages|Programming\s+Languages|Frameworks|Libraries|Databases|Tools|Developer\s+Tools|Cloud|Coursework|Relevant\s+Coursework|Soft\s+Skills|Technical\s+Skills)\s*:/i;
 const QUANT_METRIC_RE =
-  /(\d+(?:\.\d+)?\s*(?:%|x\b|ms\b|fps\b|mb\b|gb\b|k\b|m\b|hrs?\b|hours?\b)|\bmacro-?f1\b|\bf1\b|\baccuracy\b|\blatency\b|\bthroughput\b|\bparameters\b|\bunseen\b|\blanguages\b|\breduction\b|\busers\b|\brequests\b|\bregressions\b|\bpipeline\b|\bbenchmark\b|\bshipped\b|\bbuilt\b|\breduced\b|\bcut\b|\btrained\b|\bdeployed\b)/i;
+  /(\d+(?:\.\d+)?\s*(?:%|x\b|ms\b|fps\b|mb\b|gb\b|k\b|m\b|hrs?\b|hours?\b|crore\b|lakh\b)|₹\s*\d+|\bmacro-?f1\b|\bf1\b|\baccuracy\b|\blatency\b|\bthroughput\b|\bparameters\b|\bunseen\b|\blanguages\b|\breduction\b|\busers\b|\brequests\b|\bregressions\b|\bpipeline\b|\bbenchmark\b|\bshipped\b|\bbuilt\b|\breduced\b|\bcut\b|\btrained\b|\bdeployed\b|\bsavings\b|\brevenue\b|\breconciliation\b|\baudit\b|\bcapex\b|\bopex\b|\bbudget\b|\bforecasting\b|\bpercentile\b|\bmembers\b|\bapplications\b|\bdelegates\b|\bclients\b)/i;
 const STRICT_QUANT_RE =
-  /(\d+(?:\.\d+)?\s*(?:%|x\b|ms\b|fps\b|k\b|m\b)|\bmacro-?f1\b|\bf1\b|\baccuracy\b|\blatency\b|\bthroughput\b|\bparameters\b|\bunseen\b|\blanguages\b|\bregressions\b|\busers\b|\brequests\b)/i;
+  /(\d+(?:\.\d+)?\s*(?:%|x\b|ms\b|fps\b|k\b|m\b|crore\b|lakh\b)|₹\s*\d+|\bmacro-?f1\b|\bf1\b|\baccuracy\b|\blatency\b|\bthroughput\b|\bparameters\b|\bunseen\b|\blanguages\b|\bregressions\b|\busers\b|\brequests\b|\bsavings\b|\brevenue\b|\breconciliation\b|\bpercentile\b|\bmembers\b|\bapplications\b)/i;
 
 const CANONICAL_SKILL_LOOKUP = new Map(KNOWN_SKILLS.map((s) => [s.toLowerCase(), s]));
 
@@ -268,6 +376,9 @@ function uniqueMatches(items: string[]): string[] {
   }
   return out;
 }
+
+const FREEFORM_SKILL_NOISE_RE =
+  /^(?:communication|team\s*work|teamwork|leadership|hardworking|problem\s*solving|time\s*management|adaptability|critical\s*thinking|interpersonal|soft\s*skills?|ms\s*office(?:\s*suite)?|word|english|hindi|languages?|tools?|skills?|other)$/i;
 
 export function extractSkillsFromText(text: string): string[] {
   const lower = text.toLowerCase();
@@ -302,6 +413,44 @@ export function extractSkillsFromText(text: string): string[] {
     if (/(?:^|[\s,/(|])Lambda(?=$|[\s,/)|.,;])/.test(text)) found.push("AWS Lambda");
   }
 
+  // Universal skill-section parser: extracts unlisted tools & domain competencies from ANY field
+  const sections = segmentResumeSections(normalizeResumeText(text));
+  for (const sec of sections) {
+    if (sec.type !== "skills") continue;
+    for (const rawLine of sec.lines) {
+      if (!rawLine) continue;
+      const strippedLine = rawLine
+        .replace(/^(?:[A-Za-z][A-Za-z\s&/]{2,28}):\s*/i, "")
+        .replace(/MS\s+Office\s+Suite\s*\(([^)]+)\)/gi, "$1");
+      const commaParts = strippedLine.split(/[,|;•●]+/);
+      for (const part of commaParts) {
+        const trimmedPart = part.replace(/^[()\[\]\s]+|[()\[\]\s.]+$/g, "").trim();
+        if (!trimmedPart) continue;
+        if (CANONICAL_SKILL_LOOKUP.has(trimmedPart.toLowerCase())) {
+          found.push(CANONICAL_SKILL_LOOKUP.get(trimmedPart.toLowerCase())!);
+          continue;
+        }
+        const slashParts = trimmedPart.includes("/") ? trimmedPart.split("/") : [trimmedPart];
+        for (const sub of slashParts) {
+          const clean = sub.replace(/\s+/g, " ").trim();
+          if (
+            !clean ||
+            clean.length < 2 ||
+            clean.length > 36 ||
+            !/[A-Za-z]/.test(clean) ||
+            /^\d+(?:\.\d+)?$/.test(clean) ||
+            clean.split(/\s+/).length > 4 ||
+            FREEFORM_SKILL_NOISE_RE.test(clean)
+          ) {
+            continue;
+          }
+          const canonical = CANONICAL_SKILL_LOOKUP.get(clean.toLowerCase());
+          found.push(canonical ?? clean);
+        }
+      }
+    }
+  }
+
   return uniqueMatches(found);
 }
 
@@ -311,8 +460,31 @@ export function extractEducationFromText(text: string): string[] {
     const matches = text.match(pattern);
     if (matches) found.push(...matches);
   }
+
+  // Universal education-section parser for any college/university worldwide
+  const sections = segmentResumeSections(normalizeResumeText(text));
+  for (const sec of sections) {
+    if (sec.type !== "education") continue;
+    for (const line of sec.lines) {
+      if (!line || /\b(?:class\s*(?:x|xii|10|12)\b|cbse\b|icse\b|matriculation|senior secondary)/i.test(line)) {
+        continue;
+      }
+      const instMatch = line.match(
+        /\b((?:NLU|AIIMS|NID|NIFT|IISc|IIM|IIT|BITS|NIT|IIIT)\s+[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)?|[A-Z][A-Za-z.&'\s-]{1,52}?\b(?:University|Institute|College|Academy|School of [A-Za-z\s]+)\b(?:\s+of\s+[A-Z][A-Za-z]+|\s+[A-Z][A-Za-z]+){0,2})/
+      );
+      if (instMatch?.[1]) {
+        const cleaned = instMatch[1]
+          .replace(/^(?:Education|Degree|B\.?Tech|M\.?Tech|BBA|B\.?Com|B\.?A\.?|B\.?Des|MBA|LLB|MBBS|B\.?Pharm)\s*[:-]?\s*/i, "")
+          .trim();
+        if (cleaned.length >= 4 && cleaned.length <= 72) {
+          found.push(cleaned);
+        }
+      }
+    }
+  }
+
   const fullDegreeMatch = text.match(
-    /\b((?:B\.?Tech|M\.?Tech|B\.?E\.?|B\.?Sc|M\.?Sc)\s+(?:in\s+)?[A-Za-z&,\s]{4,48}?)(?=\s*(?:student|\(\d{4}\)|20\d{2}|focused|,|\||$|\n))/i
+    /\b((?:B\.?Tech|M\.?Tech|B\.?E\.?|B\.?Sc|M\.?Sc|BBA|B\.?B\.?A\.?|B\.?Com|B\.?A\.?|B\.?Des|M\.?Des|LL\.?B|LL\.?M|MBBS|B\.?Pharm|M\.?Pharm|MBA|M\.?B\.?A\.?|PGDM|Ph\.?D|Bachelor\s+of\s+[A-Za-z\s]{4,36})\s*(?:\([^)]+\)\s*)?(?:(?:in|with)\s+[A-Za-z&,\s]{2,40})?)(?=\s*(?:student|\(\d{4}\)|20\d{2}|focused|,|\||$|\n))/i
   );
   if (fullDegreeMatch && found.length === 0) {
     found.push(fullDegreeMatch[1].trim());
@@ -321,6 +493,9 @@ export function extractEducationFromText(text: string): string[] {
   }
   return uniqueMatches(found);
 }
+
+const NON_COMPANY_TITLE_RE =
+  /\b(?:intern|analyst|associate|manager|engineer|developer|designer|consultant|fellow|lead|coordinator|head|president|officer|executive|representative|volunteer|researcher|tutor|assistant|department|present|current|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i;
 
 export function extractCompaniesFromText(text: string): string[] {
   const found: string[] = [];
@@ -331,6 +506,52 @@ export function extractCompaniesFromText(text: string): string[] {
       found.push(company);
     }
   }
+
+  // Universal experience-section header extraction ("Role at Acme", "Role - Acme", "Role, Acme, City")
+  const sections = segmentResumeSections(normalizeResumeText(text));
+  for (const sec of sections) {
+    if (sec.type !== "experience") continue;
+    for (const rawLine of sec.lines) {
+      const line = rawLine.replace(BULLET_PREFIX_RE, "").trim();
+      if (!line || line.length > 130 || TERMINAL_PUNCT_RE.test(line)) continue;
+
+      const atOrDash = line.match(
+        /\b(?:at|@)\s+([A-Z][A-Za-z0-9.&'()\s-]{1,45}?)(?=\s*(?:[,|(—–]|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{4}|Present)\b|$))/
+      );
+      if (atOrDash?.[1]) {
+        const candidateCo = atOrDash[1].trim();
+        if (
+          candidateCo.length >= 2 &&
+          candidateCo.length <= 48 &&
+          candidateCo.split(/\s+/).length <= 5 &&
+          !NON_COMPANY_TITLE_RE.test(candidateCo)
+        ) {
+          found.push(candidateCo);
+          continue;
+        }
+      }
+
+      const sepSplit = line
+        .replace(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}.*$/i, "")
+        .split(/\s*[—–\-|,]\s*/);
+      if (sepSplit.length >= 2) {
+        for (const seg of sepSplit) {
+          const cleanSeg = seg.replace(/\([^)]*\)/g, "").trim();
+          if (
+            cleanSeg.length >= 2 &&
+            cleanSeg.length <= 45 &&
+            /^[A-Z]/.test(cleanSeg) &&
+            cleanSeg.split(/\s+/).length <= 5 &&
+            !NON_COMPANY_TITLE_RE.test(cleanSeg)
+          ) {
+            found.push(cleanSeg);
+            break;
+          }
+        }
+      }
+    }
+  }
+
   return uniqueMatches(found);
 }
 
@@ -364,19 +585,19 @@ function classifyHeading(candidate: string): ResumeSectionType | null {
   if (/^(?:education|academic background|academics|academic qualifications|qualifications)$/i.test(cleaned)) {
     return "education";
   }
-  if (/^(?:skills|technical skills|core competencies|tech stack|technologies|tools & technologies|programming languages)$/i.test(cleaned)) {
+  if (/^(?:skills|technical skills|technical and soft skills|skills & tools|skills & competencies|key skills|core competencies|areas of expertise|domain expertise|tech stack|technologies|tools & technologies|tools & software|programming languages)$/i.test(cleaned)) {
     return "skills";
   }
-  if (/^(?:projects|key projects|selected projects|technical projects|personal projects|academic projects|featured projects|notable projects|engineering projects|side projects|open source(?:\s+projects)?)$/i.test(cleaned)) {
+  if (/^(?:projects|key projects|selected projects|technical projects|personal projects|academic projects|featured projects|notable projects|engineering projects|side projects|open source(?:\s+projects)?|portfolio|case studies|selected work|design projects|research projects)$/i.test(cleaned)) {
     return "projects";
   }
   if (/^(?:publications|research|research & publications|papers|research work)$/i.test(cleaned)) {
     return "publications";
   }
-  if (/^(?:experience|work experience|professional experience|internships?|employment(?: history)?|work history)$/i.test(cleaned)) {
+  if (/^(?:experience|work experience|professional experience|internships?|employment(?: history)?|work history|positions of responsibility|leadership|leadership experience|clinical experience|consulting experience|work & internships)$/i.test(cleaned)) {
     return "experience";
   }
-  if (/^(?:achievements|honors(?: & awards)?|awards|hackathons?|competitions|accomplishments)$/i.test(cleaned)) {
+  if (/^(?:achievements|honors(?: & awards)?|awards|hackathons?|competitions|accomplishments|academic achievements|extra-?curricular(?: activities(?: (?:&|and) achievements?)?)?)$/i.test(cleaned)) {
     return "achievements";
   }
   if (/^(?:certifications?|licenses?(?: & certifications?)?|courses?)$/i.test(cleaned)) {
@@ -753,11 +974,14 @@ function extractProofFromSection(section: ResumeSection): ProofOfWork[] {
     const combinedText = [block.header ?? "", ...block.bullets].join(" ");
     if (isNonProjectNoise(combinedText)) continue;
 
-    // Require quantitative or strong engineering build signal for experience/achievements
+    // Require quantitative or descriptive experience-deliverable signal across any domain
     const hasSignal =
       block.sectionType === "projects" ||
       block.sectionType === "publications" ||
-      QUANT_METRIC_RE.test(combinedText);
+      QUANT_METRIC_RE.test(combinedText) ||
+      (block.sectionType === "experience" &&
+        Boolean(block.header) &&
+        block.bullets.some((b) => b.length >= 38 && ACTION_VERB_START_RE.test(b.trim())));
     if (!hasSignal) continue;
 
     const metric = formatMetricSummary(block.bullets);
@@ -902,6 +1126,114 @@ function extractFirstEmailLinear(text: string): string {
 }
 // END GUARD redos-email-regex
 
+function inferResumeProfileMeta(
+  rawText: string,
+  skills: string[]
+): { trackLabel: string; headlineSkills: string[]; defaultInterests: string[] } {
+  const lower = rawText.toLowerCase();
+
+  const buckets = [
+    {
+      key: "finance",
+      label: "Finance, FP&A & Ops",
+      re: /\b(bba|b\.com|mba|fp&a|finance planning|financial modeling|financial statement|gst|tds|audit|tally|sap|oracle|reconciliation|capex|opex|budget|variance|accounting|tax|itr|chartered accountant)\b/gi,
+      priorityRe: /\b(fp&a|financial|gst|tds|audit|tally|sap|oracle|reconciliation|budget|variance|accounting|compliance|operations|strategy|founder'?s office|excel|power bi|tableau|sql)\b/i,
+      interests: ["Corporate Finance", "Fintech", "Strategy & Operations"],
+    },
+    {
+      key: "gtm",
+      label: "Growth, Strategy & GTM",
+      re: /\b(go[- ]?to[- ]?market|gtm|growth marketing|performance marketing|seo|content marketing|b2b sales|enterprise sales|outbound|partnerships|customer success|brand marketing|consulting|crm|hubspot|salesforce)\b/gi,
+      priorityRe: /\b(go-to-market|growth|marketing|seo|content|sales|partnerships|customer success|consulting|strategy|crm|power bi|tableau|canva|sql)\b/i,
+      interests: ["Growth & GTM", "B2B Sales", "Brand & Marketing"],
+    },
+    {
+      key: "design",
+      label: "Product & Design",
+      re: /\b(figma|adobe xd|sketch|motion graphics|lottie|product design|ui\/ux|user research|design systems|wireframing|prototyping|framer)\b/gi,
+      priorityRe: /\b(figma|adobe xd|product design|ui\/ux|user research|design systems|wireframing|prototyping|motion graphics|lottie|framer)\b/i,
+      interests: ["Product Design", "Design Systems"],
+    },
+    {
+      key: "data",
+      label: "Data & Business Analytics",
+      re: /\b(data analytics|business intelligence|tableau|power bi|looker|mixpanel|amplitude|dbt|snowflake|bigquery|predictive modelling|spss|stata|statistics|sql)\b/gi,
+      priorityRe: /\b(sql|power bi|tableau|data analytics|business intelligence|spss|stata|excel|python|statistics)\b/i,
+      interests: ["Data Analytics", "Fintech"],
+    },
+    {
+      key: "hr_people",
+      label: "People Ops & Talent",
+      re: /\b(talent acquisition|recruiting|hrbp|human resources|workday|people operations|employee engagement|onboarding)\b/gi,
+      priorityRe: /\b(talent acquisition|recruiting|hrbp|workday|operations|strategy)\b/i,
+      interests: ["Hiring Tech", "Strategy & Operations"],
+    },
+    {
+      key: "legal_policy",
+      label: "Legal, Risk & Policy",
+      re: /\b(corporate law|m&a|contract drafting|llb|llm|legal research|intellectual property|public policy|litigation|regulatory)\b/gi,
+      priorityRe: /\b(contract drafting|m&a|corporate law|compliance|legal|public policy)\b/i,
+      interests: [],
+    },
+    {
+      key: "healthcare_bio",
+      label: "Healthcare & Life Sciences",
+      re: /\b(pharmacovigilance|clinical trials?|clinical research|biotechnology|bioinformatics|mbbs|b\.?pharm|molecular biology|sas)\b/gi,
+      priorityRe: /\b(pharmacovigilance|clinical trials|clinical research|biotechnology|bioinformatics|sas)\b/i,
+      interests: ["Healthcare & Biotech"],
+    },
+    {
+      key: "hardware_core",
+      label: "Hardware & Core Engineering",
+      re: /\b(autocad|solidworks|ansys|matlab|revit|cad|mechanical engineering|civil engineering|embedded systems|pcb|vlsi)\b/gi,
+      priorityRe: /\b(autocad|solidworks|ansys|matlab|revit|cad|hardware|embedded systems)\b/i,
+      interests: ["Climate & Hardware"],
+    },
+    {
+      key: "content_media",
+      label: "Content, Media & Brand",
+      re: /\b(premiere pro|after effects|filmmaking|journalism|copywriting|video editing|editorial|podcast)\b/gi,
+      priorityRe: /\b(premiere pro|after effects|copywriting|brand strategy|journalism|content marketing)\b/i,
+      interests: ["Brand & Marketing"],
+    },
+    {
+      key: "engineering",
+      label: "Software & AI Builder",
+      re: /\b(typescript|javascript|react|next\.?js|node\.?js|pytorch|tensorflow|kubernetes|docker|webrtc|websockets|langchain|rag|golang|rust|software engineer|full[- ]?stack|backend|frontend)\b/gi,
+      priorityRe: /\b(typescript|next\.?js|react|python|pytorch|go|rust|node\.?js|docker|kubernetes|webrtc|websockets|rag|llm)\b/i,
+      interests: ["AI Agents", "Developer Tools"],
+    },
+  ];
+
+  let bestBucket = buckets[buckets.length - 1];
+  let bestCount = 0;
+  for (const bucket of buckets) {
+    const count = (lower.match(bucket.re) ?? []).length;
+    if (count > bestCount) {
+      bestCount = count;
+      bestBucket = bucket;
+    }
+  }
+
+  if (bestCount === 0) {
+    return {
+      trackLabel: skills.length > 0 ? "Candidate Profile" : "Early-Career Candidate",
+      headlineSkills: skills.slice(0, 5),
+      defaultInterests: [],
+    };
+  }
+
+  const prioritized = skills.filter((s) => bestBucket.priorityRe.test(s));
+  const remaining = skills.filter((s) => !bestBucket.priorityRe.test(s));
+  const headlineSkills = [...prioritized, ...remaining].slice(0, 5);
+
+  return {
+    trackLabel: bestBucket.label,
+    headlineSkills,
+    defaultInterests: bestBucket.interests,
+  };
+}
+
 export function parseCvTextDeterministic(rawText: string): CandidateProfile {
   const lines = rawText
     .split(/\r?\n/)
@@ -920,6 +1252,7 @@ export function parseCvTextDeterministic(rawText: string): CandidateProfile {
   const past_companies = extractCompaniesFromText(rawText);
   const interests = extractInterestsFromText(rawText);
   const proof_of_work = extractProofOfWorkFromText(rawText, skills);
+  const profileMeta = inferResumeProfileMeta(rawText, skills);
 
   const detectedCities: City[] = [];
   if (/bengaluru|bangalore/i.test(rawText)) detectedCities.push("Bengaluru");
@@ -935,13 +1268,13 @@ export function parseCvTextDeterministic(rawText: string): CandidateProfile {
     name: inferredName,
     email,
     headline:
-      skills.length > 0
-        ? `Builder • ${skills.slice(0, 5).join(", ")}`
-        : "Full-Stack & AI Product Builder",
+      profileMeta.headlineSkills.length > 0
+        ? `${profileMeta.trackLabel} • ${profileMeta.headlineSkills.join(", ")}`
+        : profileMeta.trackLabel,
     education,
     past_companies,
     skills,
-    interests: interests.length > 0 ? interests : ["AI Agents", "Developer Tools"],
+    interests: interests.length > 0 ? interests : profileMeta.defaultInterests,
     proof_of_work,
     target_cities: detectedCities.length > 0 ? detectedCities : ["Bengaluru", "Remote"],
     target_stages: defaultStages,

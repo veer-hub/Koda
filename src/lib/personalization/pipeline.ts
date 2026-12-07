@@ -245,7 +245,7 @@ function buildSubjects(
   const topicLower = smartLowercaseStart(topic, [startup]);
   const proj = candidateIntel.most_impressive_project
     ? shortProjectName(candidateIntel.most_impressive_project.title)
-    : candidateIntel.top_3_technical_strengths[0] || "Engineering";
+    : candidateIntel.top_3_technical_strengths[0] || "Role Fit";
 
   let list: string[];
   switch (connection.angle) {
@@ -253,7 +253,7 @@ function buildSubjects(
       list = [
         `${proj} & ${startup}'s ${topicLower}`,
         `${topic} at ${startup}`,
-        `Engineering note for ${startup}`,
+        `Quick note for ${startup}`,
       ];
       break;
     case "product_based":
@@ -370,18 +370,18 @@ function buildOpeningParagraph(params: {
     const topicLower = smartLowercaseStart(topic, [startup]);
     if (tone === "technical" || tone === "confident") {
       return lengthMode === "detailed"
-        ? `Looking through ${startup}'s engineering focus around ${oneLiner}, getting ${topicLower} right under real production constraints is a problem I've spent significant time solving.`
-        : `Looking at how ${startup} builds ${oneLiner}, the ${topicLower} layer caught my eye immediately.`;
+        ? `Looking through ${startup}'s focus around ${oneLiner}, getting ${topicLower} right under real-world constraints is a problem I've spent significant time solving.`
+        : `Looking at how ${startup} approaches ${oneLiner}, the ${topicLower} focus caught my eye immediately.`;
     }
     return variant === 0
-      ? `Following ${startup}'s engineering work on ${oneLiner}, especially the ${topicLower} systems behind it.`
-      : `Reading through ${startup}'s product direction on ${oneLiner}, the ${topicLower} architecture stood out right away.`;
+      ? `Following ${startup}'s work on ${oneLiner}, especially the ${topicLower} focus behind it.`
+      : `Reading through ${startup}'s product direction on ${oneLiner}, the ${topicLower} focus stood out right away.`;
   }
 
   // problem_solving
   return lengthMode === "concise"
     ? `Been following teams solving ${oneLiner}, and ${startup}'s approach stood out immediately.`
-    : `Spent time studying how Indian engineering teams are tackling ${oneLiner}, and ${startup}'s direction stood out clearly.`;
+    : `Spent time studying how Indian startup teams are tackling ${oneLiner}, and ${startup}'s direction stood out clearly.`;
 }
 
 function buildRelevanceBridgeParagraph(params: {
@@ -1293,7 +1293,7 @@ function buildEvidencePanel(params: {
   };
 
   const founderDisplay = founderIntel.founder_is_placeholder
-    ? `${founderIntel.startup_name} engineering leadership`
+    ? `${founderIntel.startup_name} leadership`
     : `${founderIntel.founder_name} (${founderIntel.founder_position})`;
 
   return {

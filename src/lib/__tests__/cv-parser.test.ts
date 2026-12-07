@@ -97,4 +97,50 @@ translation.
       expect.arrayContaining(["AWS Lex", "AWS Translate"])
     );
   });
+
+  it("extracts unlisted skills, universities, employers, and deliverables across Design and Clinical/Bio domains without tech hallucinations", () => {
+    const designResume = `
+Ananya Sen
+ananya.sen@example.com
+EDUCATION
+B.Des Communication Design, NID Ahmedabad (2022-2026)
+EXPERIENCE
+Product Design Intern at Studio Lotus (May 2025 - Jul 2025)
+• Redesigned onboarding journeys using Adobe XD, Figma, and Lottie motion graphics, lifting completion rate across usability tests.
+SKILLS
+Adobe XD, Figma, Lottie, Motion Graphics, User Research, Prototyping
+    `.trim();
+
+    const parsedDesign = parseCvTextDeterministic(designResume);
+    expect(parsedDesign.education).toContain("NID Ahmedabad");
+    expect(parsedDesign.past_companies).toContain("Studio Lotus");
+    expect(parsedDesign.skills).toEqual(
+      expect.arrayContaining(["Adobe XD", "Figma", "Lottie", "Motion Graphics", "User Research"])
+    );
+    expect(parsedDesign.headline).toMatch(/Product & Design/i);
+    expect(parsedDesign.proof_of_work.length).toBeGreaterThanOrEqual(1);
+
+    const biotechResume = `
+Dr. Kavya Rao
+kavya.rao@example.com
+EDUCATION
+B.Pharm Pharmaceutical Sciences, Manipal Institute of Technology (2020-2024)
+EXPERIENCE
+Clinical Safety Associate at Cipla (Aug 2024 - Present)
+• Conducted pharmacovigilance case reviews and clinical trials safety reporting across patient cohorts using SAS.
+SKILLS
+Pharmacovigilance, Clinical Trials, SAS, Regulatory Submissions
+    `.trim();
+
+    const parsedBio = parseCvTextDeterministic(biotechResume);
+    expect(parsedBio.education).toContain("Manipal Institute of Technology");
+    expect(parsedBio.past_companies).toContain("Cipla");
+    expect(parsedBio.skills).toEqual(
+      expect.arrayContaining(["Pharmacovigilance", "Clinical Trials", "SAS", "Regulatory Submissions"])
+    );
+    expect(parsedBio.headline).toMatch(/Healthcare & Life Sciences/i);
+    expect(parsedBio.headline).not.toMatch(/Full-Stack|Software & AI/i);
+    expect(parsedBio.interests).not.toContain("AI Agents");
+    expect(parsedBio.proof_of_work.length).toBeGreaterThanOrEqual(1);
+  });
 });
