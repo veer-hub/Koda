@@ -32,7 +32,8 @@ const STAGE_CYCLE_MS = [
   LOADER_CYCLE_MS.sculpturalSpinnerLg,
   LOADER_CYCLE_MS.unfoldingLetter,
 ] as const;
-import { buildBaselineEmailReport } from "@/lib/email-discovery";
+import { buildBaselineEmailReport, buildVerificationDimensions } from "@/lib/email-discovery";
+import { classifyHiringSignal } from "@/lib/hiring-signals";
 import type {
   City,
   EmailDiscoveryReport,
@@ -59,6 +60,8 @@ export default function DiscoverPage() {
     hasEvaluatedPipeline,
     isRunningPipeline,
     isSyncingSignals,
+    pipelineError,
+    verifyError,
     runDiscoveryPipeline,
     startups,
     rankedMatches,
@@ -350,6 +353,34 @@ export default function DiscoverPage() {
 
   return (
     <div className="space-y-6">
+      {(pipelineError || verifyError) && (
+        <div className="rounded-2xl border border-[#c65d3b]/40 bg-[#c65d3b]/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#9c3f21]">
+          <span>
+            <strong>Operation error:</strong> {pipelineError || verifyError}
+          </span>
+          <div className="flex items-center gap-2">
+            {pipelineError && (
+              <button
+                type="button"
+                onClick={() => void runDiscoveryPipeline()}
+                className="rounded-full bg-[#c65d3b] px-3.5 py-1 text-[11.5px] font-medium text-[#fdfbf7] cursor-pointer"
+              >
+                Retry Pipeline
+              </button>
+            )}
+            {verifyError && activeMatch && (
+              <button
+                type="button"
+                onClick={() => void verifyFounderEmail(activeMatch)}
+                className="rounded-full bg-[#132b2c] px-3.5 py-1 text-[11.5px] font-medium text-[#f8f4ec] cursor-pointer"
+              >
+                Retry Verification
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Visible 7-Stage Pipeline Strip */}
       <div className="koda-ivory-surface rounded-2xl p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -816,67 +847,96 @@ export default function DiscoverPage() {
                     </button>
                   </div>
 
-                  {/* All 8 Required Saved Fields */}
-                  <div className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 space-y-2 text-[12px]">
-                    <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#1f5e5b] mb-1">
-                      AUDIT FIELDS SAVED
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div>
-                        <span className="text-[#7b857e]">Email address:</span>{" "}
-                        <strong className="font-mono-hud text-[#1e2421]">
-                          {activeReport.record.email_address}
-                        </strong>
+                  {/* 6 Separate Email Verification Dimensions (Strict Honesty Model) */}
+                  {(() => {
+                    const dims =
+                      activeReport.dimensions ??
+                      buildVerificationDimensions({
+                        domain: activeReport.domain,
+                        discoveryMethod: activeReport.discovery_method,
+                        verification: activeReport.verification,
+                        verificationStatus: activeReport.verification_status,
+                        isLiveChecked: activeReport.is_live_checked,
+                        sourceUrl: activeReport.record.source_url,
+                        reviewerDecision: activeReport.record.reviewer_decision,
+                      });
+                    return (
+                      <div className="space-y-3">
+                        <div className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 space-y-2.5 text-[12px]">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#1f5e5b]">
+                              6 VERIFICATION DIMENSIONS (SEPARATE CHECKS)
+                            </span>
+                            <span className="font-mono-hud text-[10px] text-[#7b857e]">
+                              Checked: {new Date(activeReport.record.verification_timestamp).toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] p-2.5">
+                              <div className="text-[#7b857e] text-[10.5px]">1. Domain DNS Status</div>
+                              <div className="font-medium text-[#132b2c] mt-0.5">{dims.domain_dns_status}</div>
+                            </div>
+                            <div className="rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] p-2.5">
+                              <div className="text-[#7b857e] text-[10.5px]">2. MX Record Status</div>
+                              <div className="font-medium text-[#132b2c] mt-0.5">{dims.mx_record_status}</div>
+                            </div>
+                            <div className="rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] p-2.5">
+                              <div className="text-[#7b857e] text-[10.5px]">3. Pattern Discovery Method</div>
+                              <div className="font-medium text-[#132b2c] mt-0.5">{dims.pattern_discovery_method}</div>
+                            </div>
+                            <div className="rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] p-2.5">
+                              <div className="text-[#7b857e] text-[10.5px]">4. Source of Pattern</div>
+                              <div className="font-medium text-[#1e2421] mt-0.5 break-all">{dims.pattern_source}</div>
+                            </div>
+                            <div className="rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] p-2.5">
+                              <div className="text-[#7b857e] text-[10.5px]">5. Individual Mailbox Status</div>
+                              <div className="font-medium text-[#c65d3b] mt-0.5">{dims.individual_mailbox_status}</div>
+                            </div>
+                            <div className="rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] p-2.5">
+                              <div className="text-[#7b857e] text-[10.5px]">6. Human Review Status</div>
+                              <div className="font-medium text-[#132b2c] mt-0.5">{dims.human_review_status}</div>
+                            </div>
+                          </div>
+                          {activeReport.record.source_url && (
+                            <div className="pt-1">
+                              <a
+                                href={activeReport.record.source_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[#1f5e5b] hover:underline"
+                              >
+                                <span>Primary Source URL: {activeReport.record.source_url}</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="rounded-xl border border-[#c65d3b]/25 bg-[#c65d3b]/[0.06] p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11.5px]">
+                          <div className="space-y-1">
+                            <div className="font-mono-hud text-[9.5px] uppercase tracking-[0.14em] text-[#1f5e5b]">
+                              WHAT WAS CHECKED
+                            </div>
+                            {dims.what_was_checked.map((item) => (
+                              <p key={item} className="text-[#4e5852] leading-snug">
+                                ✓ {item}
+                              </p>
+                            ))}
+                          </div>
+                          <div className="space-y-1">
+                            <div className="font-mono-hud text-[9.5px] uppercase tracking-[0.14em] text-[#c65d3b]">
+                              WHAT REMAINS UNKNOWN
+                            </div>
+                            {dims.what_remains_unknown.map((item) => (
+                              <p key={item} className="text-[#4e5852] leading-snug">
+                                ? {item}
+                              </p>
+                            ))}
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-[#7b857e]">Status:</span>{" "}
-                        <strong className="font-mono-hud text-[#c65d3b]">
-                          {activeReport.record.verification_status}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-[#7b857e]">Discovery method:</span>{" "}
-                        <span className="text-[#1e2421]">
-                          {activeReport.record.discovery_method}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[#7b857e]">Provider:</span>{" "}
-                        <span className="text-[#1e2421]">
-                          {activeReport.record.provider_name || "—"}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[#7b857e]">Checked at:</span>{" "}
-                        <span className="text-[#1e2421]">
-                          {new Date(activeReport.record.verification_timestamp).toLocaleString()}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[#7b857e]">Reviewer decision:</span>{" "}
-                        <strong className="uppercase text-[#132b2c]">
-                          {activeReport.record.reviewer_decision}
-                        </strong>
-                      </div>
-                    </div>
-                    <div className="pt-1 text-[#4e5852] leading-relaxed">
-                      <span className="text-[#7b857e]">Explanation:</span>{" "}
-                      {activeReport.record.explanation}
-                    </div>
-                    {activeReport.record.source_url && (
-                      <div>
-                        <a
-                          href={activeReport.record.source_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[#1f5e5b] hover:underline"
-                        >
-                          <span>Source URL: {activeReport.record.source_url}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    )}
-                  </div>
+                    );
+                  })()}
 
                   {/* Verification Signal Checks */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[12px]">
@@ -953,34 +1013,77 @@ export default function DiscoverPage() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#c65d3b]">
-                      STAGE 2 · SUITABLE OPENINGS
+                      STAGE 2 · HIRING INTELLIGENCE &amp; PRODUCT OPPORTUNITIES
                     </div>
                     {(activeMatch.matchedNeeds.length > 0
                       ? activeMatch.matchedNeeds
                       : activeMatch.startup.active_needs
-                    ).map((need) => (
-                      <div
-                        key={need.id}
-                        className="rounded-xl border border-[#1e2421]/[0.09] bg-[#f8f4ec] p-3 flex items-start justify-between gap-3"
-                      >
-                        <div>
-                          <div className="text-[13px] font-medium text-[#1e2421]">{need.title}</div>
-                          <div className="text-[11.5px] text-[#4e5852] mt-0.5">
-                            Required: {need.required_skills.join(", ")}
+                    ).map((need) => {
+                      const classified = classifyHiringSignal(need, activeMatch.startup);
+                      return (
+                        <div
+                          key={need.id}
+                          className="rounded-xl border border-[#1e2421]/[0.09] bg-[#f8f4ec] p-3.5 space-y-2"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 font-mono-hud text-[9.5px] uppercase ${
+                                classified.category === "verified_open_role"
+                                  ? "bg-[#dce5d8] text-[#132b2c]"
+                                  : classified.category === "public_hiring_signal"
+                                    ? "bg-[#efe9dc] text-[#1f5e5b]"
+                                    : "bg-[#f8f4ec] border border-[#c65d3b]/30 text-[#9c3f21]"
+                              }`}
+                            >
+                              {classified.badgeShort} · Status: {classified.status}
+                            </span>
+                            <span className="font-mono-hud text-[10px] text-[#7b857e]">
+                              {classified.location}
+                              {classified.employmentType ? ` · ${classified.employmentType}` : ""}
+                            </span>
+                          </div>
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <div className="text-[13px] font-medium text-[#1e2421]">{need.title}</div>
+                              <div className="text-[11.5px] text-[#4e5852] mt-0.5">
+                                {classified.sourceDescription}
+                              </div>
+                              <div className="text-[11px] text-[#7b857e] mt-1">
+                                Required: {need.required_skills.join(", ")} · Checked: {classified.lastCheckedAt.slice(0, 10)}
+                              </div>
+                            </div>
+                            <a
+                              href={classified.sourceUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="shrink-0 text-[11px] text-[#1f5e5b] hover:underline inline-flex items-center gap-1"
+                            >
+                              <span>Source</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
                           </div>
                         </div>
-                        <a
-                          href={need.evidence_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="shrink-0 text-[11px] text-[#1f5e5b] hover:underline inline-flex items-center gap-1"
-                        >
-                          <span>Listing</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
+
+                  {activeMatch.missingSkills.length > 0 && (
+                    <div className="rounded-xl border border-[#1e2421]/[0.09] bg-[#fdfbf7] p-3 space-y-1.5">
+                      <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#9c3f21]">
+                        MISSING / UNCONFIRMED SKILLS GAP ({activeMatch.missingSkills.length})
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeMatch.missingSkills.map((sk) => (
+                          <span
+                            key={sk}
+                            className="rounded-full bg-[#c65d3b]/10 border border-[#c65d3b]/25 px-2.5 py-0.5 font-mono-hud text-[10.5px] text-[#9c3f21]"
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#1f5e5b]">
@@ -1005,8 +1108,12 @@ export default function DiscoverPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#7b857e]">
-                      SCORE BREAKDOWN
+                    <div className="flex items-center justify-between font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#7b857e]">
+                      <span>SCORE BREAKDOWN (DETERMINISTIC 60 / 40)</span>
+                      <span>
+                        NEED {activeMatch.needFitScore}/60 · CONTEXT {activeMatch.warmthScore}/40 · PROJ REL{" "}
+                        {activeMatch.projectRelevanceScore}/15
+                      </span>
                     </div>
                     {activeMatch.reasons.map((reason) => (
                       <div

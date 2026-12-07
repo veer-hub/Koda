@@ -1,3 +1,4 @@
+import { buildSupabaseServerHeaders, getSupabaseServerConfig } from "@/lib/supabase-rest";
 import startupsSeed from "@/data/startups.json";
 import foundersSeed from "@/data/founders.json";
 import type { Founder, LiveSyncReport, Startup } from "@/types/domain";
@@ -19,15 +20,8 @@ const memoryStore: {
   lastSync: null,
 };
 
-function getSupabaseConfig(): { url: string; key: string } | null {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ""), key };
-}
-
 export async function getLiveSnapshot(): Promise<LiveSnapshotState> {
-  const sb = getSupabaseConfig();
+  const sb = getSupabaseServerConfig();
   if (!sb) {
     return {
       startups: memoryStore.startups,
@@ -38,10 +32,7 @@ export async function getLiveSnapshot(): Promise<LiveSnapshotState> {
   }
 
   try {
-    const headers = {
-      apikey: sb.key,
-      Authorization: `Bearer ${sb.key}`,
-    };
+    const headers = buildSupabaseServerHeaders(sb.key);
 
     const [sRes, fRes, rRes] = await Promise.all([
       fetch(`${sb.url}/rest/v1/koda_startups?select=payload`, { headers, cache: "no-store" }),
@@ -104,16 +95,14 @@ export async function saveLiveSnapshot(params: {
   memoryStore.founders = params.founders;
   memoryStore.lastSync = params.lastSync;
 
-  const sb = getSupabaseConfig();
+  const sb = getSupabaseServerConfig();
   if (!sb) return;
 
   try {
-    const headers = {
-      apikey: sb.key,
-      Authorization: `Bearer ${sb.key}`,
+    const headers = buildSupabaseServerHeaders(sb.key, {
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates",
-    };
+    });
 
     const startupRows = params.startups.map((s) => ({
       id: s.id,
@@ -152,11 +141,9 @@ export async function saveLiveSnapshot(params: {
     if (params.lastSync) {
       await fetch(`${sb.url}/rest/v1/koda_sync_runs`, {
         method: "POST",
-        headers: {
-          apikey: sb.key,
-          Authorization: `Bearer ${sb.key}`,
+        headers: buildSupabaseServerHeaders(sb.key, {
           "Content-Type": "application/json",
-        },
+        }),
         body: JSON.stringify({
           synced_at: params.lastSync.syncedAt,
           ats_boards_checked: params.lastSync.atsBoardsChecked,

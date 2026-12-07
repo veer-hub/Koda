@@ -1,7 +1,9 @@
 import dns from "node:dns/promises";
 import net from "node:net";
+import { verifyEmailWithExternalProvider } from "@/lib/email-verifier-provider";
 import { validatePublicHostname } from "@/lib/security";
 import { assertPublicDnsResolution, safeExternalFetch } from "@/lib/security-server";
+import { getCachedVerification, setCachedVerification } from "@/lib/verification-cache";
 import type {
   EmailDiscoveryMethod,
   EmailDiscoveryReport,
@@ -14,6 +16,7 @@ import type {
 } from "@/types/domain";
 import {
   applyEmailPattern,
+  buildVerificationDimensions,
   computeEmailConfidence,
   generateFounderEmailPatterns,
   inferPatternFromObservedEmail,
@@ -367,6 +370,7 @@ export async function runLiveEmailDiscovery(params: {
   stage: Stage;
   publicHookUrl: string;
   fallbackPattern?: string;
+  forceRefresh?: boolean;
 }): Promise<EmailDiscoveryReport> {
   // GUARD ssrf-domain-guard (S11)
   const hostCheck = validatePublicHostname(params.domain.replace(/^www\./i, ""));
@@ -463,19 +467,49 @@ export async function runLiveEmailDiscovery(params: {
 
   const primaryPreview = webScan.directEmail || primary.address_preview;
 
+  if (!params.forceRefresh) {
+    const cached = await getCachedVerification(domain, primaryPreview);
+    if (cached && cached.founder_id === params.founderId) {
+      return cached;
+    }
+  }
+
   const smtpProbe = await probeSmtpIfEnabled(
     dnsInfo.mx_records[0],
     primaryPreview,
     domain
   );
 
-  const catchAllRisk: "high" | "medium" | "low" | "unknown" = smtpProbe.catchAllDetected
-    ? "high"
-    : dnsInfo.mx_provider === "Google Workspace" || dnsInfo.mx_provider === "Microsoft 365"
-      ? "medium"
-      : dnsInfo.domain_has_mx
-        ? "medium"
-        : "high";
+  // Tier 2: Optional external mailbox verification provider (bypasses blocked Port 25 & catch-alls)
+  const canInvokeExternalVerifier =
+    discoveryMethod !== "public_page_direct" &&
+    validateEmailSyntax(primaryPreview) &&
+    !isDisposableDomain(domain) &&
+    dnsInfo.domain_has_mx;
+
+  const externalResult = canInvokeExternalVerifier
+    ? await verifyEmailWithExternalProvider(primaryPreview)
+    : null;
+
+  if (externalResult) {
+    sources.push({
+      label: `External Mailbox Verifier (${externalResult.provider})`,
+      method: discoveryMethod,
+      url: primarySourceUrl,
+      snippet: externalResult.detail,
+    });
+  }
+
+  const catchAllRisk: "high" | "medium" | "low" | "unknown" =
+    smtpProbe.catchAllDetected || externalResult?.verdict === "catch_all"
+      ? "high"
+      : externalResult?.verdict === "verified"
+        ? "low"
+        : dnsInfo.mx_provider === "Google Workspace" || dnsInfo.mx_provider === "Microsoft 365"
+          ? "medium"
+          : dnsInfo.domain_has_mx
+            ? "medium"
+            : "high";
 
   const verification: EmailVerificationChecks = {
     syntax_valid: validateEmailSyntax(primaryPreview),
@@ -487,15 +521,17 @@ export async function runLiveEmailDiscovery(params: {
     has_spf: dnsInfo.has_spf,
     has_dmarc: dnsInfo.has_dmarc,
     dmarc_policy: dnsInfo.dmarc_policy,
-    smtp_status: smtpProbe.status,
+    smtp_status:
+      externalResult?.verdict === "catch_all" ? "catch_all_detected" : smtpProbe.status,
     catch_all_risk: catchAllRisk,
-    smtp_note: smtpProbe.note,
+    smtp_note: externalResult ? externalResult.detail : smtpProbe.note,
   };
 
   const verificationStatus = resolveVerificationStatus({
     discoveryMethod,
     verification,
     isLiveChecked: true,
+    providerVerdict: externalResult?.verdict,
   });
 
   const confidence = computeEmailConfidence({
@@ -506,18 +542,28 @@ export async function runLiveEmailDiscovery(params: {
   });
 
   const nowIso = new Date().toISOString();
+  const dimensions = buildVerificationDimensions({
+    domain,
+    discoveryMethod,
+    verification,
+    verificationStatus,
+    isLiveChecked: true,
+    sourceUrl: primarySourceUrl,
+    reviewerDecision: "pending",
+  });
+
   const record: EmailVerificationRecord = {
     email_address: primaryPreview,
     discovery_method: discoveryMethod,
     verification_status: verificationStatus,
     verification_timestamp: nowIso,
     source_url: primarySourceUrl,
-    provider_name: dnsInfo.mx_provider,
+    provider_name: externalResult ? `${dnsInfo.mx_provider} · ${externalResult.provider}` : dnsInfo.mx_provider,
     explanation: confidence.rationale,
     reviewer_decision: "pending",
   };
 
-  return {
+  const report: EmailDiscoveryReport = {
     founder_id: params.founderId,
     founder_name: params.founderName,
     startup_name: params.startupName,
@@ -530,6 +576,7 @@ export async function runLiveEmailDiscovery(params: {
     discovery_method: discoveryMethod,
     sources,
     verification,
+    dimensions,
     confidence_score: confidence.score,
     confidence_level: confidence.level,
     confidence_rationale: confidence.rationale,
@@ -537,4 +584,7 @@ export async function runLiveEmailDiscovery(params: {
     verified_at: nowIso,
     is_live_checked: true,
   };
+
+  await setCachedVerification(report);
+  return report;
 }

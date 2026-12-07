@@ -33,6 +33,7 @@ export default function OnboardingPage() {
     cvEngineLabel,
     isParsingCv,
     isRunningPipeline,
+    pipelineError,
     loadSampleCandidate,
     parseCvFile,
     parseCvText,
@@ -110,9 +111,25 @@ export default function OnboardingPage() {
     field: "skills" | "education" | "past_companies" | "interests",
     value: string
   ) => {
+    setCandidate((prev) => {
+      const nextRejected =
+        field !== "interests"
+          ? Array.from(new Set([...(prev.rejected_facts ?? []), value]))
+          : prev.rejected_facts;
+      return {
+        ...prev,
+        [field]: prev[field].filter((item) => item !== value),
+        rejected_facts: nextRejected,
+        confirmed_at: undefined,
+      };
+    });
+  };
+
+  const restoreRejectedFact = (fact: string) => {
     setCandidate((prev) => ({
       ...prev,
-      [field]: prev[field].filter((item) => item !== value),
+      rejected_facts: (prev.rejected_facts ?? []).filter((f) => f !== fact),
+      confirmed_at: undefined,
     }));
   };
 
@@ -144,10 +161,18 @@ export default function OnboardingPage() {
   };
 
   const removeProof = (id: string) => {
-    setCandidate((prev) => ({
-      ...prev,
-      proof_of_work: prev.proof_of_work.filter((p) => p.id !== id),
-    }));
+    setCandidate((prev) => {
+      const target = prev.proof_of_work.find((p) => p.id === id);
+      const nextRejected = target
+        ? Array.from(new Set([...(prev.rejected_facts ?? []), target.title]))
+        : prev.rejected_facts;
+      return {
+        ...prev,
+        proof_of_work: prev.proof_of_work.filter((p) => p.id !== id),
+        rejected_facts: nextRejected,
+        confirmed_at: undefined,
+      };
+    });
     if (editingPowId === id) {
       setEditingPowId(null);
     }
@@ -199,10 +224,13 @@ export default function OnboardingPage() {
     const cleanProfile = {
       ...candidate,
       name: candidate.name.trim() || "Builder",
+      confirmed_at: new Date().toISOString(),
     };
     setCandidate(cleanProfile);
-    void runDiscoveryPipeline(cleanProfile);
-    router.push("/app/discover");
+    const ok = await runDiscoveryPipeline(cleanProfile);
+    if (ok) {
+      router.push("/app/discover");
+    }
   };
 
   return (
@@ -330,6 +358,65 @@ export default function OnboardingPage() {
           </div>
         </div>
       </div>
+
+      {/* Extracted vs Candidate-Confirmed Profile Review Gate */}
+      {(candidate.extracted_snapshot || (candidate.rejected_facts && candidate.rejected_facts.length > 0)) && (
+        <div className="rounded-2xl border border-[#1f5e5b]/30 bg-[#fdfbf7] p-5 sm:p-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#1f5e5b]">
+                STEP 02 · REVIEW &amp; CONFIRM EXTRACTED FACTS
+              </div>
+              <h3 className="text-[16.5px] font-medium text-[#1e2421] mt-0.5">
+                Every generated email cites only your confirmed profile below
+              </h3>
+            </div>
+            <span
+              className={`rounded-full px-3 py-1 font-mono-hud text-[10px] uppercase ${
+                candidate.confirmed_at
+                  ? "bg-[#dce5d8] text-[#132b2c]"
+                  : "bg-[#efe9dc] text-[#8b5a2b]"
+              }`}
+            >
+              {candidate.confirmed_at
+                ? `CONFIRMED · ${new Date(candidate.confirmed_at).toLocaleTimeString()}`
+                : "REVIEW PENDING — EDIT OR CONFIRM BELOW"}
+            </span>
+          </div>
+
+          {candidate.extracted_snapshot && (
+            <p className="text-[12.5px] text-[#4e5852] leading-relaxed">
+              Raw resume snapshot preserved ({candidate.extracted_snapshot.skills.length} extracted
+              skills, {candidate.extracted_snapshot.education.length} education entries,{" "}
+              {candidate.extracted_snapshot.proof_of_work.length} projects). Remove inaccurate items
+              below or edit any project description/technologies—rejected items are excluded from all
+              generated emails.
+            </p>
+          )}
+
+          {candidate.rejected_facts && candidate.rejected_facts.length > 0 && (
+            <div className="rounded-xl bg-[#f8f4ec] border border-[#1e2421]/[0.1] p-3 space-y-1.5">
+              <div className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#c65d3b]">
+                REJECTED / EXCLUDED FACTS ({candidate.rejected_facts.length})
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {candidate.rejected_facts.map((fact) => (
+                  <button
+                    key={fact}
+                    type="button"
+                    onClick={() => restoreRejectedFact(fact)}
+                    title="Click to remove from rejected list (you can re-add the field if needed)"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#c65d3b]/30 bg-[#fdfbf7] px-2.5 py-0.5 text-[11px] text-[#9c3f21] hover:bg-[#c65d3b]/10 cursor-pointer"
+                  >
+                    <span className="line-through">{fact}</span>
+                    <span className="font-mono-hud text-[9.5px] uppercase">Unblock</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 3 Quick Context Answers */}
       <div className="koda-ivory-surface rounded-2xl p-6 space-y-5">
@@ -761,7 +848,23 @@ export default function OnboardingPage() {
         )}
       </div>
 
-      {/* Primary Action: Run Backend Discovery & Email Verification Workflow */}
+      {/* Pipeline Error Banner */}
+      {pipelineError && (
+        <div className="rounded-2xl border border-[#c65d3b]/40 bg-[#c65d3b]/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#9c3f21]">
+          <span>
+            <strong>Discovery pipeline error:</strong> {pipelineError}
+          </span>
+          <button
+            type="button"
+            onClick={() => void handleEvaluateAndDiscover()}
+            className="rounded-full bg-[#c65d3b] px-4 py-1.5 text-[12px] font-medium text-[#fdfbf7] cursor-pointer"
+          >
+            Retry Pipeline
+          </button>
+        </div>
+      )}
+
+      {/* Primary Action: Confirm Profile & Run Backend Discovery & Email Verification Workflow */}
       <div className="flex justify-end">
         <button
           type="button"
@@ -773,7 +876,7 @@ export default function OnboardingPage() {
           <span>
             {isRunningPipeline
               ? "Running Startup Discovery & Live Email Checks..."
-              : "Evaluate Resume & Discover Startups"}
+              : "Confirm Profile & Discover Startups"}
           </span>
           {!isRunningPipeline && <ArrowRight className="w-4 h-4" />}
         </button>

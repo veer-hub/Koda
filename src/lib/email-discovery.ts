@@ -5,6 +5,7 @@ import type {
   EmailEvidenceSource,
   EmailPatternCandidate,
   EmailVerificationChecks,
+  EmailVerificationDimensions,
   EmailVerificationRecord,
   EmailVerificationStatus,
   MatchResult,
@@ -222,21 +223,28 @@ export function resolveVerificationStatus(params: {
   verification: EmailVerificationChecks;
   isLiveChecked: boolean;
   providerVerified?: boolean;
+  providerVerdict?: "verified" | "invalid" | "catch_all" | "unknown";
   reviewerDecision?: ReviewerDecision;
 }): EmailVerificationStatus {
-  const { discoveryMethod, verification, isLiveChecked, providerVerified, reviewerDecision } =
-    params;
+  const {
+    discoveryMethod,
+    verification,
+    isLiveChecked,
+    providerVerified,
+    providerVerdict,
+    reviewerDecision,
+  } = params;
 
   if (reviewerDecision === "rejected") {
     return "REJECTED";
   }
-  if (!verification.syntax_valid || verification.is_disposable) {
+  if (!verification.syntax_valid || verification.is_disposable || providerVerdict === "invalid") {
     return "INVALID";
   }
   if (isLiveChecked && !verification.domain_has_mx) {
     return verification.smtp_status === "timeout" ? "UNKNOWN" : "INVALID";
   }
-  if (providerVerified) {
+  if (providerVerified || providerVerdict === "verified") {
     return "PROVIDER_VERIFIED";
   }
   if (discoveryMethod === "public_page_direct" && isLiveChecked) {
@@ -244,13 +252,15 @@ export function resolveVerificationStatus(params: {
   }
   if (
     verification.smtp_status === "accepted_non_proof" &&
-    verification.catch_all_risk !== "high"
+    verification.catch_all_risk !== "high" &&
+    providerVerdict !== "catch_all"
   ) {
     return "SMTP_ACCEPTED";
   }
   if (
     verification.smtp_status === "timeout" ||
-    verification.smtp_status === "catch_all_detected"
+    verification.smtp_status === "catch_all_detected" ||
+    providerVerdict === "catch_all"
   ) {
     return "UNKNOWN";
   }
@@ -306,6 +316,9 @@ export function computeEmailConfidence(params: {
   ) {
     score = Math.min(score, 74);
   }
+  if (verificationStatus === "PROVIDER_VERIFIED") {
+    score = Math.max(score + 26, 88);
+  }
   if (verificationStatus === "INVALID" || verificationStatus === "REJECTED") {
     score = 10;
   }
@@ -324,11 +337,15 @@ export function computeEmailConfidence(params: {
     REJECTED: "Rejected by human reviewer during pre-outreach verification audit.",
   };
 
-  const rationale = `${statusNote[verificationStatus]} ${verification.mx_provider} MX ${
-    verification.domain_has_mx ? "present" : "absent"
-  }${verification.has_spf ? ", SPF pass" : ""}${
-    verification.has_dmarc ? `, DMARC ${verification.dmarc_policy}` : ""
-  }.`;
+  const dnsSummary = !isLiveChecked
+    ? "Live DNS MX check not yet run (local naming prior only)"
+    : verification.domain_has_mx
+      ? `${verification.mx_provider} MX present`
+      : "No active MX records resolved";
+
+  const rationale = `${statusNote[verificationStatus]} ${dnsSummary}${
+    isLiveChecked && verification.has_spf ? ", SPF pass" : ""
+  }${isLiveChecked && verification.has_dmarc ? `, DMARC ${verification.dmarc_policy}` : ""}.`;
 
   const fallback =
     verificationStatus === "PUBLISHED" || verificationStatus === "PROVIDER_VERIFIED"
@@ -336,6 +353,125 @@ export function computeEmailConfidence(params: {
       : "Unconfirmed personal mailbox: review carefully or verify via founder's public hook URL (article/blog/GitHub) before outreach.";
 
   return { score, level, rationale, fallback };
+}
+
+export function buildVerificationDimensions(params: {
+  domain: string;
+  discoveryMethod: EmailDiscoveryMethod;
+  verification: EmailVerificationChecks;
+  verificationStatus: EmailVerificationStatus;
+  isLiveChecked: boolean;
+  sourceUrl?: string;
+  reviewerDecision?: ReviewerDecision;
+}): EmailVerificationDimensions {
+  const {
+    domain,
+    discoveryMethod,
+    verification,
+    verificationStatus,
+    isLiveChecked,
+    sourceUrl,
+    reviewerDecision = "pending",
+  } = params;
+
+  const domain_dns_status: EmailVerificationDimensions["domain_dns_status"] = !isLiveChecked
+    ? "Unchecked (baseline prior)"
+    : verification.domain_has_mx && !verification.is_disposable
+      ? "Domain verified"
+      : "Domain DNS failed";
+
+  const mx_record_status = !isLiveChecked
+    ? `Unchecked — run live DNS check (${verification.mx_provider} prior recorded)`
+    : verification.domain_has_mx
+      ? `MX present (${verification.mx_provider}: ${verification.mx_records.slice(0, 2).join(", ") || "active host"}${verification.has_spf ? ", SPF pass" : ", no SPF"}${verification.has_dmarc ? `, DMARC ${verification.dmarc_policy}` : ", no DMARC"})`
+      : `No active MX records resolved for ${domain}`;
+
+  const pattern_discovery_method: EmailVerificationDimensions["pattern_discovery_method"] =
+    discoveryMethod === "public_page_direct"
+      ? "Publicly published address"
+      : discoveryMethod === "public_colleague_pattern"
+        ? "Pattern inferred (public colleague)"
+        : discoveryMethod === "github_commit_pattern"
+          ? "Pattern inferred (GitHub commit)"
+          : "Pattern inferred (domain/stage prior)";
+
+  const pattern_source =
+    discoveryMethod === "public_page_direct" && sourceUrl
+      ? `Direct match published at ${sourceUrl}`
+      : discoveryMethod === "public_colleague_pattern" && sourceUrl
+        ? `Colleague email format observed on ${sourceUrl}`
+        : discoveryMethod === "github_commit_pattern" && sourceUrl
+          ? `Public GitHub commit metadata at ${sourceUrl}`
+          : `No personal address published publicly; inferred from ${domain} naming priors`;
+
+  let individual_mailbox_status: EmailVerificationDimensions["individual_mailbox_status"];
+  if (verificationStatus === "PUBLISHED") {
+    individual_mailbox_status = "Publicly published address";
+  } else if (verificationStatus === "PROVIDER_VERIFIED") {
+    individual_mailbox_status = "Provider verified";
+  } else if (verificationStatus === "SMTP_ACCEPTED") {
+    individual_mailbox_status = "SMTP accepted (not guaranteed)";
+  } else if (verificationStatus === "INVALID" || verificationStatus === "REJECTED") {
+    individual_mailbox_status = "Mailbox verification failed";
+  } else {
+    individual_mailbox_status = "Mailbox unconfirmed";
+  }
+
+  const human_review_status: EmailVerificationDimensions["human_review_status"] =
+    reviewerDecision === "approved"
+      ? "Human review approved"
+      : reviewerDecision === "rejected"
+        ? "Human review rejected"
+        : "Human review pending";
+
+  const what_was_checked: string[] = [
+    verification.syntax_valid ? "RFC email syntax is valid" : "RFC email syntax failed",
+    verification.is_disposable ? "Disposable/temporary domain detected" : "Non-disposable company domain",
+  ];
+  if (isLiveChecked) {
+    what_was_checked.push(
+      verification.domain_has_mx
+        ? `Live DNS MX lookup succeeded (${verification.mx_provider})`
+        : `Live DNS MX lookup found no active mail exchangers for ${domain}`
+    );
+    what_was_checked.push(
+      `Domain policy records: SPF ${verification.has_spf ? "present" : "missing"}, DMARC ${verification.has_dmarc ? verification.dmarc_policy : "missing"}`
+    );
+    what_was_checked.push(
+      `Public page & GitHub scan: ${pattern_discovery_method}`
+    );
+  } else {
+    what_was_checked.push("Generated ranked domain pattern candidates from local naming priors only");
+  }
+
+  const what_remains_unknown: string[] = [];
+  if (individual_mailbox_status !== "Publicly published address" && individual_mailbox_status !== "Provider verified") {
+    what_remains_unknown.push(
+      "Whether this specific founder mailbox exists or accepts mail (MX/SPF/DMARC/Google Workspace/Microsoft 365 prove domain hosting only, never individual inbox existence)"
+    );
+  }
+  if (!isLiveChecked) {
+    what_remains_unknown.push("Live DNS MX/SPF/DMARC records and public company pages have not yet been fetched");
+  }
+  if (verification.smtp_status === "skipped_flag_off" || verification.smtp_status === "port_25_restricted") {
+    what_remains_unknown.push("SMTP RCPT TO mailbox handshake was not completed");
+  } else if (verification.catch_all_risk === "high" || verification.smtp_status === "catch_all_detected") {
+    what_remains_unknown.push("Catch-all mail server configuration accepts arbitrary addresses, masking invalid recipients");
+  }
+  if (reviewerDecision === "pending") {
+    what_remains_unknown.push("Human reviewer approval before relying on this address");
+  }
+
+  return {
+    domain_dns_status,
+    mx_record_status,
+    pattern_discovery_method,
+    pattern_source,
+    individual_mailbox_status,
+    human_review_status,
+    what_was_checked,
+    what_remains_unknown,
+  };
 }
 
 export function applyReviewerDecision(
@@ -360,9 +496,20 @@ export function applyReviewerDecision(
     isLiveChecked: report.is_live_checked,
   });
 
+  const dimensions = buildVerificationDimensions({
+    domain: report.domain,
+    discoveryMethod: report.discovery_method,
+    verification: report.verification,
+    verificationStatus: nextStatus,
+    isLiveChecked: report.is_live_checked,
+    sourceUrl: report.record.source_url,
+    reviewerDecision: decision,
+  });
+
   return {
     ...report,
     verification_status: nextStatus,
+    dimensions,
     confidence_score: confidence.score,
     confidence_level: confidence.level,
     confidence_rationale: confidence.rationale,
@@ -402,8 +549,8 @@ export function buildBaselineEmailReport(match: MatchResult): EmailDiscoveryRepo
     syntax_valid: validateEmailSyntax(primary.address_preview),
     is_disposable: isDisposableDomain(startup.domain),
     is_role_address: isRoleAddress(primary.address_preview),
-    domain_has_mx: true,
-    mx_records: [`(${founder.mx_provider} prior — run live DNS check)`],
+    domain_has_mx: false,
+    mx_records: [`(Unchecked — run live DNS verification to query MX for ${startup.domain})`],
     mx_provider: founder.mx_provider,
     has_spf: founder.has_spf,
     has_dmarc: founder.has_dmarc,
@@ -411,7 +558,7 @@ export function buildBaselineEmailReport(match: MatchResult): EmailDiscoveryRepo
     smtp_status: "skipped_flag_off",
     catch_all_risk: catchAllRisk,
     smtp_note:
-      "Pattern generated from domain prior. Run live discovery to inspect DNS MX records, public company pages, and disposable/syntax status.",
+      "Pattern generated from domain prior; individual mailbox is unconfirmed. Run live verification to check DNS MX/SPF/DMARC and public company pages.",
   };
 
   const verificationStatus = resolveVerificationStatus({
@@ -425,7 +572,7 @@ export function buildBaselineEmailReport(match: MatchResult): EmailDiscoveryRepo
       label: "Domain Pattern Prior",
       method: "stage_mx_pattern_prior",
       url: `https://${startup.domain}`,
-      snippet: `${startup.stage} company (${startup.domain}) pattern candidate ${primary.pattern}; mailbox unconfirmed.`,
+      snippet: `${startup.stage} company (${startup.domain}) pattern candidate ${primary.pattern}; individual mailbox unconfirmed.`,
     },
     {
       label: "Founder Public Profile Anchor",
@@ -443,6 +590,16 @@ export function buildBaselineEmailReport(match: MatchResult): EmailDiscoveryRepo
   });
 
   const ts = founder.dns_checked_at || new Date().toISOString();
+  const dimensions = buildVerificationDimensions({
+    domain: startup.domain,
+    discoveryMethod: "stage_mx_pattern_prior",
+    verification,
+    verificationStatus,
+    isLiveChecked: false,
+    sourceUrl: `https://${startup.domain}`,
+    reviewerDecision: "pending",
+  });
+
   const record: EmailVerificationRecord = {
     email_address: primary.address_preview,
     discovery_method: "stage_mx_pattern_prior",
@@ -467,6 +624,7 @@ export function buildBaselineEmailReport(match: MatchResult): EmailDiscoveryRepo
     discovery_method: "stage_mx_pattern_prior",
     sources,
     verification,
+    dimensions,
     confidence_score: confidence.score,
     confidence_level: confidence.level,
     confidence_rationale: confidence.rationale,

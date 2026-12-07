@@ -17,7 +17,8 @@ import {
 import { DiscoveryPathLoader, SculpturalSpinner } from "@/components/motion/KodaLoaders";
 import { FounderAvatar, extractFounderProfileLink } from "@/components/workspace/FounderAvatar";
 import { useKoda } from "@/context/KodaContext";
-import { buildBaselineEmailReport } from "@/lib/email-discovery";
+import { buildBaselineEmailReport, buildVerificationDimensions } from "@/lib/email-discovery";
+import { classifyHiringSignal } from "@/lib/hiring-signals";
 
 export default function FounderDossierPage() {
   const params = useParams<{ id: string }>();
@@ -172,6 +173,11 @@ export default function FounderDossierPage() {
             <span>NEED: {match.needFitScore}/60</span>
             <span className="text-right">CONTEXT: {match.warmthScore}/40</span>
           </div>
+          {match.missingSkills.length > 0 && (
+            <div className="text-[11px] text-[#e79d83] pt-1 border-t border-[#f8f4ec]/[0.08]">
+              Missing skills: {match.missingSkills.slice(0, 4).join(", ")}
+            </div>
+          )}
         </div>
       </div>
 
@@ -182,44 +188,57 @@ export default function FounderDossierPage() {
             SUITABLE JOB OPENINGS &amp; STACK
           </div>
           <div className="space-y-3">
-            {match.startup.active_needs.map((need) => (
-              <div
-                key={need.id}
-                className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 space-y-2"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="text-[14.5px] font-medium text-[#1e2421]">{need.title}</div>
-                  <span
-                    className={`rounded-full px-2 py-0.5 font-mono-hud text-[10px] uppercase shrink-0 ${
-                      need.is_live_ats
-                        ? "bg-[#dce5d8] text-[#132b2c]"
-                        : "bg-[#efe9dc] text-[#4e5852]"
-                    }`}
-                  >
-                    {need.is_live_ats ? "LIVE ATS" : need.urgency}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {need.required_skills.map((sk) => (
-                    <span
-                      key={sk}
-                      className="font-mono-hud text-[10.5px] px-2 py-0.5 rounded bg-[#fdfbf7] border border-[#1e2421]/[0.1] text-[#4e5852]"
-                    >
-                      {sk}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  href={need.evidence_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[12px] text-[#1f5e5b] hover:underline"
+            {match.startup.active_needs.map((need) => {
+              const classified = classifyHiringSignal(need, match.startup);
+              return (
+                <div
+                  key={need.id}
+                  className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 space-y-2"
                 >
-                  <span>Verify opening source</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            ))}
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="text-[14.5px] font-medium text-[#1e2421]">{need.title}</div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-mono-hud text-[10px] uppercase shrink-0 ${
+                        classified.category === "verified_open_role"
+                          ? "bg-[#dce5d8] text-[#132b2c]"
+                          : classified.category === "public_hiring_signal"
+                            ? "bg-[#efe9dc] text-[#1f5e5b]"
+                            : "bg-[#c65d3b]/10 text-[#9c3f21]"
+                      }`}
+                    >
+                      {classified.badgeShort} · {classified.status}
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-[#4e5852]">{classified.sourceDescription}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {need.required_skills.map((sk) => (
+                      <span
+                        key={sk}
+                        className="font-mono-hud text-[10.5px] px-2 py-0.5 rounded bg-[#fdfbf7] border border-[#1e2421]/[0.1] text-[#4e5852]"
+                      >
+                        {sk}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7b857e]">
+                    <span>
+                      {classified.location}
+                      {classified.employmentType ? ` · ${classified.employmentType}` : ""} · Checked:{" "}
+                      {classified.lastCheckedAt.slice(0, 10)}
+                    </span>
+                    <a
+                      href={classified.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[12px] text-[#1f5e5b] hover:underline"
+                    >
+                      <span>Verify source URL</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -289,52 +308,69 @@ export default function FounderDossierPage() {
               </div>
             )}
 
-            {report && (
-              <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#dce5d8]/35 p-4 space-y-2.5 text-[12.5px]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono-hud font-medium text-[#132b2c]">
-                    <ShieldCheck className="w-4 h-4 text-[#1f5e5b]" />
-                    <span>{report.record.email_address}</span>
-                  </span>
-                  <span className="font-mono-hud text-[10.5px] font-medium text-[#c65d3b]">
-                    {report.record.verification_status}
-                  </span>
+            {report && (() => {
+              const dims =
+                report.dimensions ??
+                buildVerificationDimensions({
+                  domain: report.domain,
+                  discoveryMethod: report.discovery_method,
+                  verification: report.verification,
+                  verificationStatus: report.verification_status,
+                  isLiveChecked: report.is_live_checked,
+                  sourceUrl: report.record.source_url,
+                  reviewerDecision: report.record.reviewer_decision,
+                });
+              return (
+                <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#dce5d8]/35 p-4 space-y-3 text-[12.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono-hud font-medium text-[#132b2c]">
+                      <ShieldCheck className="w-4 h-4 text-[#1f5e5b]" />
+                      <span>{report.record.email_address}</span>
+                    </span>
+                    <span className="font-mono-hud text-[10.5px] font-medium text-[#c65d3b]">
+                      {dims.individual_mailbox_status}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11.5px] text-[#4e5852]">
+                    <div>DNS: <strong>{dims.domain_dns_status}</strong></div>
+                    <div>MX: <strong>{dims.mx_record_status}</strong></div>
+                    <div>Pattern: <strong>{dims.pattern_discovery_method}</strong></div>
+                    <div>Review: <strong>{dims.human_review_status}</strong></div>
+                  </div>
+                  <p className="text-[11px] text-[#4e5852]">
+                    <strong>Pattern source:</strong> {dims.pattern_source}
+                  </p>
+                  <p className="text-[11px] text-[#9c3f21]">
+                    <strong>Unknown:</strong> {dims.what_remains_unknown[0] || "Human review pending"}
+                  </p>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setEmailReviewerDecision(match.founder.id, "approved")}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#1f5e5b] px-3 py-1 text-[11px] font-medium text-[#f8f4ec] cursor-pointer"
+                    >
+                      <Check className="w-3 h-3" />
+                      <span>Approve</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEmailReviewerDecision(match.founder.id, "rejected")}
+                      className="inline-flex items-center gap-1 rounded-full border border-[#c65d3b]/40 bg-[#fdfbf7] px-3 py-1 text-[11px] font-medium text-[#9c3f21] cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                      <span>Reject</span>
+                    </button>
+                    <Link
+                      href={`/app/compose?founder=${match.founder.id}`}
+                      className="ml-auto inline-flex items-center gap-1 text-[11.5px] font-medium text-[#c65d3b] hover:underline"
+                    >
+                      <span>Draft Email</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </Link>
+                  </div>
                 </div>
-                <div className="text-[11.5px] text-[#4e5852]">
-                  Method: <strong>{report.record.discovery_method}</strong> · Provider:{" "}
-                  <strong>{report.record.provider_name || "—"}</strong> · Reviewer:{" "}
-                  <strong className="uppercase">{report.record.reviewer_decision}</strong>
-                </div>
-                <p className="text-[11.5px] text-[#4e5852] leading-relaxed">
-                  {report.record.explanation}
-                </p>
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setEmailReviewerDecision(match.founder.id, "approved")}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#1f5e5b] px-3 py-1 text-[11px] font-medium text-[#f8f4ec] cursor-pointer"
-                  >
-                    <Check className="w-3 h-3" />
-                    <span>Approve</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmailReviewerDecision(match.founder.id, "rejected")}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#c65d3b]/40 bg-[#fdfbf7] px-3 py-1 text-[11px] font-medium text-[#9c3f21] cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                    <span>Reject</span>
-                  </button>
-                  <Link
-                    href={`/app/compose?founder=${match.founder.id}`}
-                    className="ml-auto inline-flex items-center gap-1 text-[11.5px] font-medium text-[#c65d3b] hover:underline"
-                  >
-                    <span>Draft Email</span>
-                    <ArrowUpRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </div>

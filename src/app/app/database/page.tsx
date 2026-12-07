@@ -20,6 +20,7 @@ import { ResearchScannerLoader, SculpturalSpinner } from "@/components/motion/Ko
 import { FounderAvatar } from "@/components/workspace/FounderAvatar";
 import { useKoda } from "@/context/KodaContext";
 import { applyEmailPattern } from "@/lib/email-discovery";
+import { classifyHiringSignal } from "@/lib/hiring-signals";
 import type { City, EmailVerificationStatus, MatchResult, Stage } from "@/types/domain";
 
 const CITY_OPTS: Array<"All" | City> = ["All", "Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Remote"];
@@ -101,7 +102,10 @@ export default function DatabasePage() {
     founders,
     lastSync,
     storageMode,
+    workspaceStorageMode,
     isSyncingSignals,
+    syncError,
+    verifyError,
     syncLiveSignals,
     trackCustomStartup,
     emailReports,
@@ -194,7 +198,12 @@ export default function DatabasePage() {
           <div className="flex flex-wrap items-center gap-2 font-mono-hud text-[10px] uppercase tracking-[0.18em]">
             <span className="text-[#1f5e5b]">INDIAN STARTUP &amp; LIVE ATS DIRECTORY</span>
             <span className="rounded-full bg-[#dce5d8] px-2.5 py-0.5 text-[#132b2c]">
-              WORKSPACE: BROWSER LOCAL STORAGE
+              WORKSPACE:{" "}
+              {workspaceStorageMode === "supabase"
+                ? "SUPABASE CLOUD SYNC"
+                : workspaceStorageMode === "memory"
+                  ? "BROWSER + SERVER SESSION"
+                  : "BROWSER LOCAL STORAGE"}
             </span>
             <span className="rounded-full bg-[#efe9dc] px-2.5 py-0.5 text-[#4e5852]">
               DIRECTORY: {storageMode === "supabase" ? "SUPABASE" : "SEEDED + LIVE SYNC"}
@@ -233,6 +242,22 @@ export default function DatabasePage() {
           </button>
         </div>
       </div>
+
+      {/* Sync / Verification Error Banner */}
+      {(syncError || verifyError) && (
+        <div className="rounded-2xl border border-[#c65d3b]/40 bg-[#c65d3b]/10 px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#9c3f21]">
+          <span>
+            <strong>Network / Verification error:</strong> {syncError || verifyError}
+          </span>
+          <button
+            type="button"
+            onClick={() => void syncLiveSignals()}
+            className="rounded-full bg-[#c65d3b] px-4 py-1 text-[11.5px] font-medium text-[#fdfbf7] cursor-pointer"
+          >
+            Retry Sync
+          </button>
+        </div>
+      )}
 
       {/* Email Verification Honesty Callout & 8-Status Legend */}
       <div className="rounded-2xl border border-[#c65d3b]/25 bg-[#fdfbf7] p-4 sm:p-5 space-y-3">
@@ -475,6 +500,12 @@ export default function DatabasePage() {
               matchedDomainClusters: [],
               reasons: [],
               matchedSkills: [],
+              missingSkills: [],
+              projectRelevanceScore: 0,
+              hiringSignalCategory: topNeed
+                ? classifyHiringSignal(topNeed, st).category
+                : "product_opportunity_hypothesis",
+              hasMissingSourceEvidence: false,
               matchedNeeds: st.active_needs.slice(0, 1),
               whyRelevant: "",
               citations: [],
@@ -540,30 +571,33 @@ export default function DatabasePage() {
                   ))}
                 </div>
 
-                {topNeed && (
-                  <div className="rounded-xl bg-[#f8f4ec] border border-[#1e2421]/[0.08] p-3 space-y-1">
-                    <div className="flex items-center justify-between gap-2 font-mono-hud text-[10px] uppercase tracking-[0.12em]">
-                      <span className="text-[#c65d3b]">HIRING SIGNAL</span>
-                      <span className="text-[#7b857e]">CHECKED: {checkedLabel}</span>
+                {topNeed && (() => {
+                  const classifiedNeed = classifyHiringSignal(topNeed, st);
+                  return (
+                    <div className="rounded-xl bg-[#f8f4ec] border border-[#1e2421]/[0.08] p-3 space-y-1">
+                      <div className="flex items-center justify-between gap-2 font-mono-hud text-[10px] uppercase tracking-[0.12em]">
+                        <span className="text-[#c65d3b]">{classifiedNeed.badgeShort}</span>
+                        <span className="text-[#7b857e]">CHECKED: {checkedLabel}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] font-medium text-[#1e2421] line-clamp-1">
+                          {topNeed.title}
+                        </span>
+                        {topNeed.evidence_url && (
+                          <a
+                            href={topNeed.evidence_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="shrink-0 inline-flex items-center gap-0.5 font-mono-hud text-[10px] text-[#1f5e5b] hover:underline"
+                          >
+                            <span>Source</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12.5px] font-medium text-[#1e2421] line-clamp-1">
-                        {topNeed.title}
-                      </span>
-                      {topNeed.evidence_url && (
-                        <a
-                          href={topNeed.evidence_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="shrink-0 inline-flex items-center gap-0.5 font-mono-hud text-[10px] text-[#1f5e5b] hover:underline"
-                        >
-                          <span>Source</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
 
               <div className="pt-3 border-t border-[#1e2421]/[0.08] space-y-3">

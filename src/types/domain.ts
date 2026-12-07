@@ -22,6 +22,16 @@ export type Stage = z.infer<typeof StageSchema>;
 export const MxProviderSchema = z.enum(["Google Workspace", "Microsoft 365", "Zoho", "Custom"]);
 export type MxProvider = z.infer<typeof MxProviderSchema>;
 
+export const HiringSignalCategorySchema = z.enum([
+  "verified_open_role",
+  "public_hiring_signal",
+  "product_opportunity_hypothesis",
+]);
+export type HiringSignalCategory = z.infer<typeof HiringSignalCategorySchema>;
+
+export const HiringSignalStatusSchema = z.enum(["active", "closed", "unknown"]);
+export type HiringSignalStatus = z.infer<typeof HiringSignalStatusSchema>;
+
 export const CompanyNeedSchema = z.object({
   id: z.string().min(1),
   category: NeedCategorySchema,
@@ -32,6 +42,11 @@ export const CompanyNeedSchema = z.object({
   is_live_ats: z.boolean().optional(),
   posted_at: z.string().optional(),
   location: z.string().optional(),
+  signal_category: HiringSignalCategorySchema.optional(),
+  employment_type: z.string().optional(),
+  last_checked_at: z.string().optional(),
+  status: HiringSignalStatusSchema.optional(),
+  source_description: z.string().optional(),
 });
 export type CompanyNeed = z.infer<typeof CompanyNeedSchema>;
 
@@ -97,6 +112,16 @@ export const ProofOfWorkSchema = z.object({
 });
 export type ProofOfWork = z.infer<typeof ProofOfWorkSchema>;
 
+export const CandidateExtractedSnapshotSchema = z.object({
+  skills: z.array(z.string()),
+  education: z.array(z.string()),
+  past_companies: z.array(z.string()),
+  proof_of_work: z.array(ProofOfWorkSchema),
+  extracted_at: z.string(),
+  engine: z.string().optional(),
+});
+export type CandidateExtractedSnapshot = z.infer<typeof CandidateExtractedSnapshotSchema>;
+
 export const CandidateProfileSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -117,6 +142,9 @@ export const CandidateProfileSchema = z.object({
     })
     .optional(),
   raw_text: z.string().optional(),
+  extracted_snapshot: CandidateExtractedSnapshotSchema.optional(),
+  rejected_facts: z.array(z.string()).optional(),
+  confirmed_at: z.string().optional(),
 });
 export type CandidateProfile = z.infer<typeof CandidateProfileSchema>;
 
@@ -148,6 +176,10 @@ export interface MatchResult {
   matchedDomainClusters?: string[];
   matchedNeeds: CompanyNeed[];
   matchedSkills: string[];
+  missingSkills: string[];
+  projectRelevanceScore: number;
+  hiringSignalCategory: HiringSignalCategory;
+  hasMissingSourceEvidence: boolean;
   reasons: MatchReason[];
   citations: MatchFactCitation[];
 }
@@ -221,6 +253,29 @@ export interface EmailEvidenceSource {
   snippet: string;
 }
 
+export interface EmailVerificationDimensions {
+  domain_dns_status: "Domain verified" | "Domain DNS failed" | "Unchecked (baseline prior)";
+  mx_record_status: string;
+  pattern_discovery_method:
+    | "Publicly published address"
+    | "Pattern inferred (public colleague)"
+    | "Pattern inferred (GitHub commit)"
+    | "Pattern inferred (domain/stage prior)";
+  pattern_source: string;
+  individual_mailbox_status:
+    | "Publicly published address"
+    | "Mailbox unconfirmed"
+    | "Mailbox verification failed"
+    | "SMTP accepted (not guaranteed)"
+    | "Provider verified";
+  human_review_status:
+    | "Human review pending"
+    | "Human review approved"
+    | "Human review rejected";
+  what_was_checked: string[];
+  what_remains_unknown: string[];
+}
+
 export interface EmailDiscoveryReport {
   founder_id: string;
   founder_name: string;
@@ -234,6 +289,7 @@ export interface EmailDiscoveryReport {
   discovery_method: EmailDiscoveryMethod;
   sources: EmailEvidenceSource[];
   verification: EmailVerificationChecks;
+  dimensions?: EmailVerificationDimensions;
   confidence_score: number;
   confidence_level: EmailConfidenceLevel;
   confidence_rationale: string;
@@ -493,6 +549,7 @@ export interface AntiAiFilterResult {
 export interface FactualVerificationClaim {
   id: string;
   statement: string;
+  paragraph_key?: EmailParagraphKey;
   subject: "candidate" | "founder" | "startup";
   supporting_source?: string;
   source_url?: string;
@@ -637,7 +694,16 @@ export interface ThreadNote {
   created_at: string;
 }
 
-export type OAuthProvider = "simulator" | "gmail" | "outlook";
+export type OAuthProvider = "simulator" | "gmail" | "outlook" | "smtp" | "resend";
+
+export type ThreadMessageDeliveryKind =
+  | "test_email_sent"
+  | "actual_email_sent"
+  | "simulated_reply"
+  | "real_inbound_reply"
+  | "drafted_followup"
+  | "delivered_followup"
+  | "simulated_bounce";
 
 export interface ThreadMessage {
   id: string;
@@ -647,6 +713,30 @@ export interface ThreadMessage {
   subject: string;
   body: string;
   timestamp: string;
+  is_simulated?: boolean;
+  is_draft_only?: boolean;
+  delivery_kind?: ThreadMessageDeliveryKind;
+}
+
+export type OutreachTimelineEventType =
+  | "test_email_sent"
+  | "actual_email_sent"
+  | "simulated_reply"
+  | "real_inbound_reply"
+  | "ai_intent_classified"
+  | "drafted_followup"
+  | "delivered_followup"
+  | "simulated_bounce"
+  | "stage_changed";
+
+export interface OutreachTimelineEvent {
+  id: string;
+  type: OutreachTimelineEventType;
+  label: string;
+  timestamp: string;
+  source: string;
+  detail: string;
+  is_simulated: boolean;
 }
 
 export interface OutreachRecord {
@@ -665,6 +755,10 @@ export interface OutreachRecord {
   fact_ids: string[];
   linter_score: number;
   safe_to_email: string;
+  delivery_mode?: "test_send" | "actual_send";
+  real_email_sent?: boolean;
+  attempt_count?: number;
+  intended_founder_target?: string;
   thread_id?: string;
   message_id?: string;
   sent_at?: string;
@@ -676,6 +770,7 @@ export interface OutreachRecord {
   completed_followups?: FollowUpStepId[];
   internal_notes?: ThreadNote[];
   messages: ThreadMessage[];
+  events?: OutreachTimelineEvent[];
 }
 
 export interface LiveSyncReport {

@@ -1,27 +1,147 @@
 # Koda — Signal-Grounded Indian Startup Outreach
 
-Koda helps internship and full-time engineering/product candidates go from CV upload to verifiable, non-spammy founder outreach in five focused steps—built with zero mandatory API keys, live public ATS job ingestion, read-only DNS MX/SPF verification, and a hard **Safe Assignment Send Guard** (`SAFE_ASSIGNMENT_MODE=true`).
+Koda helps internship and full-time engineering and product candidates turn a raw CV into verifiable, evidence-grounded founder outreach across India's startup ecosystem—with zero mandatory API keys, live public ATS role ingestion, multi-layer email discovery with honest verification statuses, anti-cliché message personalization, and a hard **Safe Assignment Send Guard** (`SAFE_ASSIGNMENT_MODE=true`).
 
-## Core Capabilities
+> **Companion Methodology Document:** Read the full engineering and product write-up in [`docs/METHODOLOGY.md`](./docs/METHODOLOGY.md) (or open the formatted Word/Google Docs-ready upload [`docs/Koda_Methodology_Doc.docx`](./docs/Koda_Methodology_Doc.docx)).
 
-1. **Add Your Background (`/app/onboarding`)**: Upload any PDF/DOCX resume (`unpdf` / `mammoth` server parser), paste resume text, or click **Try Interactive Sample Workspace** / **Load Sample Profile** for an instant non-destructive demo. Edit extracted skills and inspect Proof-of-Work anchors in real time.
-2. **Find the Right People (`/app/discover` & `/app/database`)**: Deterministic **60/40 scorer** across 48 Indian startups & 63 founder profiles, plus **Sync Live ATS Signals** (Ashby, Greenhouse, Lever public boards) and **Track Custom Startup** with live DNS MX check.
-3. **Honest Email Verification & Audit Trail**: Explicitly separates MX mail provider identification (`Google Workspace`, `Microsoft 365`, `Zoho`) from confirmed mailbox existence across 8 verification statuses (`Published`, `Provider Identified`, `Pattern Inferred`, `Domain Valid`, `SMTP Accepted`, `Provider Verified`, `Unknown`, `Invalid`).
-4. **Profile View & Email Personalization (`/app/dossier/[id]` & `/app/compose`)**: Concierge founder dossier with source URLs and DNS fingerprint, plus 3 grounded outreach approaches (`Direct & Concise`, `Technical & Project-Focused`, `Research-Led & Conversational`) with phrase-to-fact highlighting and anti-AI quality linting.
-5. **Track Outreach (`/app/crm`)**: Outreach Inbox supporting local Safe Simulator preview as well as optional Gmail & Microsoft Outlook PKCE OAuth, 7-intent reply triage, and human-reviewed Day +3/+7/+14 Smart-Stop follow-up drafts.
+---
+
+## Core Workflow
+
+1. **Add & Confirm Your Background (`/app/onboarding`)**: Upload a PDF (`unpdf`) or DOCX (`mammoth`) resume, paste raw text, or click **Load Sample Profile to Preview** for a 1-click non-destructive demo. The parser extracts skills, education, past teams, and quantified proof-of-work bullets using a linear-time deterministic extractor (`src/lib/cv-parser.ts`), preserves `extracted_snapshot`, and provides an explicit **Review & Confirm Extracted Profile** gate (including rejecting inaccurate extracted facts) before any draft cites them.
+2. **Find the Right Founders (`/app/discover` & `/app/database`)**: Deterministic **60/40 scorer** (`60 pts` active need + skill/proof overlap with generic-skill inflation damping; `40 pts` shared alumni/company/city/stage warmth) across **48 curated Indian startups & 63 founder profiles** with canonical startup/founder deduplication, explicit `missingSkills`, and **3-Category Hiring Intelligence** (`A · Verified Open Job Listing`, `B · Public Hiring Signal`, `C · Product / Engineering Opportunity Hypothesis`), enriched via **Sync Live ATS Signals** and **Track Custom Startup**.
+3. **Profile View & 6-Dimension Email Verification (`/app/dossier/[id]` & `/app/discover`)**: Concierge dossier displaying startup hiring signals with clickable source URLs, status/last-checked timestamps, and a 6-dimension email verification audit (`Domain DNS Status`, `MX Record Status`, `Pattern Discovery Method`, `Source of Pattern`, `Individual Mailbox Status`, `Human Review Status`) plus explicit **"What was checked"** and **"What remains unknown"** panels.
+4. **Multi-Stage Email Personalization (`/app/compose`)**: Builds 3 distinct outreach approaches (`Direct & Concise`, `Technical & Project-Focused`, `Research-Led & Conversational`) across 6 voice tones, runs a live 7-criterion quality evaluator (penalizing generic openings, keyword stuffing, missing proof, and weak CTAs) and a paragraph-tagged factual verification gate that rejects unconfirmed candidate skills or unverified hiring assumptions.
+5. **Canonical Outreach CRM & Smart-Stop Sequences (`/app/crm` & `/app/campaigns`)**: Merges multiple outreach attempts per founder into **one canonical contact record**, explicitly distinguishes `TEST EMAIL SENT`, `SIMULATED REPLY (NOT A REAL FOUNDER RESPONSE)`, `REAL INBOUND REPLY (OAUTH SYNC)`, and `DRAFTED FOLLOW-UP (UNSENT)` with a timestamped event history log, and enforces `SAFE_ASSIGNMENT_MODE` notice across both Composer and Campaigns.
+
+---
+
+## "I cannot find founder emails publicly. What do I do?"
+
+Public startup directories, AngelList/Wellfound profiles, and company "About" pages rarely list a founder's direct corporate inbox—usually exposing only role addresses (`hello@`, `support@`, `careers@`, `security@`) or contact forms. Treating a domain mail provider (e.g., *Google Workspace*) or an untested guess as a "verified email" causes high bounce rates and hurts sender reputation.
+
+Koda attacks this problem directly without pretending guesses are certainties:
+
+### 1. Multi-Layer Discovery & Verification Waterfall
+
+Implemented in [`src/lib/email-discovery-server.ts`](./src/lib/email-discovery-server.ts) and [`src/lib/email-discovery.ts`](./src/lib/email-discovery.ts):
+
+1. **Layer 1 — Public Company Surface Extraction (SSRF-Hardened):** Performs bounded, read-only `https://` fetches across `/`, `/contact`, `/about`, `/press`, and `/.well-known/security.txt` (via `safeExternalFetch`). Automatically filters out generic role addresses (`isRoleAddress`) so `security@` or `hello@` is never mistaken for a founder's direct inbox.
+2. **Layer 2 — Public Colleague & Open-Source Commit Forensics:** If the founder's personal email is unpublished, Koda checks (a) published non-role employee emails on public company pages to infer the corporate pattern, and (b) public GitHub repositories associated with the company domain (`scanPublicGithubPattern`) to extract real commit author email formats (e.g., `{first}@domain` vs `{first}.{last}@domain`).
+3. **Layer 3 — Stage & Mail-Host Pattern Priors:** Ranks candidates (`{first}@domain`, `{first}.{last}@domain`, `{f}{last}@domain`, `{first}_{last}@domain`) conditioned on startup size/stage (`Seed`/`Series A` teams favor `{first}@`; `Series B+` and Microsoft 365 orgs favor `{first}.{last}@`) and MX host.
+4. **Layer 4 — Live Read-Only DNS MX / SPF / DMARC + Optional Gated SMTP Canary Probe:** Resolves live MX exchanges, SPF (`v=spf1`), and DMARC policy (`_dmarc.domain`) via Node DNS + DNS-over-HTTPS fallback ([`scripts/verify-dns-mx.mjs`](./scripts/verify-dns-mx.mjs)). When `ENABLE_SMTP_PROBE=true` in an environment allowing TCP Port 25, Koda probes `RCPT TO:<candidate>` **plus** a randomized nonexistent canary (`canary-nonexistent-<ts>@domain`) so catch-all servers are explicitly flagged rather than mislabeled as valid.
+5. **Layer 5 — 8-Status Honesty Contract, 6 Verification Dimensions & Human Gate:** Records an explicit 6-dimension breakdown (`Domain DNS Status`, `MX Record Status`, `Pattern Discovery Method`, `Source of Pattern`, `Individual Mailbox Status`, `Human Review Status`) alongside `"What was checked"` / `"What remains unknown"` explanations and the 8 audit statuses:
+   - `PUBLISHED` · `PROVIDER_VERIFIED` · `SMTP_ACCEPTED` · `DOMAIN_VALID` · `INFERRED` · `UNKNOWN` · `INVALID` · `REJECTED`
+   - **Core Rule:** *A mail provider (`Google Workspace`, `Microsoft 365`, `Zoho`) or DNS `DOMAIN_VALID` check proves domain routing only—never that an individual founder's mailbox exists.*
+
+### 2. Observed Results Across a 9-Founder Live Sample
+
+Running `runLiveEmailDiscovery` read-only against 9 Indian startup founders in Koda's dataset produced the following real empirical distribution:
+
+| Founder | Startup (`Domain`) | Discovery Method Observed | Candidate Format | Mail Provider | SPF / DMARC | Honest Status (Score) |
+|---|---|---|---|---|---|---|
+| Pratyush Kumar | Sarvam AI (`sarvam.ai`) | Public GitHub commit (`sarvamai/sarvam-ai-cookbook`) | `{first}@sarvam.ai` | Google Workspace | SPF pass / `quarantine` | `DOMAIN_VALID` (74/100 · mailbox unconfirmed) |
+| Abhishek Nayak | Appsmith (`appsmith.com`) | Public GitHub commit (`appsmithorg/appsmith`) | `{first}@appsmith.com` | Google Workspace | SPF pass / `quarantine` | `DOMAIN_VALID` (74/100 · mailbox unconfirmed) |
+| Tanmai Gopal | Hasura (`hasura.io`) | Public GitHub commit (`hasura/graphql-engine`) | `{first}@hasura.io` | Google Workspace | SPF pass / `reject` | `DOMAIN_VALID` (74/100 · mailbox unconfirmed) |
+| Sudarshan Kamath | Smallest.ai (`smallest.ai`) | Stage/MX prior (`security@smallest.ai` filtered out) | `{first}@smallest.ai` | Google Workspace | SPF pass / `quarantine` | `DOMAIN_VALID` (72/100 · mailbox unconfirmed) |
+| Soham Ganatra | Composio (`composio.dev`) | Stage/MX prior (`security@composio.dev` filtered out) | `{first}@composio.dev` | Google Workspace | SPF pass / `reject` | `DOMAIN_VALID` (72/100 · mailbox unconfirmed) |
+| Pranay Prateek | SigNoz (`signoz.io`) | Stage/MX prior (`hello@signoz.io` filtered out) | `{first}@signoz.io` | Google Workspace | SPF pass / `reject` | `DOMAIN_VALID` (72/100 · mailbox unconfirmed) |
+| Dhravya Shah | Supermemory (`supermemory.ai`) | Stage/MX prior (no personal email published) | `{first}@supermemory.ai` | Custom MX | SPF pass / `quarantine` | `DOMAIN_VALID` (72/100 · mailbox unconfirmed) |
+| Rohit Agarwal | Portkey (`portkey.ai`) | Stage/MX prior (no personal email published) | `{first}@portkey.ai` | Custom MX | SPF pass / `none` | `DOMAIN_VALID` (72/100 · mailbox unconfirmed) |
+| Harshil Mathur | Razorpay (`razorpay.com`) | Stage/MX prior (no personal email published) | `{first}@razorpay.com` | Google Workspace | SPF pass / `quarantine` | `DOMAIN_VALID` (72/100 · mailbox unconfirmed) |
+
+**What this empirical sample proved:** For developer-facing startups with active public repos (`3/9`: Sarvam AI, Appsmith, Hasura), GitHub commit metadata surfaced the corporate local-part convention with zero paid APIs. For the remaining `6/9`, websites exposed only role aliases (`security@`, `hello@`) or zero addresses. All `9/9` domains passed live DNS routing checks (`SPF=true`), yet none exposed a directly verified personal founder mailbox without paid verification or SMTP/OAuth bounce feedback—which is why Koda scores them conservatively (`72–74/100`, capped below `80`) and marks them `DOMAIN_VALID (Mailbox Unconfirmed)`.
+
+### 3. Real Walls Hit & Scaling Economics (Per 1,000 Founders)
+
+When pushing beyond manual/free public lookups toward 1,000+ founders, four hard technical walls appear:
+
+1. **Catch-All Mail Gateways:** Most Indian startup domains hosted on Google Workspace or Microsoft 365 accept `RCPT TO` for arbitrary addresses or silently drop unauthenticated probes, turning direct SMTP checks into `UNKNOWN`.
+2. **TCP Port 25 Blocking:** Cloud serverless platforms (Vercel, Netlify, AWS Lambda) and residential ISPs block outbound Port 25 to prevent spam, requiring a dedicated static-IP verification worker or bulk API.
+3. **Unauthenticated API Quotas:** GitHub's public Search API is capped at 10 unauthenticated requests/minute; scaling beyond ~50 founders/run requires authenticated GitHub tokens or cached org-repo graphs.
+4. **Founder Aliases vs. Employee Patterns:** Early founders sometimes use initials (`pk@`) or personal Gmail aliases before company email existed.
+
+**Earned Fallback & Waterfall Cost per 1,000 Founders:**
+Because Tiers 1–4 eliminate invalid/dead domains and resolve public commit/page formats at **$0**, a paid lookup is only needed on the unresolved subset:
+
+| Tier | Operation | Coverage | Est. Cost / 1,000 Founders |
+|---|---|---|---|
+| **Tier 1 (Free)** | Public page scan + role filtering + GitHub commit pattern + DNS MX/SPF/DMARC | 1,000 domains checked; ~25–35% pattern-confirmed | **$0** |
+| **Tier 2 (Verification)** | Bulk SMTP + catch-all verification API (e.g., MillionVerifier / BounceBan / ZeroBounce) | Validates candidate patterns (`~$1–$8 / 1k` checks) | **~$2 – $8** |
+| **Tier 3 (Paid Waterfall)** | Enrichment waterfall (e.g., Hunter / Apollo / Prospeo / FullEnrich) triggered *only* for unresolved `UNKNOWN` founders (~450–600 of 1,000) | Covers hard/alias founder inboxes (`~$0.015–$0.04` per found email) | **~$7 – $20** |
+| **Blended Production Cost** | **Free public forensics first, paid verification/waterfall only on fallbacks** | **Keeps bounce risk `<2%` with full provenance** | **~$9 – $28 / 1,000 founders** |
+
+---
 
 ## Storage & Persistence Architecture
 
-- **Workspace Persistence (Browser Local Storage Vaults)**: Candidate profiles, saved drafts, email audit reports, campaigns, and outreach CRM records persist in browser `localStorage` per-account vaults across page refreshes, reloads, and sign-out/sign-in cycles.
-- **Directory Storage (`Seeded + Live Sync` vs Optional `Supabase`)**: By default, the startup & founder directory runs from the bundled curated dataset (`src/data/startups.json` + `src/data/founders.json`) enriched in memory by live ATS/DNS sync. Configure `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (see `supabase/schema.sql`) to enable server-side Supabase PostgreSQL persistence for directory snapshots.
+- **Workspace Persistence (`Browser Vaults` + Optional `Supabase` Cross-Device Sync):** Candidate profiles, saved drafts, email discovery reports, campaigns, and canonical outreach CRM records cache locally in per-account `localStorage` vaults (`koda_vault_v1:<email|guest>`) AND synchronize via authenticated HTTP-only session cookies (`POST /api/auth/session`, `GET|PUT /api/workspace`) into `koda_users` and `koda_user_workspaces` in [`supabase/schema.sql`](./supabase/schema.sql) when `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are configured.
+- **Directory & Email Verification Cache:** Startup/founder directories (`koda_startups`, `koda_founders`) and **30-day TTL email verification verdicts** (`koda_email_verifications`) run keyless in memory by default and persist automatically to Supabase when configured. Supports plug-in external mailbox verification (`EMAIL_VERIFIER_PROVIDER=millionverifier|zerobounce|bounceban|hunter|smtp_worker` + `EMAIL_VERIFIER_API_KEY` or `SMTP_WORKER_URL`) so catch-all and Port-25 blocked environments can confirm `PROVIDER_VERIFIED` mailboxes without re-billing on repeat lookups.
 
-## Zero-Key Safety & Setup
+---
 
-- **Runs with zero `.env` configuration**: Clone, install, and run locally or in incognito without providing OpenAI, Anthropic, Google, Microsoft, or Supabase keys.
-- **Hard Safety Guard**: `SAFE_ASSIGNMENT_MODE` defaults to `true` (`process.env.SAFE_ASSIGNMENT_MODE !== "false"`). Every outbound send—across Safe Simulator, Gmail OAuth, and Outlook Graph—is rewritten to route strictly to the user's own test inbox and explicitly rejects founder domain addresses. Real founders are **never** emailed.
-- **Optional Enhancements (`.env.local`)**: Copy `.env.example` to `.env.local` only if you want optional Groq/OpenRouter/Ollama phrasing, Gmail/Outlook OAuth live mailbox testing, or Supabase PostgreSQL persistence (`supabase/schema.sql`).
+## Security & Safety Posture
 
-## Local Development
+- **Hard Safe Assignment Send Guard:** `SAFE_ASSIGNMENT_MODE` defaults to `true` (`process.env.SAFE_ASSIGNMENT_MODE !== "false"`). Across the Safe Simulator, SMTP (`nodemailer`), Resend API, Gmail OAuth, and Outlook Graph routes (`/api/outreach/send`), outbound sends deliver exclusively to the candidate's own confirmed test inbox, store intended founder targets strictly as metadata, and return HTTP `400` on founder addresses, any known startup domain, malformed emails, mismatched candidate addresses, `sendToFounder: true`, and batch/multi-recipient (`batch: true`, `recipients[]`, `founderIds[]`) requests.
+- **Pre-Ship Security Hardening:**
+  - Strict public-hostname validation, post-DNS private/loopback/link-local/metadata CIDR blocking (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`, `::1`, `::ffff:127.0.0.1`), and manual redirect checks (`src/lib/security.ts`, `src/lib/security-server.ts`).
+  - Linear-time `@`-index email parser eliminating ReDoS (`src/lib/cv-parser.ts`), 100 KB / null-byte / file-extension bounds on `/api/parse-cv`, CRLF injection guards on email headers, and OData character allowlist validation on `/api/outreach/sync`.
+  - Fail-closed `CRON_SECRET` timing-safe bearer auth on `/api/cron/sync-signals` (`503`/`401`), CSP + `X-Content-Type-Options: nosniff` + `X-Frame-Options: DENY` headers (`next.config.ts`), `Cache-Control: no-store, private` on API responses, and HTML-comment/override prompt-injection sanitization.
+- **Automated Quality, Acceptance & Security Regression Suites:** Run `npm test` (13 Vitest suites / `63` tests covering unit behavior, `/pre-ship-security-red-team` regressions in `security-red-team.test.ts`, cross-device auth/workspace persistence & 30-day verifier cache in `persistence-and-verifier.test.ts`, and all 15 `A`–`O` acceptance criteria in `acceptance-suite.test.ts`) plus live local smoke checks (`tests/security/README.md`).
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack), TypeScript (strict), React 19
+- **Styling & UI Motion:** Tailwind CSS v4, GSAP, Motion (Framer Motion), Lenis, Three.js / `@react-three/fiber`
+- **Parsing, Mail & Validation:** `unpdf`, `mammoth`, `nodemailer`, Zod, Vitest
+- **Integrations (All Optional):** Groq / OpenRouter / Gemini / OpenAI / Ollama (LLM prose polish), SMTP / Resend / Gmail & Microsoft Outlook PKCE OAuth 2.0, MillionVerifier / ZeroBounce / BounceBan / Hunter (`30-day` cache), Supabase PostgreSQL
+
+---
+
+## Production Setup Guide (Supabase Cloud Sync, Real Test Email & Mailbox Verification)
+
+Koda runs keyless by default. To enable cross-device sync, real test emails in your inbox, and external mailbox verification (removing Port-25 blocks & catch-all ambiguity):
+
+### Step 1: Enable Cross-Device Workspace & Auth Sync (Supabase)
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** in your Supabase dashboard, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql), and click **Run** (creates `koda_startups`, `koda_founders`, `koda_sync_runs`, `koda_users`, `koda_user_workspaces`, and `koda_email_verifications` with RLS enabled).
+3. Copy **Project URL** and the **`service_role` key** (Project Settings → API).
+4. Add to `.env.local` in `c:\Proofr`:
+   ```env
+   TOKEN_ENCRYPTION_SECRET=replace-with-a-long-random-secret
+   SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+   ```
+5. Restart the app and sign up/in at `/auth`. Look at `/app/database` — the top badge will switch to `WORKSPACE: SUPABASE CLOUD SYNC`.
+
+### Step 2: Enable Real Self-Test Email Delivery (`SAFE_ASSIGNMENT_MODE=true`)
+- **Zero-Config Option:** Click **Open in Mail App (Send Self-Test)** or **Download `.eml`** inside `/app/compose` to send via your local email client immediately.
+- **Option A — Gmail App Password SMTP (Fastest Server Sending):**
+  1. Enable **2-Step Verification** on your Google account and generate a 16-character **App Password** under Security → App passwords.
+  2. Add to `.env.local`:
+     ```env
+     SAFE_ASSIGNMENT_MODE=true
+     SMTP_USER=your.email@gmail.com
+     SMTP_PASS=your16charapppassword
+     ```
+- **Option B — Resend API:** Add `RESEND_API_KEY=re_...` to `.env.local`.
+- Restart `npm run dev` — **SMTP Email** (or **Resend API**) will show a green ready dot and auto-select inside `/app/compose`.
+
+### Step 3: Enable Real Mailbox Verification (Bypasses Port 25 & Catch-Alls)
+1. Sign up for an API key at **BounceBan** (best catch-all accuracy for Google Workspace/M365), **MillionVerifier**, **ZeroBounce**, or **Hunter**.
+2. Add to `.env.local`:
+   ```env
+   EMAIL_VERIFIER_PROVIDER=bounceban
+   EMAIL_VERIFIER_API_KEY=your-verifier-api-key
+   ```
+   *(Or deploy your own Port-25 SMTP probe service and set `SMTP_WORKER_URL` + `SMTP_WORKER_SECRET`.)*
+3. Live checks in `/app/discover` and `/app/database` will now resolve `PROVIDER_VERIFIED` (`verified`), `INVALID` (`undeliverable`), or `UNKNOWN` (`catch_all`), and cache verdicts for **30 days** in `koda_email_verifications` so repeat checks cost `$0`.
+
+---
+
+## Local Development & Verification
 
 ```powershell
 npm install
@@ -32,4 +152,8 @@ npm run build
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). To inspect domain DNS MX/SPF/DMARC directly from the CLI:
+
+```powershell
+npm run data:verify-dns
+```

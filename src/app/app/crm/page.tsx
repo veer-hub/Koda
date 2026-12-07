@@ -149,7 +149,7 @@ export default function CrmPage() {
             </span>
             {oauthStatus.gmail.configured && !oauthStatus.gmail.connected && (
               <a
-                href="/api/oauth/gmail/start"
+                href="/api/oauth/gmail/start?returnTo=%2Fapp%2Fcrm"
                 className="text-[#c65d3b] font-medium hover:underline"
               >
                 Connect Gmail
@@ -388,8 +388,11 @@ export default function CrmPage() {
                       {activeEntry.rec.founder_name}
                     </h3>
                     <div className="font-mono-hud text-[10.5px] text-[#7b857e]">
-                      LINT {activeEntry.rec.linter_score}/100 · SAFE COPY TO:{" "}
-                      {activeEntry.rec.safe_to_email}
+                      LINT {activeEntry.rec.linter_score}/100 ·{" "}
+                      {activeEntry.rec.delivery_mode === "actual_send"
+                        ? "ACTUAL SEND"
+                        : `TEST SEND ONLY TO: ${activeEntry.rec.safe_to_email}`}{" "}
+                      · {activeEntry.rec.attempt_count ?? 1} ATTEMPT(S) (1 CANONICAL CONTACT)
                     </div>
                   </div>
                 </div>
@@ -518,7 +521,7 @@ export default function CrmPage() {
                               className="inline-flex items-center gap-1 rounded-full bg-[#132b2c] hover:bg-[#1f5e5b] px-3 py-0.5 text-[11px] font-medium text-[#f8f4ec] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                             >
                               <Clock className="w-3 h-3 text-[#e79d83]" />
-                              <span>Stage Step</span>
+                              <span>Save Drafted Follow-up (Unsent)</span>
                             </button>
                           </div>
                         </div>
@@ -540,28 +543,90 @@ export default function CrmPage() {
               {/* Conversation Thread Timeline */}
               <div className="space-y-3">
                 <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#7b857e]">
-                  CONVERSATION TIMELINE
+                  CONVERSATION TIMELINE (TEST SENDS VS SIMULATED PREVIEWS VS DRAFTS)
                 </div>
-                {activeEntry.rec.messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`rounded-xl p-4 border text-[13px] space-y-1.5 ${
-                      msg.sender === "founder_sim"
-                        ? "bg-[#dce5d8]/45 border-[#1f5e5b]/30"
-                        : msg.sender === "mailer_daemon"
-                          ? "bg-[#c65d3b]/10 border-[#c65d3b]/30"
-                          : "bg-[#f8f4ec] border-[#1e2421]/[0.08]"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[10.5px] text-[#7b857e]">
-                      <span>{msg.from}</span>
-                      <span>{new Date(msg.timestamp).toLocaleString()}</span>
+                {activeEntry.rec.messages.map((msg) => {
+                  const badgeLabel =
+                    msg.delivery_kind === "simulated_reply" || msg.sender === "founder_sim"
+                      ? "SIMULATED REPLY — NOT A REAL FOUNDER RESPONSE"
+                      : msg.delivery_kind === "simulated_bounce" || msg.sender === "mailer_daemon"
+                        ? "SIMULATED BOUNCE PREVIEW"
+                        : msg.delivery_kind === "drafted_followup" || msg.is_draft_only
+                          ? "DRAFTED FOLLOW-UP (UNSENT — NOT DELIVERED TO FOUNDER)"
+                          : msg.delivery_kind === "real_inbound_reply"
+                            ? "REAL INBOUND REPLY (OAUTH SYNC)"
+                            : msg.delivery_kind === "actual_email_sent"
+                              ? "ACTUAL EMAIL SENT"
+                              : activeEntry.rec.real_email_sent
+                                ? "REAL TEST EMAIL SENT (CANDIDATE INBOX ONLY)"
+                                : activeEntry.rec.provider === "simulator"
+                                  ? "LOCAL OUTBOX LOG (NO EXTERNAL EMAIL SENT)"
+                                  : "TEST EMAIL SENT (CANDIDATE INBOX ONLY)";
+
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`rounded-xl p-4 border text-[13px] space-y-1.5 ${
+                        msg.sender === "founder_sim" || msg.is_simulated
+                          ? "bg-[#efe9dc]/75 border-[#c65d3b]/35"
+                          : msg.sender === "mailer_daemon"
+                            ? "bg-[#c65d3b]/10 border-[#c65d3b]/30"
+                            : "bg-[#f8f4ec] border-[#1e2421]/[0.08]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-mono-hud text-[9.5px] uppercase ${
+                            msg.is_simulated || msg.sender === "founder_sim"
+                              ? "bg-[#c65d3b]/15 text-[#9c3f21]"
+                              : msg.is_draft_only
+                                ? "bg-[#efe9dc] text-[#8b5a2b]"
+                                : "bg-[#dce5d8] text-[#132b2c]"
+                          }`}
+                        >
+                          {badgeLabel}
+                        </span>
+                        <span className="font-mono-hud text-[10.5px] text-[#7b857e]">
+                          {new Date(msg.timestamp).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="font-mono-hud text-[10.5px] text-[#7b857e]">{msg.from}</div>
+                      <div className="font-medium text-[#1e2421]">{msg.subject}</div>
+                      <p className="whitespace-pre-wrap text-[#4e5852] leading-relaxed">{msg.body}</p>
                     </div>
-                    <div className="font-medium text-[#1e2421]">{msg.subject}</div>
-                    <p className="whitespace-pre-wrap text-[#4e5852] leading-relaxed">{msg.body}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
+
+              {/* Explicit Timestamped Event History Audit */}
+              {activeEntry.rec.events && activeEntry.rec.events.length > 0 && (
+                <div className="rounded-xl border border-[#1e2421]/[0.1] bg-[#f8f4ec] p-4 space-y-2">
+                  <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#1f5e5b]">
+                    EVENT AUDIT HISTORY ({activeEntry.rec.events.length})
+                  </div>
+                  <div className="space-y-1.5 text-[11.5px]">
+                    {activeEntry.rec.events.map((evt) => (
+                      <div
+                        key={evt.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#fdfbf7] border border-[#1e2421]/[0.08] px-3 py-1.5"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="font-medium text-[#1e2421]">
+                            {evt.label}{" "}
+                            <span className="font-mono-hud text-[10px] text-[#7b857e]">
+                              [{evt.source}]
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#4e5852]">{evt.detail}</div>
+                        </div>
+                        <span className="font-mono-hud text-[10px] text-[#7b857e] shrink-0">
+                          {new Date(evt.timestamp).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Inline Quick Reply Composer */}
               <div className="rounded-xl border border-[#1e2421]/[0.12] bg-[#fdfbf7] p-4 space-y-2.5">
@@ -643,10 +708,10 @@ export default function CrmPage() {
                 </div>
               </div>
 
-              {/* Inbound Scenario Controls */}
+              {/* Inbound Scenario Controls (Explicitly Marked Simulated Preview) */}
               <div className="pt-3 border-t border-[#1e2421]/[0.1] space-y-2">
                 <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#7b857e]">
-                  TEST INBOUND REPLY &amp; SMART-STOP SCENARIOS
+                  SIMULATE PREVIEW EVENTS (LOCAL ONLY — NOT REAL FOUNDER REPLIES)
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -655,35 +720,35 @@ export default function CrmPage() {
                     className="inline-flex items-center gap-1 rounded-full border border-[#1f5e5b]/30 bg-[#dce5d8]/45 px-3 py-1 text-[11.5px] font-medium text-[#132b2c] cursor-pointer"
                   >
                     <MailCheck className="w-3.5 h-3.5 text-[#1f5e5b]" />
-                    <span>Interested Reply</span>
+                    <span>Simulate Interested Reply</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => simulateThreadEvent(activeEntry.rec.id, "question")}
                     className="rounded-full border border-[#1f5e5b]/25 bg-[#f8f4ec] px-3 py-1 text-[11.5px] font-medium text-[#132b2c] cursor-pointer"
                   >
-                    Question Reply
+                    Simulate Question Reply
                   </button>
                   <button
                     type="button"
                     onClick={() => simulateThreadEvent(activeEntry.rec.id, "not_now")}
                     className="rounded-full border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-1 text-[11.5px] font-medium text-[#4e5852] cursor-pointer"
                   >
-                    Not Now / Q3
+                    Simulate Not Now / Q3
                   </button>
                   <button
                     type="button"
                     onClick={() => simulateThreadEvent(activeEntry.rec.id, "ooo")}
                     className="rounded-full border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-1 text-[11.5px] font-medium text-[#4e5852] cursor-pointer"
                   >
-                    Out of Office
+                    Simulate OOO
                   </button>
                   <button
                     type="button"
                     onClick={() => simulateThreadEvent(activeEntry.rec.id, "bounce")}
                     className="rounded-full border border-[#c65d3b]/30 bg-[#c65d3b]/10 px-3 py-1 text-[11.5px] font-medium text-[#c65d3b] cursor-pointer"
                   >
-                    550 Bounce
+                    Simulate 550 Bounce
                   </button>
                   <button
                     type="button"

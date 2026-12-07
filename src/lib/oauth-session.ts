@@ -14,6 +14,7 @@ export interface PkceCookiePayload {
   provider: "gmail" | "outlook";
   state: string;
   code_verifier: string;
+  return_to?: string;
 }
 
 export interface AuthSessionBundle {
@@ -67,6 +68,20 @@ export function getAppBaseUrl(req?: Request): string {
     }
   }
   return "http://localhost:3000";
+}
+
+export function sanitizeAppReturnPath(raw?: string | null, fallback = "/app/compose"): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (
+    !trimmed.startsWith("/app/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    /[\r\n\0]/.test(trimmed)
+  ) {
+    return fallback;
+  }
+  return trimmed;
 }
 // END GUARD open-redirect-origin
 
@@ -142,11 +157,27 @@ export function serializeCookieToken(bundle: OAuthTokenBundle): string {
   return encryptTokenPayload(bundle);
 }
 
-export async function readAuthSession(): Promise<AuthSessionBundle | null> {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get(AUTH_SESSION_COOKIE)?.value;
-  if (!raw) return null;
-  return decryptTokenPayload<AuthSessionBundle>(raw);
+export async function readAuthSession(req?: Request): Promise<AuthSessionBundle | null> {
+  if (req) {
+    const cookieHeader = req.headers.get("cookie") || "";
+    const entry = cookieHeader
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(`${AUTH_SESSION_COOKIE}=`));
+    if (entry) {
+      const rawFromReq = decodeURIComponent(entry.slice(`${AUTH_SESSION_COOKIE}=`.length));
+      const parsed = decryptTokenPayload<AuthSessionBundle>(rawFromReq);
+      if (parsed) return parsed;
+    }
+  }
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(AUTH_SESSION_COOKIE)?.value;
+    if (!raw) return null;
+    return decryptTokenPayload<AuthSessionBundle>(raw);
+  } catch {
+    return null;
+  }
 }
 
 export function serializeAuthSession(bundle: AuthSessionBundle): string {

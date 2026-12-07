@@ -115,7 +115,9 @@ export function normalizeAtsJobs(
 
       const jobUrl = String(job.jobUrl || job.applyUrl || `https://jobs.ashbyhq.com/${slug}`);
       const postedAt = job.publishedAt ? String(job.publishedAt).slice(0, 10) : undefined;
-      const desc = String(job.descriptionPlain || "");
+      const desc = String(job.descriptionPlain || "").replace(/\s+/g, " ").trim();
+      const employmentType = String(job.employmentType || (job.isRemote ? "Remote" : "") || "").trim() || undefined;
+      const checkedAt = new Date().toISOString();
 
       results.push({
         id: `live_ashby_${slug}_${slugifyId(title)}`,
@@ -127,6 +129,13 @@ export function normalizeAtsJobs(
         is_live_ats: true,
         posted_at: postedAt,
         location: loc,
+        signal_category: "verified_open_role",
+        employment_type: employmentType,
+        last_checked_at: checkedAt,
+        status: "active",
+        source_description: desc
+          ? desc.slice(0, 260)
+          : `${title}${dept ? ` · ${dept}` : ""} (${loc}) on Ashby.`,
       });
       if (results.length >= limit) break;
     }
@@ -145,6 +154,7 @@ export function normalizeAtsJobs(
 
       const jobUrl = String(job.absolute_url || `https://boards.greenhouse.io/${slug}`);
       const postedAt = job.updated_at ? String(job.updated_at).slice(0, 10) : undefined;
+      const checkedAt = new Date().toISOString();
 
       results.push({
         id: `live_gh_${slug}_${slugifyId(title)}`,
@@ -156,6 +166,10 @@ export function normalizeAtsJobs(
         is_live_ats: true,
         posted_at: postedAt,
         location: loc,
+        signal_category: "verified_open_role",
+        last_checked_at: checkedAt,
+        status: "active",
+        source_description: `${title} (${loc}) published on Greenhouse.`,
       });
       if (results.length >= limit) break;
     }
@@ -176,17 +190,27 @@ export function normalizeAtsJobs(
         typeof job.createdAt === "number"
           ? new Date(job.createdAt).toISOString().slice(0, 10)
           : undefined;
+      const commitment = String((cats as { commitment?: string }).commitment || "").trim() || undefined;
+      const plainDesc = String(job.descriptionPlain || "").replace(/\s+/g, " ").trim();
+      const checkedAt = new Date().toISOString();
 
       results.push({
         id: `live_lever_${slug}_${slugifyId(title)}`,
         category: inferCategoryFromRole(title, dept),
         title: `Live Role: ${title}`,
         evidence_url: jobUrl,
-        required_skills: extractRoleSkills(title, `${dept} ${String(job.descriptionPlain || "").slice(0, 400)}`),
+        required_skills: extractRoleSkills(title, `${dept} ${plainDesc.slice(0, 400)}`),
         urgency: /\b(intern|founding|ai|lead)\b/i.test(title) ? "high" : "medium",
         is_live_ats: true,
         posted_at: createdAt,
         location: loc,
+        signal_category: "verified_open_role",
+        employment_type: commitment,
+        last_checked_at: checkedAt,
+        status: "active",
+        source_description: plainDesc
+          ? plainDesc.slice(0, 260)
+          : `${title}${dept ? ` · ${dept}` : ""} (${loc}) on Lever.`,
       });
       if (results.length >= limit) break;
     }
@@ -306,6 +330,11 @@ export function normalizeYcHiringCompanies(
           is_live_ats: true,
           posted_at: new Date().toISOString().slice(0, 10),
           location: city,
+          signal_category: "verified_open_role",
+          employment_type: "Full-time / Founding",
+          last_checked_at: new Date().toISOString(),
+          status: "active",
+          source_description: `YC active hiring directory entry (${batch}): ${cleanOneLinerText}.`,
         },
       ],
       recent_triggers: [

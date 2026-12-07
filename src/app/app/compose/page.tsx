@@ -9,10 +9,12 @@ import {
   BookmarkCheck,
   CheckCircle2,
   Copy,
+  Download,
   ExternalLink,
   Eye,
   FileText,
   Lock,
+  Mail,
   PenLine,
   RefreshCw,
   Send,
@@ -36,6 +38,7 @@ import {
   runFinalFactualVerification,
   runPersonalizationPipeline,
 } from "@/lib/personalization/pipeline";
+import { buildEmlDownloadContent, buildSafeTestPayload } from "@/lib/safe-send";
 import { countWords } from "@/lib/utils";
 import type {
   EmailAngle,
@@ -127,6 +130,9 @@ function ComposeInner() {
     setSelectedFounderId,
     userTestEmail,
     setUserTestEmail,
+    oauthStatus,
+    refreshOAuthStatus,
+    disconnectOAuth,
     sendSafeOutreach,
     savedDrafts,
     saveEmailDraft,
@@ -157,9 +163,53 @@ function ComposeInner() {
 
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
   const [provider, setProvider] = useState<OAuthProvider>("simulator");
+  const [userPickedProvider, setUserPickedProvider] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [lastSentThreadId, setLastSentThreadId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (userPickedProvider) return;
+    if (oauthStatus.gmail.connected) {
+      setProvider("gmail");
+    } else if (oauthStatus.outlook.connected) {
+      setProvider("outlook");
+    } else if (oauthStatus.smtp?.configured) {
+      setProvider("smtp");
+    } else if (oauthStatus.resend?.configured) {
+      setProvider("resend");
+    }
+  }, [oauthStatus, userPickedProvider]);
+
+  useEffect(() => {
+    const connected = searchParams.get("oauth_connected");
+    const oauthErr = searchParams.get("oauth_error");
+    if (connected === "gmail") {
+      void refreshOAuthStatus();
+      setProvider("gmail");
+      toast.success("Gmail OAuth connected. Self-test emails will send from your own Gmail.");
+    } else if (oauthErr) {
+      toast.error(
+        oauthErr === "google_not_configured"
+          ? "Set GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env.local to use Gmail OAuth."
+          : `Gmail OAuth did not complete (${oauthErr}).`
+      );
+    }
+  }, [searchParams, refreshOAuthStatus]);
+
+  useEffect(() => {
+    const connectedEmail = oauthStatus.gmail.connected
+      ? oauthStatus.gmail.email
+      : oauthStatus.outlook.connected
+        ? oauthStatus.outlook.email
+        : null;
+    if (
+      connectedEmail &&
+      (!userTestEmail.trim() || userTestEmail === "candidate.test@example.com")
+    ) {
+      setUserTestEmail(connectedEmail);
+    }
+  }, [oauthStatus, userTestEmail, setUserTestEmail]);
 
   useEffect(() => {
     if (qFounder) setSelectedFounderId(qFounder);
@@ -550,9 +600,28 @@ function ComposeInner() {
       liveAudit.factual.passed &&
       liveAudit.evaluation.passed_factual_gate
   );
+  const recipientDomain = userTestEmail.trim().split("@")[1]?.toLowerCase() || "";
+  const testEmailBlockedDomain =
+    Boolean(recipientDomain) &&
+    recipientDomain === activeMatch.startup.domain.trim().toLowerCase().replace(/^www\./, "");
 
   return (
     <div className="space-y-6">
+      {/* Strict SAFE_ASSIGNMENT_MODE Delivery Safety Notice */}
+      <div className="rounded-2xl border border-[#1f5e5b]/30 bg-[#132b2c] text-[#f8f4ec] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#e79d83] shrink-0 mt-0.5" />
+          <div className="text-[12.5px] leading-snug">
+            <strong>Assignment Safety Mode Active (SAFE_ASSIGNMENT_MODE):</strong> Zero emails are
+            ever sent to founders or startup domains. Test sends deliver exclusively to your own
+            candidate inbox below; the intended founder is stored as metadata only.
+          </div>
+        </div>
+        <span className="font-mono-hud text-[10px] uppercase tracking-[0.14em] rounded-full bg-[#f8f4ec]/10 px-3 py-1 text-[#e79d83]">
+          FOUNDER SEND DISABLED
+        </span>
+      </div>
+
       {/* Relevant Context Bar */}
       <div className="rounded-2xl border border-[#1f5e5b]/25 bg-[#dce5d8]/45 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -1190,7 +1259,13 @@ function ComposeInner() {
                     className="inline-flex items-center gap-2 rounded-full bg-[#c65d3b] hover:bg-[#ad4c2d] px-5 py-2 text-[12.5px] font-medium text-[#fdfbf7] shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     {isSending ? <SculpturalSpinner size="sm" /> : <Send className="w-3.5 h-3.5" />}
-                    <span>{isSending ? "Sending Copy..." : "Send Copy to Yourself"}</span>
+                    <span>
+                      {isSending
+                        ? "Sending Copy..."
+                        : provider === "simulator"
+                          ? "Log in Local Outbox (No Email)"
+                          : "Send Real Test Email to Yourself"}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1412,7 +1487,7 @@ function ComposeInner() {
                 </span>
               </div>
 
-              <div className="space-y-2 max-h-[280px] overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
                 {liveAudit.factual.claims.map((claim) => (
                   <div
                     key={claim.id}
@@ -1422,8 +1497,11 @@ function ComposeInner() {
                         : "bg-[#f8f4ec] border-[#1e2421]/[0.08]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 font-mono-hud text-[9.5px] uppercase">
-                      <span className="text-[#7b857e]">{claim.subject} claim</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[9.5px] uppercase">
+                      <span className="text-[#7b857e]">
+                        {claim.paragraph_key ? `${claim.paragraph_key.replace(/_/g, " ")} · ` : ""}
+                        {claim.subject === "candidate" ? "Candidate Profile" : "Company Research"}
+                      </span>
                       <span
                         className={
                           claim.status === "unsupported"
@@ -1440,6 +1518,17 @@ function ComposeInner() {
                     <p className="text-[11px] text-[#4e5852]">
                       {claim.supporting_source ? `Source: ${claim.supporting_source}` : claim.note}
                     </p>
+                    {claim.source_url && (
+                      <a
+                        href={claim.source_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[10.5px] text-[#1f5e5b] hover:underline"
+                      >
+                        <span>Inspect evidence link</span>
+                        <ExternalLink className="w-2.5 h-2.5" />
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1448,36 +1537,168 @@ function ComposeInner() {
 
           {/* 4. Send Copy to Self */}
           <div className="koda-ivory-surface rounded-2xl p-6 space-y-4">
-            <div className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#c65d3b]">
-              SEND COPY TO YOUR INBOX
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono-hud text-[10px] uppercase tracking-[0.18em] text-[#c65d3b]">
+                SEND COPY TO YOUR INBOX
+              </span>
+              <span className="font-mono-hud text-[10px] text-[#7b857e]">
+                {oauthStatus.gmail.connected
+                  ? "GMAIL CONNECTED"
+                  : oauthStatus.outlook.connected
+                    ? "OUTLOOK CONNECTED"
+                    : oauthStatus.smtp?.configured
+                      ? "SMTP RELAY READY"
+                      : oauthStatus.resend?.configured
+                        ? "RESEND READY"
+                        : "NO SERVER MAIL CONFIGURED"}
+              </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[12px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11.5px]">
               {(
                 [
-                  { id: "simulator" as const, label: "Local Outbox" },
-                  { id: "gmail" as const, label: "Gmail OAuth" },
-                  { id: "outlook" as const, label: "Outlook OAuth" },
+                  {
+                    id: "smtp" as const,
+                    label: "SMTP Email",
+                    ready: Boolean(oauthStatus.smtp?.configured),
+                  },
+                  {
+                    id: "resend" as const,
+                    label: "Resend API",
+                    ready: Boolean(oauthStatus.resend?.configured),
+                  },
+                  {
+                    id: "gmail" as const,
+                    label: "Gmail OAuth",
+                    ready: Boolean(oauthStatus.gmail.connected),
+                  },
+                  {
+                    id: "outlook" as const,
+                    label: "Outlook OAuth",
+                    ready: Boolean(oauthStatus.outlook.connected),
+                  },
+                  {
+                    id: "simulator" as const,
+                    label: "Local Outbox (Sim)",
+                    ready: true,
+                  },
                 ] as const
               ).map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setProvider(opt.id)}
-                  className={`rounded-xl py-2 px-2 font-medium border cursor-pointer transition-colors ${
+                  onClick={() => {
+                    setUserPickedProvider(true);
+                    setProvider(opt.id);
+                  }}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 px-2 font-medium border cursor-pointer transition-colors ${
                     provider === opt.id
                       ? "bg-[#132b2c] text-[#f8f4ec] border-[#132b2c]"
                       : "bg-[#f8f4ec] text-[#4e5852] border-[#1e2421]/[0.12]"
                   }`}
                 >
-                  {opt.label}
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      opt.id === "simulator"
+                        ? "bg-[#e79d83]"
+                        : opt.ready
+                          ? "bg-[#4ade80]"
+                          : "bg-[#7b857e]/50"
+                    }`}
+                  />
+                  <span>{opt.label}</span>
                 </button>
               ))}
             </div>
 
+            {provider === "simulator" && (
+              <div className="rounded-xl border border-[#c65d3b]/25 bg-[#c65d3b]/[0.07] p-3 text-[11.5px] leading-relaxed text-[#4e5852]">
+                <strong className="text-[#1e2421]">Local Outbox (Simulator)</strong> saves test sends
+                inside KODA&apos;s CRM only—it does <strong>not</strong> dispatch a real external
+                email. To receive an email in your inbox, choose <strong>SMTP Email</strong>,{" "}
+                <strong>Resend API</strong>, OAuth, or click <strong>Open in Mail App</strong> below.
+              </div>
+            )}
+
+            {provider === "smtp" && !oauthStatus.smtp?.configured && (
+              <div className="rounded-xl border border-[#c65d3b]/30 bg-[#f8f4ec] p-3 text-[11.5px] space-y-1 text-[#4e5852]">
+                <div className="font-medium text-[#1e2421]">
+                  Activate isolated delivery via a free transactional SMTP relay (e.g., Brevo — 300/day, no personal Google account):
+                </div>
+                <pre className="rounded-lg bg-[#132b2c] text-[#f8f4ec] p-2 font-mono-hud text-[10.5px] overflow-x-auto">
+                  {`SMTP_HOST=smtp-relay.brevo.com\nSMTP_PORT=587\nSMTP_USER=your_brevo_login\nSMTP_PASS=your_brevo_smtp_key`}
+                </pre>
+                <div>Add these lines to `.env.local` in the project root and restart `npm run dev`.</div>
+              </div>
+            )}
+
+            {provider === "resend" && !oauthStatus.resend?.configured && (
+              <div className="rounded-xl border border-[#c65d3b]/30 bg-[#f8f4ec] p-3 text-[11.5px] space-y-1 text-[#4e5852]">
+                <div className="font-medium text-[#1e2421]">Activate real delivery via Resend API:</div>
+                <pre className="rounded-lg bg-[#132b2c] text-[#f8f4ec] p-2 font-mono-hud text-[10.5px] overflow-x-auto">
+                  {`RESEND_API_KEY=re_xxxxxxxxx`}
+                </pre>
+                <div>Add to `.env.local` and restart `npm run dev`.</div>
+              </div>
+            )}
+
+            {provider === "gmail" && !oauthStatus.gmail.connected && (
+              <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#f8f4ec] p-3 text-[11.5px] text-[#4e5852] flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {oauthStatus.gmail.configured
+                    ? "Connect your own Gmail account via OAuth so each evaluator sends test copies from their own inbox:"
+                    : "Set GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env.local to enable per-user Gmail OAuth."}
+                </span>
+                {oauthStatus.gmail.configured && (
+                  <a
+                    href={`/api/oauth/gmail/start?returnTo=${encodeURIComponent(
+                      activeMatch ? `/app/compose?founder=${activeMatch.founder.id}` : "/app/compose"
+                    )}`}
+                    className="rounded-full bg-[#c65d3b] px-3 py-1 text-[11px] font-medium text-[#fdfbf7]"
+                  >
+                    Connect Gmail
+                  </a>
+                )}
+              </div>
+            )}
+
+            {provider === "gmail" && oauthStatus.gmail.connected && (
+              <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#dce5d8]/45 p-3 text-[11.5px] text-[#132b2c] flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Connected via Gmail OAuth as{" "}
+                  <strong>{oauthStatus.gmail.email}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void disconnectOAuth("gmail")}
+                  className="text-[11px] font-medium text-[#c65d3b] hover:underline cursor-pointer"
+                >
+                  Disconnect
+                </button>
+              </div>
+            )}
+
+            {provider === "outlook" && !oauthStatus.outlook.connected && (
+              <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#f8f4ec] p-3 text-[11.5px] text-[#4e5852] flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {oauthStatus.outlook.configured
+                    ? "Connect your Outlook account to deliver real test copies via Microsoft Graph:"
+                    : "Set MICROSOFT_CLIENT_ID & MICROSOFT_CLIENT_SECRET in .env.local to enable Outlook OAuth."}
+                </span>
+                {oauthStatus.outlook.configured && (
+                  <a
+                    href="/api/oauth/outlook/start"
+                    className="rounded-full bg-[#c65d3b] px-3 py-1 text-[11px] font-medium text-[#fdfbf7]"
+                  >
+                    Connect Outlook
+                  </a>
+                )}
+              </div>
+            )}
+
             <div className="space-y-1">
               <label className="font-mono-hud text-[10px] uppercase tracking-[0.14em] text-[#7b857e] block">
-                YOUR EMAIL ADDRESS (FOR SELF-COPY DELIVERY)
+                YOUR CANDIDATE EMAIL ADDRESS (TEST DELIVERY ONLY)
               </label>
               <input
                 type="email"
@@ -1485,6 +1706,76 @@ function ComposeInner() {
                 onChange={(e) => setUserTestEmail(e.target.value)}
                 className="w-full rounded-xl border border-[#1e2421]/[0.14] bg-[#f8f4ec] px-3 py-2 text-[13px]"
               />
+              {testEmailBlockedDomain && (
+                <p className="text-[11px] text-[#c65d3b] pt-0.5">
+                  Blocked by SAFE_ASSIGNMENT_MODE: recipient cannot match startup domain ({activeMatch.startup.domain}). Use your personal candidate email instead.
+                </p>
+              )}
+              <p className="text-[11px] text-[#7b857e] pt-0.5">
+                Intended founder ({activeMatch.founder.name} @ {activeMatch.startup.name}) is saved as metadata only and never emailed.
+              </p>
+            </div>
+
+            {/* Zero-config instant real-inbox launchers (mailto & RFC-822 .eml) */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1e2421]/[0.08]">
+              <button
+                type="button"
+                disabled={testEmailBlockedDomain || !userTestEmail.trim() || !canApproveOrSend}
+                onClick={() => {
+                  try {
+                    const safe = buildSafeTestPayload({
+                      userTestEmail,
+                      founderName: activeMatch.founder.name,
+                      startupName: activeMatch.startup.name,
+                      startupDomain: activeMatch.startup.domain,
+                      subject,
+                      body,
+                    });
+                    const mailtoUrl = `mailto:${encodeURIComponent(safe.to)}?subject=${encodeURIComponent(
+                      safe.subject
+                    )}&body=${encodeURIComponent(safe.body)}`;
+                    window.location.href = mailtoUrl;
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : "Enter a valid personal test email first.");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1f5e5b]/35 bg-[#dce5d8]/55 hover:bg-[#dce5d8] px-3.5 py-1.5 text-[11.5px] font-medium text-[#132b2c] cursor-pointer disabled:opacity-50"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#1f5e5b]" />
+                <span>Open in Mail App (Send Self-Test)</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={testEmailBlockedDomain || !userTestEmail.trim() || !canApproveOrSend}
+                onClick={() => {
+                  try {
+                    const safe = buildSafeTestPayload({
+                      userTestEmail,
+                      founderName: activeMatch.founder.name,
+                      startupName: activeMatch.startup.name,
+                      startupDomain: activeMatch.startup.domain,
+                      subject,
+                      body,
+                    });
+                    const eml = buildEmlDownloadContent(safe, userTestEmail.trim());
+                    const blob = new Blob([eml], { type: "message/rfc822;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `koda-test-${activeMatch.startup.id}.eml`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast.success("Downloaded RFC-822 .eml test copy.");
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : "Could not export .eml draft.");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1e2421]/[0.16] bg-[#f8f4ec] hover:border-[#132b2c] px-3.5 py-1.5 text-[11.5px] font-medium text-[#1e2421] cursor-pointer disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5 text-[#7b857e]" />
+                <span>Download .eml</span>
+              </button>
             </div>
           </div>
         </div>

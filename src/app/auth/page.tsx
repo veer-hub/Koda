@@ -222,16 +222,38 @@ function AuthPageInner() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === "signup") {
       if (!name.trim() || !email.includes("@") || password.length < 6) {
         toast.error("Enter your full name, valid email, and at least 6 characters.");
         return;
       }
-      persistLocalSession(name.trim(), email.trim(), "email", true);
-      toast.success(`Welcome to ${BRAND.name}. Upload your CV to start discovery.`);
-      router.push("/app");
+      try {
+        const res = await fetch("/api/auth/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signup",
+            name: name.trim(),
+            email: email.trim(),
+            password,
+          }),
+        });
+        const data = (await res.json()) as {
+          user?: { name: string; email: string };
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          toast.error(data.error || "Could not create account.");
+          return;
+        }
+        persistLocalSession(data.user.name, data.user.email, "email", true);
+        toast.success(`Welcome to ${BRAND.name}. Upload your CV to start discovery.`);
+        router.push("/app");
+      } catch {
+        toast.error("Could not reach server authentication endpoint.");
+      }
       return;
     }
 
@@ -240,9 +262,30 @@ function AuthPageInner() {
         toast.error("Enter a valid email and password.");
         return;
       }
-      persistLocalSession(email.split("@")[0] || "Builder", email.trim());
-      toast.success(`Signed in to ${BRAND.name} Studio.`);
-      router.push("/app");
+      try {
+        const res = await fetch("/api/auth/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "login",
+            email: email.trim(),
+            password,
+          }),
+        });
+        const data = (await res.json()) as {
+          user?: { name: string; email: string };
+          error?: string;
+        };
+        if (!res.ok || !data.user) {
+          toast.error(data.error || "Sign in failed.");
+          return;
+        }
+        persistLocalSession(data.user.name, data.user.email, "email", false);
+        toast.success(`Signed in to ${BRAND.name} Studio.`);
+        router.push("/app");
+      } catch {
+        toast.error("Could not reach server authentication endpoint.");
+      }
       return;
     }
 

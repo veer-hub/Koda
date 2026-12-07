@@ -1,13 +1,21 @@
 import { NextResponse } from "next/server";
 import { encryptTokenPayload } from "@/lib/crypto";
-import { createPkcePair, getAppBaseUrl, PKCE_COOKIE } from "@/lib/oauth-session";
+import {
+  createPkcePair,
+  getAppBaseUrl,
+  PKCE_COOKIE,
+  sanitizeAppReturnPath,
+} from "@/lib/oauth-session";
 
 export async function GET(req: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const baseUrl = getAppBaseUrl(req);
+  const { searchParams } = new URL(req.url);
+  const returnTo = sanitizeAppReturnPath(searchParams.get("returnTo"), "/app/compose");
 
   if (!clientId) {
-    return NextResponse.redirect(`${baseUrl}/?oauth_error=google_not_configured#tracker`);
+    const sep = returnTo.includes("?") ? "&" : "?";
+    return NextResponse.redirect(`${baseUrl}${returnTo}${sep}oauth_error=google_not_configured`);
   }
 
   const { code_verifier, code_challenge, state } = createPkcePair();
@@ -34,7 +42,12 @@ export async function GET(req: Request) {
   );
   res.cookies.set(
     PKCE_COOKIE,
-    encryptTokenPayload({ provider: "gmail", state, code_verifier }),
+    encryptTokenPayload({
+      provider: "gmail",
+      state,
+      code_verifier,
+      return_to: returnTo,
+    }),
     {
       httpOnly: true,
       sameSite: "lax",

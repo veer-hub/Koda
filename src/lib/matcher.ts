@@ -7,6 +7,7 @@ import type {
   MatchResult,
   Startup,
 } from "@/types/domain";
+import { classifyHiringSignal } from "@/lib/hiring-signals";
 import { normalizeToken } from "@/lib/utils";
 
 function toTokenSet(items: string[]): Set<string> {
@@ -34,6 +35,75 @@ const GENERIC_BUZZWORDS = new Set([
   "product",
   "business",
 ]);
+
+// Generic overlap skills weighted lower so generic matches cannot inflate scores
+const GENERIC_TECH_SKILLS = new Set([
+  "ai",
+  "api",
+  "rest api",
+  "search",
+  "pdf",
+  "performance",
+  "full stack",
+  "full-stack",
+  "cloud",
+  "data",
+  "software",
+  "backend",
+  "frontend",
+  "saas",
+]);
+
+function skillWeight(skill: string): number {
+  return GENERIC_TECH_SKILLS.has(normalizeToken(skill)) ? 0.45 : 1.0;
+}
+
+function normalizeDomainKey(domain: string): string {
+  return domain.trim().toLowerCase().replace(/^www\./, "");
+}
+
+function startupRichnessScore(s: Startup): number {
+  const liveCount = s.active_needs.filter((n) => n.is_live_ats).length;
+  return liveCount * 10 + s.active_needs.length + s.recent_triggers.length;
+}
+
+function deduplicateStartups(startups: Startup[]): Map<string, Startup> {
+  const canonicalById = new Map<string, Startup>();
+  const byDomain = new Map<string, Startup>();
+
+  for (const s of startups) {
+    const dom = normalizeDomainKey(s.domain);
+    const existingDom = byDomain.get(dom);
+    if (!existingDom || startupRichnessScore(s) > startupRichnessScore(existingDom)) {
+      byDomain.set(dom, s);
+      canonicalById.set(s.id, s);
+      if (existingDom && existingDom.id !== s.id) {
+        canonicalById.set(existingDom.id, s);
+      }
+    } else {
+      canonicalById.set(s.id, existingDom);
+    }
+  }
+  return canonicalById;
+}
+
+function deduplicateFounders(founders: Founder[], canonicalStartupMap: Map<string, Startup>): Founder[] {
+  const seenIds = new Set<string>();
+  const seenPairs = new Set<string>();
+  const deduped: Founder[] = [];
+
+  for (const f of founders) {
+    if (seenIds.has(f.id)) continue;
+    const startup = canonicalStartupMap.get(f.startup_id);
+    if (!startup) continue;
+    const pairKey = `${startup.id}::${f.name.trim().toLowerCase()}`;
+    if (seenPairs.has(pairKey)) continue;
+    seenIds.add(f.id);
+    seenPairs.add(pairKey);
+    deduped.push(f.startup_id === startup.id ? f : { ...f, startup_id: startup.id });
+  }
+  return deduped;
+}
 
 interface DomainClusterRule {
   name: string;
@@ -120,7 +190,8 @@ export function rankFoundersForCandidate(
   startups: Startup[],
   founders: Founder[]
 ): MatchResult[] {
-  const startupMap = new Map(startups.map((s) => [s.id, s]));
+  const startupMap = deduplicateStartups(startups);
+  const uniqueFounders = deduplicateFounders(founders, startupMap);
 
   const candidateSkillTokens = toTokenSet([
     ...candidate.skills,
@@ -138,7 +209,7 @@ export function rankFoundersForCandidate(
 
   const results: MatchResult[] = [];
 
-  for (const founder of founders) {
+  for (const founder of uniqueFounders) {
     const startup = startupMap.get(founder.startup_id);
     if (!startup) continue;
 
@@ -160,10 +231,15 @@ export function rankFoundersForCandidate(
 
     for (const need of startup.active_needs) {
       const reqMatches = overlapCount(need.required_skills, candidateSkillTokens);
+      const weightedMatchSum = reqMatches.reduce((sum, s) => sum + skillWeight(s), 0);
+      const weightedTotal = Math.max(
+        1,
+        need.required_skills.reduce((sum, s) => sum + skillWeight(s), 0)
+      );
       const needTitleWords = tokenizePhrase(need.title);
       const powTextHits = needTitleWords.filter((w) => candidatePowWords.has(w));
-      const ratio = reqMatches.length / Math.max(1, need.required_skills.length);
-      const urgencyBonus = need.urgency === "high" ? 3 : 0;
+      const ratio = weightedMatchSum / weightedTotal;
+      const urgencyBonus = need.urgency === "high" && (reqMatches.length > 0 || powTextHits.length > 0) ? 3 : 0;
       const liveFreshnessBonus = need.is_live_ats && (reqMatches.length > 0 || powTextHits.length > 0) ? 2 : 0;
       const candidateRaw = Math.min(
         35,
@@ -178,11 +254,30 @@ export function rankFoundersForCandidate(
       }
     }
 
-    // Prioritize live ATS matches first when selecting primaryNeed
+    // Prioritize verified open roles first when selecting primaryNeed
     matchedNeeds.sort((a, b) => Number(Boolean(b.is_live_ats)) - Number(Boolean(a.is_live_ats)));
 
-    const needPoints = Math.min(35, bestNeedScore);
     const primaryNeed = matchedNeeds[0] ?? startup.active_needs[0];
+    const classifiedPrimary = primaryNeed
+      ? classifyHiringSignal(primaryNeed, startup)
+      : classifyHiringSignal(
+          {
+            id: `hyp_${startup.id}`,
+            category: "engineering",
+            title: startup.one_liner,
+            evidence_url: `https://${startup.domain}`,
+            required_skills: startup.tech_stack.slice(0, 3),
+            urgency: "medium",
+          },
+          startup
+        );
+
+    const hasMissingSourceEvidence =
+      !primaryNeed ||
+      !/^https?:\/\//i.test(primaryNeed.evidence_url) ||
+      !/^https?:\/\//i.test(founder.public_hook_url);
+
+    const needPoints = Math.max(0, Math.min(35, bestNeedScore - (hasMissingSourceEvidence ? 4 : 0)));
 
     reasons.push({
       axis: "need_fit",
@@ -191,17 +286,15 @@ export function rankFoundersForCandidate(
       maxPoints: 35,
       detail:
         matchedNeeds.length > 0
-          ? `Matches ${primaryNeed.is_live_ats ? "live ATS role" : "active need"} "${primaryNeed.title}"`
-          : `Partial overlap with "${primaryNeed.title}"`,
+          ? `Matches ${classifiedPrimary.badgeShort}: "${primaryNeed.title}"`
+          : `Limited overlap with "${primaryNeed?.title || startup.one_liner}" (${classifiedPrimary.badgeShort})`,
     });
 
     if (primaryNeed) {
       citations.push({
         fact_id: primaryNeed.id,
         source: "company_need",
-        label: primaryNeed.is_live_ats
-          ? `Live ATS Role (${primaryNeed.category})`
-          : `Active Need (${primaryNeed.category})`,
+        label: classifiedPrimary.categoryLabel,
         detail: primaryNeed.title,
         url: primaryNeed.evidence_url,
       });
@@ -249,11 +342,16 @@ export function rankFoundersForCandidate(
       });
     }
 
-    // 1B. Tech Stack Overlap (0 - 15 pts)
+    // 1B. Tech Stack Overlap (0 - 15 pts) with generic-tech inflation guard
     const matchedSkills = overlapCount(startup.tech_stack, candidateSkillTokens);
+    const weightedMatchedStack = matchedSkills.reduce((sum, s) => sum + skillWeight(s), 0);
+    const weightedStackDenom = Math.max(
+      1,
+      startup.tech_stack.slice(0, 5).reduce((sum, s) => sum + skillWeight(s), 0)
+    );
     const stackPoints = Math.min(
       15,
-      Math.round((matchedSkills.length / Math.max(1, Math.min(5, startup.tech_stack.length))) * 15)
+      Math.round((weightedMatchedStack / weightedStackDenom) * 15)
     );
     reasons.push({
       axis: "need_fit",
@@ -265,6 +363,27 @@ export function rankFoundersForCandidate(
           ? `Shared stack: ${matchedSkills.slice(0, 4).join(", ")}`
           : `Stack uses ${startup.tech_stack.slice(0, 3).join(", ")}`,
     });
+
+    // Missing Skills computation (transparent skill gap ledger)
+    const missingSkillsSet = new Set<string>();
+    const missingSkills: string[] = [];
+    const targetSkillsSource = [
+      ...(primaryNeed?.required_skills ?? []),
+      ...startup.tech_stack,
+    ];
+    for (const reqSkill of targetSkillsSource) {
+      const norm = normalizeToken(reqSkill);
+      if (norm && !candidateSkillTokens.has(norm) && !missingSkillsSet.has(norm)) {
+        missingSkillsSet.add(norm);
+        missingSkills.push(reqSkill);
+      }
+      if (missingSkills.length >= 6) break;
+    }
+
+    const projectRelevanceScore =
+      bestPow && bestPowHits > 0
+        ? Math.min(15, bestPowHits * 4 + (matchedNeeds.length > 0 ? 3 : 0))
+        : 0;
 
     // 1C. Stage, City & Domain Cluster Fit (0 - 10 pts)
     const stageHit = candidate.target_stages.includes(startup.stage) ? 4 : 1;
@@ -378,24 +497,38 @@ export function rankFoundersForCandidate(
 
     const warmthScore = Math.min(40, alumniCompanyPoints + cityThemePoints);
     const totalScore = Math.min(100, needFitScore + warmthScore);
-    const hasSuitableOpening = matchedNeeds.length > 0 || matchedDomainClusters.length > 0;
+    const hasSuitableOpening =
+      matchedNeeds.length > 0 || (matchedDomainClusters.length > 0 && matchedSkills.length > 0);
     const openingRejectionReason = hasSuitableOpening
       ? undefined
-      : `No open startup roles matched your resume skills (${candidate.skills.slice(0, 3).join(", ") || "profile"})`;
+      : `Low skill/need overlap with ${startup.name} (${missingSkills.slice(0, 3).join(", ") || startup.sector} missing from confirmed profile)`;
 
     const primaryOpening = primaryNeed?.title.replace(/^Live Role:\s*/i, "") || startup.sector;
     const sharedStackCopy =
       matchedSkills.length > 0
         ? matchedSkills.slice(0, 3).join(", ")
         : matchedDomainClusters[0] || startup.sector;
-    const whyRelevant =
-      matchedNeeds.length > 0
-        ? `${startup.name} (${startup.sector}) is hiring for "${primaryOpening}", overlapping with your ${sharedStackCopy} experience${
-            bestPow ? ` and your work on ${bestPow.title}` : ""
-          }.`
-        : matchedDomainClusters.length > 0
-          ? `Strong ${matchedDomainClusters.join(" & ")} domain alignment with ${founder.name}'s focus on ${founder.themes_and_interests.slice(0, 2).join(" & ") || startup.sector}.`
-          : `${startup.stage} ${startup.sector} company in ${startup.city}; limited overlap with your core resume stack.`;
+
+    let whyRelevant: string;
+    if (matchedNeeds.length > 0) {
+      if (classifiedPrimary.category === "verified_open_role") {
+        whyRelevant = `${startup.name} (${startup.sector}) has a verified open listing ("${primaryOpening}"), matching your ${sharedStackCopy} background${
+          bestPow ? ` and ${bestPow.title}` : ""
+        }.`;
+      } else if (classifiedPrimary.category === "public_hiring_signal") {
+        whyRelevant = `${startup.name} (${startup.sector}) shows a public hiring board signal ("${primaryOpening}"), overlapping with your ${sharedStackCopy} experience${
+          bestPow ? ` and ${bestPow.title}` : ""
+        }.`;
+      } else {
+        whyRelevant = `Product/engineering opportunity hypothesis at ${startup.name} ("${primaryOpening}") — no verified open job listing confirmed, but directly aligns with your ${sharedStackCopy} skills${
+          bestPow ? ` and ${bestPow.title}` : ""
+        }.`;
+      }
+    } else if (hasSuitableOpening) {
+      whyRelevant = `Aligned ${matchedDomainClusters.join(" & ")} engineering focus with ${founder.name}'s work in ${founder.themes_and_interests.slice(0, 2).join(" & ") || startup.sector} (no confirmed hiring listing matched directly).`;
+    } else {
+      whyRelevant = `Weak match: ${startup.stage} ${startup.sector} startup in ${startup.city} with limited overlap against your confirmed profile.`;
+    }
 
     results.push({
       founder,
@@ -409,6 +542,10 @@ export function rankFoundersForCandidate(
       matchedDomainClusters,
       matchedNeeds,
       matchedSkills,
+      missingSkills,
+      projectRelevanceScore,
+      hiringSignalCategory: classifiedPrimary.category,
+      hasMissingSourceEvidence,
       reasons,
       citations,
     });

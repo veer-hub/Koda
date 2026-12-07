@@ -5,9 +5,17 @@ import {
   getAppBaseUrl,
   GMAIL_COOKIE,
   PKCE_COOKIE,
+  sanitizeAppReturnPath,
   serializeCookieToken,
   type PkceCookiePayload,
 } from "@/lib/oauth-session";
+
+function appendReturnParam(returnPath: string, key: string, value: string): string {
+  const [pathname, search = ""] = returnPath.split("?");
+  const params = new URLSearchParams(search);
+  params.set(key, value);
+  return `${pathname}?${params.toString()}`;
+}
 
 export async function GET(req: Request) {
   const baseUrl = getAppBaseUrl(req);
@@ -16,18 +24,21 @@ export async function GET(req: Request) {
   const state = searchParams.get("state");
   const error = searchParams.get("error");
 
-  if (error || !code || !state) {
-    return NextResponse.redirect(
-      `${baseUrl}/?oauth_error=${encodeURIComponent(error || "missing_code")}#tracker`
-    );
-  }
-
   const cookieStore = await cookies();
   const pkceRaw = cookieStore.get(PKCE_COOKIE)?.value;
   const pkce = pkceRaw ? decryptTokenPayload<PkceCookiePayload>(pkceRaw) : null;
+  const returnTo = sanitizeAppReturnPath(pkce?.return_to, "/app/compose");
+
+  if (error || !code || !state) {
+    return NextResponse.redirect(
+      `${baseUrl}${appendReturnParam(returnTo, "oauth_error", error || "missing_code")}`
+    );
+  }
 
   if (!pkce || pkce.provider !== "gmail" || pkce.state !== state) {
-    return NextResponse.redirect(`${baseUrl}/?oauth_error=invalid_state#tracker`);
+    return NextResponse.redirect(
+      `${baseUrl}${appendReturnParam(returnTo, "oauth_error", "invalid_state")}`
+    );
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim() || "";
@@ -48,7 +59,9 @@ export async function GET(req: Request) {
   });
 
   if (!tokenRes.ok) {
-    return NextResponse.redirect(`${baseUrl}/?oauth_error=token_exchange_failed#tracker`);
+    return NextResponse.redirect(
+      `${baseUrl}${appendReturnParam(returnTo, "oauth_error", "token_exchange_failed")}`
+    );
   }
 
   const tokenJson = (await tokenRes.json()) as {
@@ -62,7 +75,9 @@ export async function GET(req: Request) {
   });
   const userJson = (await userRes.json()) as { email?: string };
 
-  const res = NextResponse.redirect(`${baseUrl}/?oauth_connected=gmail#tracker`);
+  const res = NextResponse.redirect(
+    `${baseUrl}${appendReturnParam(returnTo, "oauth_connected", "gmail")}`
+  );
   res.cookies.delete(PKCE_COOKIE);
   res.cookies.set(
     GMAIL_COOKIE,

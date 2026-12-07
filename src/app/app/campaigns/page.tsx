@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Layers, Pause, Play, Plus, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Layers, Lock, Pause, Play, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useKoda } from "@/context/KodaContext";
 import type { City, EmailAngle } from "@/types/domain";
@@ -57,6 +57,23 @@ export default function CampaignsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Strict SAFE_ASSIGNMENT_MODE Notice for Batch Campaigns */}
+      <div className="rounded-2xl border border-[#1f5e5b]/30 bg-[#132b2c] text-[#f8f4ec] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#e79d83] shrink-0 mt-0.5" />
+          <div className="text-[12.5px] leading-snug">
+            <strong>Assignment Safety Mode Active (SAFE_ASSIGNMENT_MODE):</strong> Batch email
+            sending and automated follow-up dispatch to founders are disabled. Campaigns organize
+            research &amp; review queues only; open each draft individually to send a safe test copy
+            to your own inbox.
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1 font-mono-hud text-[10px] uppercase tracking-[0.14em] rounded-full bg-[#f8f4ec]/10 px-3 py-1 text-[#e79d83]">
+          <Lock className="w-3 h-3" />
+          <span>BATCH SEND DISABLED</span>
+        </span>
+      </div>
+
       <div className="koda-ivory-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#1f5e5b]">
@@ -176,7 +193,7 @@ export default function CampaignsPage() {
               type="submit"
               className="rounded-full bg-[#132b2c] hover:bg-[#1f5e5b] px-6 py-2.5 text-[13px] font-medium text-[#f8f4ec] cursor-pointer"
             >
-              Launch Batch Campaign
+              Save Research Cohort (Safe Mode)
             </button>
           </div>
         </form>

@@ -14,8 +14,13 @@ import startupsRaw from "@/data/startups.json";
 import foundersRaw from "@/data/founders.json";
 import { rankFoundersForCandidate } from "@/lib/matcher";
 import { LOADER_CYCLE_MS, waitForFullAnimationCycle } from "@/components/motion/KodaLoaders";
+import {
+  deduplicateOutreachRecords,
+  recordFollowUpDraftEvent,
+  recordSimulatedReplyEvent,
+  upsertCanonicalOutreachRecord,
+} from "@/lib/crm-records";
 import { applyReviewerDecision, buildBaselineEmailReport } from "@/lib/email-discovery";
-import { classifyReplyIntent } from "@/lib/outreach-intelligence";
 import type {
   CandidateProfile,
   EmailAngle,
@@ -57,6 +62,10 @@ export interface OAuthStatusState {
   llmConfigured: boolean;
   gmail: { configured: boolean; connected: boolean; email: string | null };
   outlook: { configured: boolean; connected: boolean; email: string | null };
+  smtp?: { configured: boolean; host: string };
+  resend?: { configured: boolean };
+  emailVerifier?: { configured: boolean; provider: string | null };
+  workspaceStorage?: "supabase" | "memory";
 }
 
 export interface CustomStartupInput {
@@ -82,6 +91,7 @@ interface KodaContextValue {
   founders: Founder[];
   lastSync: LiveSyncReport | null;
   storageMode: "supabase" | "memory";
+  workspaceStorageMode: "supabase" | "memory" | "local";
   isSyncingSignals: boolean;
   syncLiveSignals: () => Promise<LiveSyncReport | null>;
   trackCustomStartup: (input: CustomStartupInput) => Promise<boolean>;
@@ -93,6 +103,9 @@ interface KodaContextValue {
   markOnboarded: () => void;
   hasEvaluatedPipeline: boolean;
   isRunningPipeline: boolean;
+  pipelineError: string | null;
+  verifyError: string | null;
+  syncError: string | null;
   runDiscoveryPipeline: (profileOverride?: CandidateProfile) => Promise<boolean>;
   resetWorkspace: () => void;
   authUser: AuthUser | null;
@@ -279,6 +292,10 @@ const DEFAULT_OAUTH_STATUS: OAuthStatusState = {
   llmConfigured: false,
   gmail: { configured: false, connected: false, email: null },
   outlook: { configured: false, connected: false, email: null },
+  smtp: { configured: false, host: "smtp-relay.brevo.com" },
+  resend: { configured: false },
+  emailVerifier: { configured: false, provider: null },
+  workspaceStorage: "memory",
 };
 
 const STORAGE_KEYS = {
@@ -344,6 +361,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const [founders, setFounders] = useState<Founder[]>(() => foundersRaw as Founder[]);
   const [lastSync, setLastSync] = useState<LiveSyncReport | null>(null);
   const [storageMode, setStorageMode] = useState<"supabase" | "memory">("memory");
+  const [workspaceStorageMode, setWorkspaceStorageMode] = useState<"supabase" | "memory" | "local">("local");
   const [isSyncingSignals, setIsSyncingSignals] = useState(false);
 
   const [candidate, setCandidate] = useState<CandidateProfile>(() => EMPTY_CANDIDATE);
@@ -354,6 +372,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const [hasOnboarded, setHasOnboarded] = useState(false);
   const [hasEvaluatedPipeline, setHasEvaluatedPipeline] = useState(false);
   const [isRunningPipeline, setIsRunningPipeline] = useState(false);
+  const [pipelineError, setPipelineError] = useState<string | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
 
@@ -366,6 +387,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const [isVerifyingEmails, setIsVerifyingEmails] = useState(false);
   const [savedDrafts, setSavedDrafts] = useState<Record<string, SavedEmailDraft>>({});
   const hasHydratedRef = useRef(false);
+  const remoteSyncReadyRef = useRef(false);
 
   // Hydrate persisted client preferences after mount (zero SSR hydration mismatch)
   useEffect(() => {
@@ -385,7 +407,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       const savedRecords = window.localStorage.getItem(STORAGE_KEYS.records);
       if (savedRecords) {
         const parsed = JSON.parse(savedRecords) as OutreachRecord[];
-        if (Array.isArray(parsed)) setOutreachRecords(parsed);
+        if (Array.isArray(parsed)) setOutreachRecords(deduplicateOutreachRecords(parsed));
       }
       const savedCandidate = window.localStorage.getItem(STORAGE_KEYS.candidate);
       if (savedCandidate) {
@@ -496,6 +518,34 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       userTestEmail,
       updatedAt: new Date().toISOString(),
     });
+
+    if (!authUser?.email || !remoteSyncReadyRef.current) return;
+    const timer = window.setTimeout(() => {
+      void fetch("/api/workspace", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate,
+          cvEngineLabel,
+          hasOnboarded,
+          hasEvaluatedPipeline,
+          outreachRecords,
+          campaigns,
+          emailReports,
+          savedDrafts,
+          userTestEmail,
+          updatedAt: new Date().toISOString(),
+        }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const data = (await res.json()) as { storage?: "supabase" | "memory" };
+          if (data.storage) setWorkspaceStorageMode(data.storage);
+        })
+        .catch(() => undefined);
+    }, 650);
+
+    return () => window.clearTimeout(timer);
   }, [
     authUser,
     candidate,
@@ -514,7 +564,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     setCvEngineLabel(snap.cvEngineLabel);
     setHasOnboarded(snap.hasOnboarded);
     setHasEvaluatedPipeline(snap.hasEvaluatedPipeline);
-    setOutreachRecords(snap.outreachRecords);
+    setOutreachRecords(deduplicateOutreachRecords(snap.outreachRecords));
     setCampaigns(snap.campaigns);
     setEmailReports(snap.emailReports);
     setSavedDrafts(snap.savedDrafts);
@@ -753,22 +803,63 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
           if (authRes.ok && active) {
             const authData = (await authRes.json()) as {
               googleConfigured: boolean;
+              workspaceStorage?: "supabase" | "memory";
               user: AuthUser | null;
             };
             if (authData.user) {
               setAuthUser(authData.user);
+              try {
+                window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(authData.user));
+              } catch {
+                // Ignore
+              }
               setUserTestEmailState((curr) =>
                 curr === "candidate.test@example.com" ? authData.user!.email : curr
               );
-              setCandidate((prev) =>
-                !prev.name
-                  ? { ...prev, name: authData.user!.name, email: authData.user!.email }
-                  : prev
-              );
+
+              try {
+                const wsRes = await fetch("/api/workspace", { cache: "no-store" });
+                if (wsRes.ok && active) {
+                  const wsData = (await wsRes.json()) as {
+                    storage?: "supabase" | "memory";
+                    workspace?: WorkspaceVaultSnapshot | null;
+                  };
+                  if (wsData.storage) setWorkspaceStorageMode(wsData.storage);
+                  const localSnap = readWorkspaceVault(authData.user.email);
+                  const remoteSnap = wsData.workspace;
+                  if (remoteSnap) {
+                    const remoteTs = new Date(remoteSnap.updatedAt || 0).getTime();
+                    const localTs = new Date(localSnap?.updatedAt || 0).getTime();
+                    if (!localSnap || remoteTs >= localTs) {
+                      applyVaultSnapshot(remoteSnap);
+                    }
+                  } else if (localSnap) {
+                    void fetch("/api/workspace", {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(localSnap),
+                    }).catch(() => undefined);
+                  } else {
+                    setCandidate((prev) =>
+                      !prev.name
+                        ? { ...prev, name: authData.user!.name, email: authData.user!.email }
+                        : prev
+                    );
+                  }
+                }
+              } catch {
+                setCandidate((prev) =>
+                  !prev.name
+                    ? { ...prev, name: authData.user!.name, email: authData.user!.email }
+                    : prev
+                );
+              }
             }
           }
         } catch {
           // Offline / no backend reachable
+        } finally {
+          remoteSyncReadyRef.current = true;
         }
       }
     })();
@@ -797,7 +888,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [refreshOAuthStatus]);
+  }, [applyVaultSnapshot, refreshOAuthStatus]);
 
   const rankedMatches = useMemo(() => {
     if (!hasEvaluatedPipeline) return [];
@@ -832,6 +923,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const syncLiveSignals = useCallback(async () => {
     const startedAt = Date.now();
     setIsSyncingSignals(true);
+    setSyncError(null);
     try {
       const res = await fetch("/api/sync-signals", {
         method: "POST",
@@ -854,8 +946,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         `Synced ${data.report.atsBoardsChecked} ATS boards: ${data.report.newJobsIngested} live openings, ${data.report.newStartupsDiscovered} new startups.`
       );
       return data.report;
-    } catch {
-      toast.error("Live ATS network sync failed; retaining local verified database.");
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? `Live ATS sync failed (${err.message}). Retaining existing directory.`
+          : "Live ATS network sync failed; retaining local verified database.";
+      setSyncError(msg);
+      toast.error(msg);
       return null;
     } finally {
       await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.researchScanner);
@@ -923,13 +1020,27 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) {
         throw new Error(data?.error || "Could not parse uploaded CV.");
       }
-      setCandidate(data.profile);
-      setCvEngineLabel(`Parsed ${file.name} (${data.engine})`);
+      const parsedProfile = data.profile as CandidateProfile;
+      const profileWithSnapshot: CandidateProfile = {
+        ...parsedProfile,
+        extracted_snapshot: {
+          skills: [...(parsedProfile.skills ?? [])],
+          education: [...(parsedProfile.education ?? [])],
+          past_companies: [...(parsedProfile.past_companies ?? [])],
+          proof_of_work: [...(parsedProfile.proof_of_work ?? [])],
+          extracted_at: new Date().toISOString(),
+          engine: String(data.engine || "parser"),
+        },
+        rejected_facts: [],
+        confirmed_at: undefined,
+      };
+      setCandidate(profileWithSnapshot);
+      setCvEngineLabel(`Parsed ${file.name} (${data.engine}) — Review & confirm extracted facts below`);
       markOnboarded();
-      if (data.profile?.email && !data.profile.email.includes("example.com")) {
-        setUserTestEmail(data.profile.email);
+      if (parsedProfile?.email && !parsedProfile.email.includes("example.com")) {
+        setUserTestEmail(parsedProfile.email);
       }
-      toast.success(`Extracted ${data.profile.skills.length} skills & ${data.profile.proof_of_work.length} proof items.`);
+      toast.success(`Extracted ${parsedProfile.skills.length} skills & ${parsedProfile.proof_of_work.length} proof items. Please review before confirming.`);
       return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to parse CV file.");
@@ -953,10 +1064,27 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) {
         throw new Error(data?.error || "Could not extract profile from text.");
       }
-      setCandidate(data.profile);
-      setCvEngineLabel(`Extracted pasted text (${data.engine})`);
+      const parsedProfile = data.profile as CandidateProfile;
+      const profileWithSnapshot: CandidateProfile = {
+        ...parsedProfile,
+        extracted_snapshot: {
+          skills: [...(parsedProfile.skills ?? [])],
+          education: [...(parsedProfile.education ?? [])],
+          past_companies: [...(parsedProfile.past_companies ?? [])],
+          proof_of_work: [...(parsedProfile.proof_of_work ?? [])],
+          extracted_at: new Date().toISOString(),
+          engine: String(data.engine || "parser"),
+        },
+        rejected_facts: [],
+        confirmed_at: undefined,
+      };
+      setCandidate(profileWithSnapshot);
+      setCvEngineLabel(`Extracted pasted text (${data.engine}) — Review & confirm extracted facts below`);
       markOnboarded();
-      toast.success(`Extracted ${data.profile.skills.length} skills from pasted resume.`);
+      if (parsedProfile?.email && !parsedProfile.email.includes("example.com")) {
+        setUserTestEmail(parsedProfile.email);
+      }
+      toast.success(`Extracted ${parsedProfile.skills.length} skills from pasted resume. Please review before confirming.`);
       return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to parse resume text.");
@@ -965,7 +1093,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.organicMorph);
       setIsParsingCv(false);
     }
-  }, [markOnboarded]);
+  }, [markOnboarded, setUserTestEmail]);
 
   const disconnectOAuth = useCallback(
     async (provider: "gmail" | "outlook") => {
@@ -990,6 +1118,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       factIds: string[];
       linterScore: number;
     }): Promise<OutreachRecord | null> => {
+      const rawConfirmed = authUser?.email?.trim() || candidate.email?.trim() || "";
+      const isPlaceholderEmail =
+        !rawConfirmed ||
+        rawConfirmed.endsWith("example.com") ||
+        rawConfirmed.endsWith("example.invalid");
+      const expectedCandidateEmail = isPlaceholderEmail ? undefined : rawConfirmed;
+
       try {
         const res = await fetch("/api/outreach/send", {
           method: "POST",
@@ -997,6 +1132,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
           body: JSON.stringify({
             provider: params.provider,
             userTestEmail,
+            expectedCandidateEmail,
             founderName: params.match.founder.name,
             startupName: params.match.startup.name,
             startupDomain: params.match.startup.domain,
@@ -1011,6 +1147,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
 
         const sentAt = data.sentAt || new Date().toISOString();
         const followUpDue = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString();
+        const isRealEmailSent = Boolean(data.realEmailSent);
         const newRecord: OutreachRecord = {
           id: `out_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           founder_id: params.match.founder.id,
@@ -1027,6 +1164,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
           fact_ids: params.factIds,
           linter_score: params.linterScore,
           safe_to_email: data.safeTo,
+          delivery_mode: data.deliveryMode || "test_send",
+          real_email_sent: isRealEmailSent,
+          intended_founder_target: `${params.match.founder.name} @ ${params.match.startup.name} (metadata only)`,
           thread_id: data.threadId,
           message_id: data.messageId,
           sent_at: sentAt,
@@ -1041,19 +1181,52 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
               subject: data.subject,
               body: data.body,
               timestamp: sentAt,
+              is_simulated: false,
+              delivery_kind: "test_email_sent",
+            },
+          ],
+          events: [
+            {
+              id: `evt_send_${Date.now()}`,
+              type: "test_email_sent",
+              label: isRealEmailSent
+                ? `Real Test Email Sent to Candidate Inbox (${data.safeTo}) via ${params.provider.toUpperCase()}`
+                : `Logged in Local Simulator Outbox Only (${data.safeTo} — No External Email Sent)`,
+              timestamp: sentAt,
+              source: `${params.provider} (SAFE_ASSIGNMENT_MODE)`,
+              detail: `Intended founder (${params.match.founder.name} @ ${params.match.startup.name}) stored as metadata only — NOT emailed.`,
+              is_simulated: false,
             },
           ],
         };
 
-        setOutreachRecords((prev) => [newRecord, ...prev]);
-        toast.success(`Test copy sent to your inbox (${data.safeTo}). Real founders are never contacted.`);
-        return newRecord;
+        let mergedExisting = false;
+        let canonicalResult = newRecord;
+        setOutreachRecords((prev) => {
+          const upserted = upsertCanonicalOutreachRecord(prev, newRecord);
+          mergedExisting = upserted.merged;
+          canonicalResult = upserted.canonical;
+          return upserted.records;
+        });
+
+        if (isRealEmailSent) {
+          toast.success(
+            mergedExisting
+              ? `Real test email delivered to ${data.safeTo} (${params.provider.toUpperCase()}) & merged into canonical contact.`
+              : `Real test email delivered to ${data.safeTo} via ${params.provider.toUpperCase()}. Real founders are never contacted.`
+          );
+        } else {
+          toast.info(
+            `Logged in Local Outbox & CRM only — no external email sent. Configure SMTP/Resend/OAuth or use "Open in Mail App" to receive a real email.`
+          );
+        }
+        return canonicalResult;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Failed to send copy to your inbox.");
         return null;
       }
     },
-    [candidate.email, userTestEmail]
+    [authUser?.email, candidate.email, userTestEmail]
   );
 
   const simulateThreadEvent = useCallback(
@@ -1070,100 +1243,17 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         | "meeting"
     ) => {
       setOutreachRecords((prev) =>
-        prev.map((rec) => {
-          if (rec.id !== recordId) return rec;
-          const now = new Date().toISOString();
-
-          if (event === "meeting") {
-            return {
-              ...rec,
-              stage: "Meeting Booked" as const,
-              reply_intent: "Interested" as const,
-              intent_reason: "Founder call scheduled / Meeting Booked.",
-              last_synced_at: now,
-            };
-          }
-
-          if (event === "bounce") {
-            const nextRec: OutreachRecord = {
-              ...rec,
-              stage: "Bounced" as const,
-              last_synced_at: now,
-              messages: [
-                ...rec.messages,
-                {
-                  id: `msg_bounce_${Date.now()}`,
-                  sender: "mailer_daemon" as const,
-                  from: "Mailer-Daemon <mailer-daemon@koda.local>",
-                  to: rec.safe_to_email,
-                  subject: `Delivery Status Notification (Failure): ${rec.subject}`,
-                  body: `550 5.1.1 Address rejected in catch-all probe. Recommended action: try fallback pattern first.last@${rec.startup_domain}.`,
-                  timestamp: now,
-                },
-              ],
-            };
-            const triaged = classifyReplyIntent(nextRec);
-            return {
-              ...nextRec,
-              reply_intent: triaged.intent,
-              intent_reason: triaged.reason,
-            };
-          }
-
-          const bodyByEvent: Record<
-            "reply" | "interested" | "question" | "not_now" | "ooo" | "not_interested",
-            string
-          > = {
-            reply: `Hey — saw your note on ${rec.startup_name}. That engineering metric looks sharp. Happy to jump on a 15-min chat this week—when works for you?`,
-            interested: `Hey — really crisp note on ${rec.startup_name}. Your build metric stood out. Are you free for a quick 15-min intro call on Thursday?`,
-            question: `Thanks for reaching out — could you share the GitHub repo link and a quick breakdown of how you profiled latency?`,
-            not_now: `Appreciate the note! We're heads-down shipping v2 right now — circle back next month / next quarter when we open the next cohort.`,
-            ooo: `Automatic reply: I am currently out of office traveling until Monday next week and will respond upon my return.`,
-            not_interested: `Thanks for writing in, though we're not hiring for this profile right now. Feel free to unsubscribe / pass for now.`,
-          };
-
-          const isOoo = event === "ooo";
-          const nextStage: OutreachStage = isOoo ? rec.stage : "Replied";
-          const snoozedUntil = isOoo
-            ? new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString()
-            : undefined;
-
-          const nextRec: OutreachRecord = {
-            ...rec,
-            stage: nextStage,
-            snoozed_until: snoozedUntil ?? rec.snoozed_until,
-            last_synced_at: now,
-            messages: [
-              ...rec.messages,
-              {
-                id: `msg_reply_${Date.now()}`,
-                sender: "founder_sim" as const,
-                from: `${rec.founder_name} <inbound@${rec.startup_domain}>`,
-                to: rec.safe_to_email,
-                subject: `Re: ${rec.subject}`,
-                body: bodyByEvent[event],
-                timestamp: now,
-              },
-            ],
-          };
-
-          const triaged = classifyReplyIntent(nextRec);
-          return {
-            ...nextRec,
-            reply_intent: triaged.intent,
-            intent_reason: triaged.reason,
-          };
-        })
+        prev.map((rec) => (rec.id === recordId ? recordSimulatedReplyEvent(rec, event) : rec))
       );
 
       const toastLabels: Record<string, string> = {
-        reply: "Founder reply captured & classified.",
-        interested: "Interested reply captured — Smart Stop triggered.",
-        question: "Technical question classified in Outreach Inbox.",
-        not_now: "Later / deferment classified — snooze suggested.",
-        ooo: "Out-of-Office detected — sequence paused automatically.",
-        not_interested: "Opt-out logged — follow-ups permanently stopped.",
-        bounce: "550 bounce captured — follow-ups halted.",
+        reply: "Simulated reply logged & classified (Preview — not a real founder response).",
+        interested: "Simulated interested reply logged — Smart Stop triggered.",
+        question: "Simulated question classified in Outreach Inbox.",
+        not_now: "Simulated deferment classified — snooze suggested.",
+        ooo: "Simulated Out-of-Office detected — sequence paused.",
+        not_interested: "Simulated opt-out logged — follow-ups halted.",
+        bounce: "Simulated 550 bounce captured — follow-ups halted.",
         meeting: "Marked as Meeting Booked.",
       };
       toast.success(toastLabels[event] || "Thread updated.");
@@ -1174,36 +1264,15 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const appendFollowUpToRecord = useCallback(
     (recordId: string, followUp: { subject: string; body: string }, stepId?: FollowUpStepId) => {
       setOutreachRecords((prev) =>
-        prev.map((rec) => {
-          if (rec.id !== recordId) return rec;
-          const now = new Date().toISOString();
-          const prevSteps = rec.completed_followups ?? [];
-          const nextSteps =
-            stepId && !prevSteps.includes(stepId) ? [...prevSteps, stepId] : prevSteps;
-          return {
-            ...rec,
-            stage: "Test Sent" as const,
-            snoozed_until: undefined,
-            completed_followups: nextSteps,
-            last_synced_at: now,
-            messages: [
-              ...rec.messages,
-              {
-                id: `msg_fu_${Date.now()}`,
-                sender: "candidate" as const,
-                from: candidate.email || userTestEmail,
-                to: rec.safe_to_email,
-                subject: followUp.subject,
-                body: followUp.body,
-                timestamp: now,
-              },
-            ],
-          };
-        })
+        prev.map((rec) =>
+          rec.id === recordId
+            ? recordFollowUpDraftEvent(rec, followUp, stepId, "draft")
+            : rec
+        )
       );
-      toast.success("Conditional follow-up staged safely in thread.");
+      toast.success("Drafted follow-up saved in thread (not sent to founder).");
     },
-    [candidate.email, userTestEmail]
+    []
   );
 
   const addThreadNote = useCallback((recordId: string, text: string) => {
@@ -1342,7 +1411,23 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       };
     });
 
-    setOutreachRecords((prev) => [...demo, ...prev]);
+    setOutreachRecords((prev) => {
+      let next = prev;
+      for (let i = demo.length - 1; i >= 0; i -= 1) {
+        const enriched: OutreachRecord = {
+          ...demo[i],
+          delivery_mode: "test_send",
+          intended_founder_target: `${demo[i].founder_name} @ ${demo[i].startup_name} (preview metadata only)`,
+          messages: demo[i].messages.map((m) => ({
+            ...m,
+            is_simulated: m.sender === "founder_sim",
+            delivery_kind: m.sender === "founder_sim" ? "simulated_reply" : "test_email_sent",
+          })),
+        };
+        next = upsertCanonicalOutreachRecord(next, enriched).records;
+      }
+      return next;
+    });
     toast.success("Loaded 2 realistic preview outreach threads.");
   }, [rankedMatches, userTestEmail]);
 
@@ -1350,6 +1435,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     async (profileOverride?: CandidateProfile): Promise<boolean> => {
       const profile = profileOverride ?? candidate;
       setIsRunningPipeline(true);
+      setPipelineError(null);
       try {
         const res = await fetch("/api/discover-pipeline", {
           method: "POST",
@@ -1388,7 +1474,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         );
         return true;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not run discovery pipeline.");
+        const msg = err instanceof Error ? err.message : "Could not run discovery pipeline.";
+        setPipelineError(msg);
+        toast.error(msg);
         return false;
       } finally {
         setIsRunningPipeline(false);
@@ -1401,6 +1489,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     setCandidate(EMPTY_CANDIDATE);
     setHasEvaluatedPipeline(false);
     setHasOnboarded(false);
+    setPipelineError(null);
+    setVerifyError(null);
+    setSyncError(null);
     setEmailReports({});
     setOutreachRecords([]);
     setSavedDrafts({});
@@ -1474,6 +1565,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     async (match: MatchResult): Promise<EmailDiscoveryReport | null> => {
       const startedAt = Date.now();
       setIsVerifyingEmails(true);
+      setVerifyError(null);
       try {
         const res = await fetch("/api/verify-email", {
           method: "POST",
@@ -1499,7 +1591,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         );
         return report;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Live verification failed.");
+        const msg = err instanceof Error ? err.message : "Live verification failed.";
+        setVerifyError(msg);
+        toast.error(msg);
         return null;
       } finally {
         await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.discoveryPath);
@@ -1514,6 +1608,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     if (batch.length === 0) return;
     const startedAt = Date.now();
     setIsVerifyingEmails(true);
+    setVerifyError(null);
     try {
       const res = await fetch("/api/verify-email", {
         method: "POST",
@@ -1545,7 +1640,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         `Live DNS + public pattern verification complete across ${data.reports.length} founders.`
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Live sample verification failed.");
+      const msg = err instanceof Error ? err.message : "Live sample verification failed.";
+      setVerifyError(msg);
+      toast.error(msg);
     } finally {
       await waitForFullAnimationCycle(startedAt, LOADER_CYCLE_MS.discoveryPath);
       setIsVerifyingEmails(false);
@@ -1605,6 +1702,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       founders,
       lastSync,
       storageMode,
+      workspaceStorageMode,
       isSyncingSignals,
       syncLiveSignals,
       trackCustomStartup,
@@ -1616,6 +1714,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       markOnboarded,
       hasEvaluatedPipeline,
       isRunningPipeline,
+      pipelineError,
+      verifyError,
+      syncError,
       runDiscoveryPipeline,
       resetWorkspace,
       authUser,
@@ -1668,6 +1769,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       founders,
       lastSync,
       storageMode,
+      workspaceStorageMode,
       isSyncingSignals,
       syncLiveSignals,
       trackCustomStartup,
@@ -1678,6 +1780,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       markOnboarded,
       hasEvaluatedPipeline,
       isRunningPipeline,
+      pipelineError,
+      verifyError,
+      syncError,
       runDiscoveryPipeline,
       resetWorkspace,
       authUser,

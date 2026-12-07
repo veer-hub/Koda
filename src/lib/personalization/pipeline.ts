@@ -631,10 +631,89 @@ export function runAntiAiQualityFilter(body: string): AntiAiFilterResult {
   };
 }
 
+const RECOGNIZED_TECH_SKILLS = [
+  "Kubernetes",
+  "Terraform",
+  "Rust",
+  "Go",
+  "Golang",
+  "Kafka",
+  "GraphQL",
+  "PyTorch",
+  "TensorFlow",
+  "Docker",
+  "AWS",
+  "GCP",
+  "Azure",
+  "React",
+  "Next.js",
+  "TypeScript",
+  "JavaScript",
+  "Python",
+  "ClickHouse",
+  "PostgreSQL",
+  "Postgres",
+  "Redis",
+  "WebRTC",
+  "WebSockets",
+  "Solidity",
+  "Flutter",
+  "Swift",
+  "Java",
+  "C++",
+  "Apache Spark",
+  "Airflow",
+  "Erlang",
+  "Elixir",
+  "Svelte",
+  "Angular",
+  "Supabase",
+  "Playwright",
+  "LangGraph",
+  "LangChain",
+  "FastAPI",
+  "Django",
+];
+
+function findUnconfirmedSkillsInCandidateSentence(
+  sentence: string,
+  confirmedCandidateText: string,
+  startupCorpus: string
+): string[] {
+  const confirmedNorm = normalizeToken(confirmedCandidateText);
+  const confirmedRaw = confirmedCandidateText.toLowerCase();
+  const missing: string[] = [];
+
+  for (const skill of RECOGNIZED_TECH_SKILLS) {
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`\\b${escaped}\\b`, "i");
+    if (!regex.test(sentence)) continue;
+
+    const skillNorm = normalizeToken(skill);
+    const inCandidate =
+      confirmedRaw.includes(skill.toLowerCase()) ||
+      confirmedNorm.includes(skillNorm);
+
+    if (!inCandidate) {
+      // Allow mentioning startup's own tech stack ONLY if clearly referring to startup ("at <Startup>")
+      const onlyStartupContext =
+        startupCorpus.includes(skillNorm) &&
+        !/\b(?:using|with|my|i built|i shipped|i worked|experience in|expertise in|skills? in)\b[^.?!]*\b/i.test(
+          sentence
+        );
+      if (!onlyStartupContext) {
+        missing.push(skill);
+      }
+    }
+  }
+
+  return missing;
+}
+
 /**
  * Rule 9 — Final Factual Verification Stage
  * Extracts every factual statement from the email body, ties it to Candidate / Founder / Startup sources,
- * and explicitly flags unsupported claims vs verified vs inferred facts.
+ * tags paragraph attribution, and explicitly flags unsupported claims or unconfirmed candidate skills.
  */
 export function runFinalFactualVerification(params: {
   body: string;
@@ -649,17 +728,28 @@ export function runFinalFactualVerification(params: {
     .map((p) => p.trim())
     .filter(Boolean);
 
-  // Exclude greeting (first paragraph) and signature (last paragraph if starts with Best/—)
+  // Exclude greeting (first paragraph) and signature (last paragraph if starts with Best/—/Thanks)
   const contentParagraphs = paragraphs.filter((p, idx) => {
     if (idx === 0 && /^Hi\s+/i.test(p)) return false;
     if (idx === paragraphs.length - 1 && /^(?:Best,|—|-|Thanks,)/i.test(p)) return false;
     return true;
   });
 
-  const sentences = contentParagraphs
-    .flatMap((p) => p.split(/(?<=[.!?])\s+/))
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 12);
+  const paragraphOrder: EmailParagraphKey[] = [
+    "opening",
+    "relevance_bridge",
+    "value_proposition",
+    "cta",
+  ];
+
+  const sentenceEntries = contentParagraphs.flatMap((p, pIdx) => {
+    const pKey = paragraphOrder[Math.min(pIdx, paragraphOrder.length - 1)];
+    return p
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 12)
+      .map((statement) => ({ statement, paragraph_key: pKey }));
+  });
 
   const claims: FactualVerificationClaim[] = [];
   const rawStartupText = [
@@ -688,7 +778,7 @@ export function runFinalFactualVerification(params: {
     .toLowerCase();
   const candidateCorpus = normalizeToken(rawCandidateText);
 
-  sentences.forEach((sentence, idx) => {
+  sentenceEntries.forEach(({ statement: sentence, paragraph_key }, idx) => {
     // Pure low-friction CTA question with no factual assertion about hiring or metrics
     const isPureCta =
       /\?$/.test(sentence) &&
@@ -703,6 +793,7 @@ export function runFinalFactualVerification(params: {
       claims.push({
         id: `claim_${idx + 1}`,
         statement: sentence,
+        paragraph_key,
         subject: "candidate",
         supporting_source: `Candidate guidance: "${customInstruction!.trim()}"`,
         status: "verified",
@@ -736,6 +827,26 @@ export function runFinalFactualVerification(params: {
       : mentionsFounder
         ? "founder"
         : "startup";
+
+    // Check for skills asserted in candidate sentence that are NOT in confirmed candidate profile
+    if (subject === "candidate") {
+      const unconfirmedSkills = findUnconfirmedSkillsInCandidateSentence(
+        sentence,
+        rawCandidateText,
+        startupCorpus
+      );
+      if (unconfirmedSkills.length > 0) {
+        claims.push({
+          id: `claim_${idx + 1}`,
+          statement: sentence,
+          paragraph_key,
+          subject: "candidate",
+          status: "unsupported",
+          note: `The email mentions a skill (${unconfirmedSkills.join(", ")}) that does not appear in the confirmed profile.`,
+        });
+        return;
+      }
+    }
 
     // Check against unsupported numeric claims
     const numbersInSentence = sentence.match(/\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?\s*(?:ms|x|m|k)\b/gi) || [];
@@ -771,13 +882,14 @@ export function runFinalFactualVerification(params: {
       claims.push({
         id: `claim_${idx + 1}`,
         statement: sentence,
+        paragraph_key,
         subject,
         status: "unsupported",
         note: fakeHiringClaim
-          ? "Asserts open hiring without a verified career-board signal."
+          ? "Asserts active open hiring without a verified open job listing."
           : fakeProductUse
             ? "Implies unverified direct usage of the startup's product."
-            : "Contains a quantitative metric not traced to resume or research sources.",
+            : "Contains a quantitative metric not traced to confirmed resume or research sources.",
       });
       return;
     }
@@ -800,10 +912,11 @@ export function runFinalFactualVerification(params: {
         claims.push({
           id: `claim_${idx + 1}`,
           statement: sentence,
+          paragraph_key,
           subject,
           supporting_source: `${bestCandClaim.claim.source_section}: ${bestCandClaim.claim.source_quote}`,
           status: bestCandClaim.hits >= 4 ? "verified" : "strongly_supported",
-          note: "Grounded in uploaded candidate profile / CV.",
+          note: "Grounded in candidate-confirmed profile.",
         });
       } else {
         const multiClaimHits = normTokens.filter((t) => candidateCorpus.includes(t)).length;
@@ -814,23 +927,25 @@ export function runFinalFactualVerification(params: {
           claims.push({
             id: `claim_${idx + 1}`,
             statement: sentence,
+            paragraph_key,
             subject,
-            supporting_source: `Candidate skills & projects: ${candidateIntel.top_3_technical_strengths.join(", ")}`,
+            supporting_source: `Confirmed skills & projects: ${candidateIntel.top_3_technical_strengths.join(", ")}`,
             status: isValuePropInference ? "inferred" : "strongly_supported",
             note: isValuePropInference
-              ? "Capability connection grounded across verified candidate skills."
-              : "Grounded across verified candidate profile claims.",
+              ? "Capability connection grounded across candidate-confirmed skills."
+              : "Grounded across candidate-confirmed profile claims.",
           });
         } else {
           claims.push({
             id: `claim_${idx + 1}`,
             statement: sentence,
+            paragraph_key,
             subject,
             supporting_source: candidateIntel.claims[0]?.source_quote,
             status: isValuePropInference ? "inferred" : "unsupported",
             note: isValuePropInference
-              ? "Inferred capability connection grounded in candidate stack."
-              : "No matching claim found in candidate resume.",
+              ? "Inferred capability connection grounded in confirmed stack."
+              : "Statement does not match confirmed candidate profile facts.",
           });
         }
       }
@@ -850,6 +965,7 @@ export function runFinalFactualVerification(params: {
       claims.push({
         id: `claim_${idx + 1}`,
         statement: sentence,
+        paragraph_key,
         subject,
         supporting_source: bestFinding.finding.information,
         source_url: bestFinding.finding.source_url,
@@ -865,6 +981,7 @@ export function runFinalFactualVerification(params: {
       claims.push({
         id: `claim_${idx + 1}`,
         statement: sentence,
+        paragraph_key,
         subject,
         supporting_source: founderIntel.findings[0]?.information,
         source_url: founderIntel.findings[0]?.source_url,
@@ -914,68 +1031,123 @@ export function evaluatePersonalizationDraft(params: {
   const [minW, maxW] = lengthRange[lengthMode];
   const inWordBand = words >= minW && words <= maxW;
 
-  // 1. Research specificity (0-20)
-  const researchScore = Math.min(
-    20,
-    Math.round(
-      (connection.scores.founder_company_research_relevance / 15) * 14 +
-        (founderIntel.findings.some((f) => f.source_priority <= 3) ? 4 : 1) +
-        (connection.date_published ? 2 : 0)
+  const paragraphs = body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const openingPara =
+    paragraphs.find((p, idx) => !(idx === 0 && /^Hi\s+/i.test(p))) || "";
+
+  const isGenericOpening =
+    /\b(?:hope this finds you|hope you're doing well|hope you are doing well|came across your (?:company|profile|startup)|love what you(?:'re| are) building|impressed by your (?:work|journey)|reaching out because)\b/i.test(
+      openingPara
+    ) ||
+    (!openingPara.toLowerCase().includes(founderIntel.startup_name.toLowerCase()) &&
+      countWords(openingPara) < 12);
+
+  const commaListMatch = body.match(/(?:\b[A-Za-z0-9.+#]+\b\s*,\s*){4,}\b[A-Za-z0-9.+#]+\b/g);
+  const hasKeywordStuffing = Boolean(commaListMatch && commaListMatch.length > 0);
+
+  const verifiedCandClaims = factual.claims.filter(
+    (c) => c.subject === "candidate" && c.status !== "unsupported"
+  );
+  const verifiedCompanyClaims = factual.claims.filter(
+    (c) => c.subject !== "candidate" && c.status !== "unsupported"
+  );
+
+  // 1. Personalization & research specificity (0-20)
+  const researchScore = Math.max(
+    4,
+    Math.min(
+      20,
+      Math.round(
+        (connection.scores.founder_company_research_relevance / 15) * 12 +
+          (verifiedCompanyClaims.length > 0 ? 4 : 0) +
+          (founderIntel.findings.some((f) => f.source_priority <= 3) ? 2 : 1) +
+          (connection.date_published ? 2 : 0) -
+          (isGenericOpening ? 7 : 0)
+      )
     )
   );
 
-  // 2. Genuine candidate-founder connection (0-25)
-  const connectionScore = Math.min(
-    25,
-    Math.round(
-      (connection.scores.technical_relevance + connection.scores.project_experience_relevance) *
-        0.5 +
-        (connection.evidence_type === "direct" ? 2 : 0)
+  // 2. Genuine candidate-founder connection / evidence strength (0-25)
+  const connectionScore = Math.max(
+    4,
+    Math.min(
+      25,
+      Math.round(
+        (connection.scores.technical_relevance + connection.scores.project_experience_relevance) *
+          0.45 +
+          (connection.evidence_type === "direct" ? 2 : 0) +
+          (verifiedCandClaims.length > 0 ? 3 : -6)
+      )
     )
   );
 
-  // 3. Relevance to startup (0-15)
-  const startupScore = Math.min(
-    15,
-    Math.round((connection.scores.startup_product_relevance / 20) * 12 + (connection.scores.role_hiring_relevance > 0 ? 3 : 1))
+  // 3. Relevance to founder & startup (0-15)
+  const mentionsStartupName = body
+    .toLowerCase()
+    .includes(founderIntel.startup_name.toLowerCase());
+  const startupScore = Math.max(
+    3,
+    Math.min(
+      15,
+      Math.round(
+        (connection.scores.startup_product_relevance / 20) * 11 +
+          (connection.scores.role_hiring_relevance > 0 ? 3 : 1) -
+          (mentionsStartupName ? 0 : 5)
+      )
+    )
   );
 
   // 4. Natural human tone (0-15)
-  const tonePenalty = Math.min(10, antiAi.flags.length * 3);
-  const humanToneScore = Math.max(4, 14 - tonePenalty);
+  const tonePenalty =
+    Math.min(9, antiAi.flags.length * 3) +
+    (isGenericOpening ? 3 : 0) +
+    (hasKeywordStuffing ? 4 : 0);
+  const humanToneScore = Math.max(3, 14 - tonePenalty);
 
   // 5. Clarity & readability (0-10)
-  const clarityScore = inWordBand
+  let clarityScore = inWordBand
     ? subject.split(/\s+/).length <= 9
       ? 9
       : 7
     : 6;
+  if (hasKeywordStuffing) clarityScore = Math.max(3, clarityScore - 3);
 
   // 6. Value proposition (0-10)
-  const valuePropScore = connection.candidate_evidence.length > 20 ? 9 : 6;
+  const valuePropScore =
+    verifiedCandClaims.length > 0 && connection.candidate_evidence.length > 20
+      ? 9
+      : verifiedCandClaims.length > 0
+        ? 7
+        : 4;
 
   // 7. CTA quality (0-5)
-  const hasHighFrictionCta = /\b(?:30[- ]min|demand|hire me)\b/i.test(body);
-  const ctaScore = hasHighFrictionCta ? 2 : /\?/.test(body) ? 5 : 3;
+  const hasHighFrictionCta = /\b(?:30[- ]min|45[- ]min|1[- ]hour|demand|hire me)\b/i.test(body);
+  const hasAsk = /\?/.test(body);
+  const ctaScore = hasHighFrictionCta ? 2 : hasAsk ? 5 : 2;
 
   const criteria: PersonalizationEvaluationCriterion[] = [
     {
       key: "research_specificity",
-      label: "Research Specificity",
+      label: "Evidence Strength",
       score: researchScore,
       max_score: 20,
-      note: `${founderIntel.findings.length} prioritized public findings referenced`,
+      note: isGenericOpening
+        ? "Opening is too generic — anchor to a sourced startup/founder observation."
+        : `${verifiedCompanyClaims.length} sourced startup/founder claim(s) verified`,
     },
     {
       key: "candidate_founder_connection",
-      label: "Genuine Connection",
+      label: "Personalization Quality",
       score: connectionScore,
       max_score: 25,
       note: `${connection.evidence_type === "direct" ? "Direct" : "Inferred"} match (${connection.confidence})`,
     },
     {
       key: "startup_relevance",
-      label: "Startup Relevance",
+      label: "Relevance to Founder",
       score: startupScore,
       max_score: 15,
       note: `Addresses ${founderIntel.startup_name}'s ${founderIntel.target_users_market}`,
@@ -985,7 +1157,11 @@ export function evaluatePersonalizationDraft(params: {
       label: "Natural Human Tone",
       score: humanToneScore,
       max_score: 15,
-      note: antiAi.clean ? "Passed anti-AI filter cleanly" : `${antiAi.flags.length} phrase(s) tightened`,
+      note: hasKeywordStuffing
+        ? "Comma-separated keyword stuffing detected"
+        : antiAi.clean
+          ? "Passed anti-AI filter cleanly"
+          : `${antiAi.flags.length} phrase(s) tightened`,
     },
     {
       key: "clarity_readability",
@@ -999,14 +1175,21 @@ export function evaluatePersonalizationDraft(params: {
       label: "Value Proposition",
       score: valuePropScore,
       max_score: 10,
-      note: "Backed by concrete candidate evidence",
+      note:
+        verifiedCandClaims.length > 0
+          ? "Backed by candidate-confirmed proof"
+          : "Missing concrete candidate project or measurable result",
     },
     {
       key: "cta_quality",
       label: "CTA Quality",
       score: ctaScore,
       max_score: 5,
-      note: hasHighFrictionCta ? "Reduce friction to 10 mins" : "Low-friction ask",
+      note: hasHighFrictionCta
+        ? "Reduce friction to 10 mins"
+        : hasAsk
+          ? "Low-friction ask"
+          : "Missing clear question / CTA",
     },
   ];
 
@@ -1015,16 +1198,14 @@ export function evaluatePersonalizationDraft(params: {
   // Hard factual penalties — any material fabrication MUST fail the draft regardless of numerical score
   const hardPenalties: string[] = [];
   if (factual.unsupported_claims.length > 0) {
-    hardPenalties.push(
-      ...factual.unsupported_claims.map((u) => `Unsupported claim: ${u.note}`)
-    );
+    hardPenalties.push(...factual.unsupported_claims.map((u) => u.note));
     rawScore = Math.max(0, rawScore - factual.unsupported_claims.length * 18);
   }
   if (
-    /\b(?:open role|currently hiring|actively hiring)\b/i.test(body) &&
+    /\b(?:open role|open .* listing|currently hiring|actively hiring)\b/i.test(body) &&
     founderIntel.verified_hiring_signals.length === 0
   ) {
-    hardPenalties.push("Assumed active hiring without a verified job listing.");
+    hardPenalties.push("Assumed active hiring without a verified open job listing.");
   }
 
   // Rule: "95-100: Excellent draft, but never award this score automatically."
@@ -1032,14 +1213,28 @@ export function evaluatePersonalizationDraft(params: {
   const passedFactualGate = hardPenalties.length === 0 && !factual.insufficient_research;
 
   const suggestions: string[] = [];
+  if (isGenericOpening) {
+    suggestions.push("Opening is too generic — anchor it to a specific sourced company or founder detail.");
+  }
+  if (hasKeywordStuffing) {
+    suggestions.push("Avoid keyword stuffing — highlight 1–2 concrete shipped projects instead of listing comma-separated skills.");
+  }
+  for (const uc of factual.unsupported_claims) {
+    if (!suggestions.includes(uc.note)) {
+      suggestions.push(uc.note);
+    }
+  }
+  if (verifiedCandClaims.length === 0) {
+    suggestions.push("Add a specific candidate-confirmed project or measurable achievement to strengthen the value proposition.");
+  }
   if (!inWordBand) {
     suggestions.push(`Adjust length to ${minW}-${maxW} words for ${lengthMode} mode (currently ${words}w).`);
   }
   if (connection.evidence_type === "inferred") {
-    suggestions.push("Add verified founder/company research note if you want stronger specificity.");
+    suggestions.push("This company connection relies on inferred context rather than a verified public announcement or open role.");
   }
-  if (factual.unsupported_claims.length > 0) {
-    suggestions.push("Remove or rephrase flagged unsupported statements before sending.");
+  if (!hasAsk || hasHighFrictionCta) {
+    suggestions.push("Use a simple, low-friction CTA question (e.g. a 10-minute chat or sharing a short technical note).");
   }
 
   let status: PersonalizationEvaluation["status"];

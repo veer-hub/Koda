@@ -3,6 +3,9 @@ import { hasHeaderInjection } from "@/lib/security";
 export interface SafeSendInput {
   requestedTo?: string;
   userTestEmail: string;
+  expectedCandidateEmail?: string;
+  knownFounderDomains?: string[];
+  intendedFounderEmail?: string;
   founderName: string;
   startupName: string;
   startupDomain: string;
@@ -12,14 +15,29 @@ export interface SafeSendInput {
 
 export interface SafeSendPayload {
   safeAssignmentMode: boolean;
+  isTestSend: boolean;
+  deliveryMode: "test_send" | "actual_send";
+  founderContacted: boolean;
   to: string;
   subject: string;
   body: string;
   blockedFounderDomain: boolean;
+  intendedFounderTarget: {
+    name: string;
+    startupName: string;
+    startupDomain: string;
+    email?: string;
+  };
 }
 
 export function isSafeAssignmentMode(): boolean {
   return process.env.SAFE_ASSIGNMENT_MODE !== "false";
+}
+
+function isSingleValidEmail(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || /[,;\s]/.test(trimmed)) return false;
+  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(trimmed);
 }
 
 export function buildSafeTestPayload(input: SafeSendInput): SafeSendPayload {
@@ -33,22 +51,51 @@ export function buildSafeTestPayload(input: SafeSendInput): SafeSendPayload {
     hasHeaderInjection(input.founderName) ||
     hasHeaderInjection(input.startupName) ||
     hasHeaderInjection(input.startupDomain) ||
-    (input.requestedTo && hasHeaderInjection(input.requestedTo))
+    (input.requestedTo && hasHeaderInjection(input.requestedTo)) ||
+    (input.expectedCandidateEmail && hasHeaderInjection(input.expectedCandidateEmail)) ||
+    (input.intendedFounderEmail && hasHeaderInjection(input.intendedFounderEmail))
   ) {
     throw new Error("Invalid newline or control character in email header fields.");
   }
   // END GUARD crlf-header-guard
 
-  if (!cleanTestEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanTestEmail)) {
-    throw new Error("A valid personal test email address is required for safe sending.");
+  if (!isSingleValidEmail(cleanTestEmail)) {
+    throw new Error("A single valid personal test email address is required for safe sending.");
   }
 
-  const targetDomain = input.startupDomain.trim().toLowerCase();
+  const targetDomain = input.startupDomain.trim().toLowerCase().replace(/^www\./, "");
   const recipientDomain = cleanTestEmail.split("@")[1]?.toLowerCase() || "";
 
-  if (safeMode && targetDomain && recipientDomain === targetDomain) {
+  const blockedDomainSet = new Set<string>(
+    [targetDomain, ...(input.knownFounderDomains ?? [])]
+      .map((d) => d.trim().toLowerCase().replace(/^www\./, ""))
+      .filter(Boolean)
+  );
+
+  if (safeMode && blockedDomainSet.has(recipientDomain)) {
     throw new Error(
-      `SAFE_ASSIGNMENT_MODE blocked send: test recipient cannot belong to founder domain (${targetDomain}).`
+      `SAFE_ASSIGNMENT_MODE blocked send: test recipient cannot belong to founder or startup domain (${recipientDomain}).`
+    );
+  }
+
+  if (
+    safeMode &&
+    input.intendedFounderEmail &&
+    cleanTestEmail.toLowerCase() === input.intendedFounderEmail.trim().toLowerCase()
+  ) {
+    throw new Error(
+      "SAFE_ASSIGNMENT_MODE blocked send: cannot deliver directly to intended founder address."
+    );
+  }
+
+  if (
+    safeMode &&
+    input.expectedCandidateEmail &&
+    isSingleValidEmail(input.expectedCandidateEmail) &&
+    cleanTestEmail.toLowerCase() !== input.expectedCandidateEmail.trim().toLowerCase()
+  ) {
+    throw new Error(
+      `SAFE_ASSIGNMENT_MODE blocked send: test emails must go exclusively to your confirmed candidate inbox (${input.expectedCandidateEmail.trim()}).`
     );
   }
 
@@ -66,10 +113,19 @@ export function buildSafeTestPayload(input: SafeSendInput): SafeSendPayload {
 
   return {
     safeAssignmentMode: safeMode,
+    isTestSend: safeMode,
+    deliveryMode: safeMode ? "test_send" : "actual_send",
+    founderContacted: !safeMode,
     to: safeMode ? cleanTestEmail : input.requestedTo?.trim() || cleanTestEmail,
     subject: finalSubject,
     body: `${input.body.trim()}${safetyBanner}`,
     blockedFounderDomain: safeMode,
+    intendedFounderTarget: {
+      name: input.founderName,
+      startupName: input.startupName,
+      startupDomain: targetDomain,
+      email: input.intendedFounderEmail,
+    },
   };
 }
 

@@ -13,6 +13,7 @@ import type {
   ResearchSourceType,
   Startup,
 } from "@/types/domain";
+import { classifyHiringSignal } from "@/lib/hiring-signals";
 import { sanitizePromptInput, validatePublicHostname } from "@/lib/security";
 import { normalizeToken } from "@/lib/utils";
 
@@ -143,13 +144,18 @@ function extractCertificationsFromRawText(rawText = ""): string[] {
 export function buildCandidateIntelligence(
   candidate: CandidateProfile
 ): CandidateIntelligenceProfile {
+  const rejectedSet = new Set(
+    (candidate.rejected_facts ?? []).map((f) => normalizeToken(f)).filter(Boolean)
+  );
+  const isRejected = (text: string) => rejectedSet.has(normalizeToken(text));
+
   const programmingLanguages: string[] = [];
   const frameworksAndTools: string[] = [];
   const claims: CandidateClaim[] = [];
 
   for (const skill of candidate.skills) {
     const clean = skill.trim();
-    if (!clean) continue;
+    if (!clean || isRejected(clean)) continue;
     const norm = normalizeToken(clean);
     if (LANGUAGE_TOKENS.has(norm)) {
       if (!programmingLanguages.includes(clean)) programmingLanguages.push(clean);
@@ -166,37 +172,39 @@ export function buildCandidateIntelligence(
     });
   }
 
-  const projects: CandidateStructuredProject[] = candidate.proof_of_work.map((pow) => {
-    const combinedText = `${pow.title} ${pow.metric} ${pow.url ?? ""}`;
-    const isAcademicOnly =
-      /\b(?:course|capstone|semester|academic|college|university|hackathon|thesis|lab project|mini project)\b/i.test(
-        combinedText
-      );
-    const metrics = extractMetricsFromText(pow.metric);
-    claims.push({
-      id: pow.id,
-      category: "project",
-      text: `${pow.title}: ${pow.metric}`,
-      source_section: isAcademicOnly ? "Academic Projects" : "Proof of Work / Projects",
-      source_quote: `${pow.title} (${pow.stack.join(", ")}) — ${pow.metric}`,
-      is_academic_only: isAcademicOnly,
-      confidence: "Verified",
+  const projects: CandidateStructuredProject[] = candidate.proof_of_work
+    .filter((pow) => !isRejected(pow.title) && !isRejected(`${pow.title}: ${pow.metric}`))
+    .map((pow) => {
+      const combinedText = `${pow.title} ${pow.metric} ${pow.url ?? ""}`;
+      const isAcademicOnly =
+        /\b(?:course|capstone|semester|academic|college|university|hackathon|thesis|lab project|mini project)\b/i.test(
+          combinedText
+        );
+      const metrics = extractMetricsFromText(pow.metric);
+      claims.push({
+        id: pow.id,
+        category: "project",
+        text: `${pow.title}: ${pow.metric}`,
+        source_section: isAcademicOnly ? "Academic Projects" : "Proof of Work / Projects",
+        source_quote: `${pow.title} (${pow.stack.join(", ")}) — ${pow.metric}`,
+        is_academic_only: isAcademicOnly,
+        confidence: "Verified",
+      });
+      return {
+        id: pow.id,
+        title: pow.title,
+        contribution: pow.metric,
+        metrics,
+        stack: pow.stack,
+        url: pow.url,
+        is_academic_only: isAcademicOnly,
+        source_section: isAcademicOnly ? "Academic Projects" : "Proof of Work / Projects",
+      };
     });
-    return {
-      id: pow.id,
-      title: pow.title,
-      contribution: pow.metric,
-      metrics,
-      stack: pow.stack,
-      url: pow.url,
-      is_academic_only: isAcademicOnly,
-      source_section: isAcademicOnly ? "Academic Projects" : "Proof of Work / Projects",
-    };
-  });
 
   const professionalExperience = candidate.past_companies
     .map((c) => c.trim())
-    .filter(Boolean);
+    .filter((c) => Boolean(c) && !isRejected(c));
   for (const exp of professionalExperience) {
     claims.push({
       id: `cand_exp_${normalizeToken(exp).replace(/\s+/g, "_")}`,
@@ -208,7 +216,9 @@ export function buildCandidateIntelligence(
     });
   }
 
-  const education = candidate.education.map((e) => e.trim()).filter(Boolean);
+  const education = candidate.education
+    .map((e) => e.trim())
+    .filter((e) => Boolean(e) && !isRejected(e));
   for (const edu of education) {
     claims.push({
       id: `cand_edu_${normalizeToken(edu).replace(/\s+/g, "_")}`,
@@ -220,7 +230,9 @@ export function buildCandidateIntelligence(
     });
   }
 
-  const certifications = extractCertificationsFromRawText(candidate.raw_text);
+  const certifications = extractCertificationsFromRawText(candidate.raw_text).filter(
+    (c) => !isRejected(c)
+  );
   for (const cert of certifications) {
     claims.push({
       id: `cand_cert_${normalizeToken(cert).replace(/\s+/g, "_")}`,
@@ -466,40 +478,47 @@ export async function buildFounderIntelligence(
     }
   }
 
-  // 2. Public hiring signals — ONLY treat verified ATS boards or explicit job URLs as verified_hiring
+  // 2. Hiring intelligence — distinguish Verified Open Role (A), Public Hiring Signal (B), vs Product Opportunity Hypothesis (C)
   const verifiedHiringSignals: FounderResearchFinding[] = [];
   for (const need of startup.active_needs) {
     const cleanTitle = need.title
       .replace(/^Live (?:ATS )?Role:\s*/i, "")
       .replace(/^Live YC Hiring\s*(?:\([^)]*\))?:\s*/i, "")
       .trim();
-    const isVerifiedCareersSource =
-      Boolean(need.is_live_ats) ||
-      /ashbyhq\.com|greenhouse\.io|lever\.co|\/careers|\/jobs/i.test(need.evidence_url);
+    const classified = classifyHiringSignal(need, startup);
+    const isVerifiedOpenRole = classified.category === "verified_open_role";
 
     const sourceType = classifyUrlSourceType(
       need.evidence_url,
-      isVerifiedCareersSource ? "official_careers" : "official_website"
+      isVerifiedOpenRole || classified.category === "public_hiring_signal"
+        ? "official_careers"
+        : "official_website"
     );
 
     const finding: FounderResearchFinding = {
       id: need.id,
-      category: isVerifiedCareersSource ? "hiring_signal" : "challenge",
-      information: isVerifiedCareersSource
+      category: isVerifiedOpenRole ? "hiring_signal" : "challenge",
+      information: isVerifiedOpenRole
         ? `Verified open role on ${startup.ats_source?.provider || "public career listing"}: ${cleanTitle} (${need.required_skills.join(", ")})`
-        : `Documented engineering focus area: ${cleanTitle} (${need.required_skills.join(", ")})`,
+        : classified.category === "public_hiring_signal"
+          ? `Public hiring board signal (status ${classified.status}): ${cleanTitle} (${need.required_skills.join(", ")})`
+          : `Product/engineering opportunity hypothesis: ${cleanTitle} (${need.required_skills.join(", ")})`,
       source_url: need.evidence_url,
       source_type: sourceType,
       source_priority: SOURCE_PRIORITY_MAP[sourceType],
       date_published: need.posted_at ?? startup.last_synced_at?.slice(0, 10),
       date_accessed: accessedAt,
       is_recent: need.posted_at ? parsePublishedRecency(need.posted_at) : Boolean(need.is_live_ats),
-      verified_hiring: isVerifiedCareersSource,
-      confidence: isVerifiedCareersSource ? "Verified" : "Strongly supported",
+      verified_hiring: isVerifiedOpenRole,
+      confidence: isVerifiedOpenRole
+        ? "Verified"
+        : classified.category === "public_hiring_signal"
+          ? "Strongly supported"
+          : "Inferred",
     };
 
     findings.push(finding);
-    if (isVerifiedCareersSource) {
+    if (isVerifiedOpenRole) {
       verifiedHiringSignals.push(finding);
     }
   }

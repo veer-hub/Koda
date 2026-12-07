@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { getConfiguredEmailVerifier } from "@/lib/email-verifier-provider";
 import { GMAIL_COOKIE, OUTLOOK_COOKIE, readOAuthToken } from "@/lib/oauth-session";
 import { isSafeAssignmentMode } from "@/lib/safe-send";
 import { PRIVATE_NO_STORE_HEADERS } from "@/lib/security";
+import { getWorkspaceStorageMode } from "@/lib/workspace-store";
 
 export async function GET() {
   const gmailToken = await readOAuthToken("gmail");
@@ -30,6 +32,17 @@ export async function GET() {
         connected: Boolean(outlookToken),
         email: outlookToken?.email ?? null,
       },
+      smtp: {
+        configured: Boolean(
+          process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim()
+        ),
+        host: process.env.SMTP_HOST?.trim() || "smtp-relay.brevo.com",
+      },
+      resend: {
+        configured: Boolean(process.env.RESEND_API_KEY?.trim()),
+      },
+      emailVerifier: getConfiguredEmailVerifier(),
+      workspaceStorage: getWorkspaceStorageMode(),
     },
     { headers: PRIVATE_NO_STORE_HEADERS }
   );
