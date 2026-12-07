@@ -57,6 +57,9 @@ function AuthPageInner() {
   const [showPassword, setShowPassword] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [googleConfigured, setGoogleConfigured] = useState(false);
+  const [runtimeOrigin, setRuntimeOrigin] = useState(
+    () => process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "http://localhost:3000"
+  );
   const [showSetupGuide, setShowSetupGuide] = useState(
     () => searchParams.get("google_status") === "not_configured"
   );
@@ -66,6 +69,9 @@ function AuthPageInner() {
     (async () => {
       try {
         const res = await fetch("/api/auth/session", { cache: "no-store" });
+        if (active) {
+          setRuntimeOrigin(window.location.origin);
+        }
         if (res.ok && active) {
           const data = (await res.json()) as { googleConfigured?: boolean };
           setGoogleConfigured(Boolean(data.googleConfigured));
@@ -475,7 +481,7 @@ function AuthPageInner() {
                   {showSetupGuide && !googleConfigured && (
                     <div className="rounded-xl border border-[#c65d3b]/30 bg-[#f8f4ec] p-4 space-y-2.5 text-[12px] text-[#4e5852]">
                       <div className="font-mono-hud text-[10px] uppercase tracking-[0.16em] text-[#c65d3b]">
-                        REAL GOOGLE OAUTH NOT YET CONFIGURED IN .ENV.LOCAL
+                        REAL GOOGLE OAUTH NOT YET CONFIGURED IN ENVIRONMENT
                       </div>
                       <p className="leading-relaxed">
                         Add{" "}
@@ -486,14 +492,15 @@ function AuthPageInner() {
                         <code className="font-mono-hud text-[11px] text-[#132b2c]">
                           GOOGLE_CLIENT_SECRET
                         </code>{" "}
-                        to <code className="font-mono-hud text-[11px]">.env.local</code>, add{" "}
-                        <code className="font-mono-hud text-[11px]">http://localhost:3000</code> as
-                        an Authorized JavaScript origin, and register this Redirect URI in Google
-                        Cloud Console:
+                        to <code className="font-mono-hud text-[11px]">.env.local</code> (or your
+                        hosting env vars), add{" "}
+                        <code className="font-mono-hud text-[11px]">{runtimeOrigin}</code> as an
+                        Authorized JavaScript origin, and register this Redirect URI in Google Cloud
+                        Console:
                       </p>
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1e2421]/[0.12] bg-[#fdfbf7] px-2.5 py-1.5">
                         <code className="font-mono-hud text-[11px] text-[#132b2c] truncate">
-                          http://localhost:3000/api/auth/google/callback
+                          {runtimeOrigin}/api/auth/google/callback
                         </code>
                         <button
                           type="button"
