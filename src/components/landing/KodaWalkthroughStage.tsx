@@ -203,7 +203,7 @@ export function KodaWalkthroughStage() {
             </h2>
           </div>
           <Link
-            href="/app/onboarding"
+            href="/auth?mode=signup&next=%2Fapp%2Fonboarding"
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#c65d3b] hover:underline"
           >
             <span>Begin Onboarding Flow</span>

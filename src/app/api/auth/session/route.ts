@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { AUTH_SESSION_COOKIE, readAuthSession, serializeAuthSession } from "@/lib/oauth-session";
+import {
+  AUTH_SESSION_COOKIE,
+  GMAIL_COOKIE,
+  OUTLOOK_COOKIE,
+  readAuthSession,
+  serializeAuthSession,
+} from "@/lib/oauth-session";
 import { PRIVATE_NO_STORE_HEADERS } from "@/lib/security";
 import { createOrVerifyUser, getWorkspaceStorageMode } from "@/lib/workspace-store";
 
@@ -89,5 +95,7 @@ export async function POST(req: Request) {
 export async function DELETE() {
   const res = NextResponse.json({ signedOut: true }, { headers: PRIVATE_NO_STORE_HEADERS });
   res.cookies.delete(AUTH_SESSION_COOKIE);
+  res.cookies.delete(GMAIL_COOKIE);
+  res.cookies.delete(OUTLOOK_COOKIE);
   return res;
 }

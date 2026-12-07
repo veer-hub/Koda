@@ -134,13 +134,13 @@ export function ClosingSection() {
               WORKSPACE
             </div>
             <div className="flex flex-col gap-2 text-[#cbd7cf]">
-              <Link href="/app" className="hover:text-[#f8f4ec] transition-colors">
+              <Link href="/auth?mode=login&next=%2Fapp" className="hover:text-[#f8f4ec] transition-colors">
                 Dashboard Overview
               </Link>
-              <Link href="/app/discover" className="hover:text-[#f8f4ec] transition-colors">
+              <Link href="/auth?mode=login&next=%2Fapp%2Fdiscover" className="hover:text-[#f8f4ec] transition-colors">
                 Founder Discovery
               </Link>
-              <Link href="/app/compose" className="hover:text-[#f8f4ec] transition-colors">
+              <Link href="/auth?mode=login&next=%2Fapp%2Fcompose" className="hover:text-[#f8f4ec] transition-colors">
                 AI Email Composer
               </Link>
               <Link href="/app/database" className="hover:text-[#f8f4ec] transition-colors">

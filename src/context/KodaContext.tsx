@@ -92,6 +92,8 @@ interface KodaContextValue {
   lastSync: LiveSyncReport | null;
   storageMode: "supabase" | "memory";
   workspaceStorageMode: "supabase" | "memory" | "local";
+  authChecked: boolean;
+  isDemoMode: boolean;
   isSyncingSignals: boolean;
   syncLiveSignals: () => Promise<LiveSyncReport | null>;
   trackCustomStartup: (input: CustomStartupInput) => Promise<boolean>;
@@ -350,6 +352,31 @@ function isLegacySampleCandidate(
   return false;
 }
 
+const DEMO_SESSION_KEY = "koda_demo_mode";
+
+function clearBrowserWorkspaceStorage(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith(VAULT_PREFIX) || (k.startsWith("koda_") && k !== STORAGE_KEYS.theme)) {
+        keysToRemove.push(k);
+      }
+    }
+    for (const k of keysToRemove) {
+      window.localStorage.removeItem(k);
+    }
+    for (const legacyKey of LEGACY_STORAGE_KEYS) {
+      window.localStorage.removeItem(legacyKey);
+    }
+    window.sessionStorage.removeItem(DEMO_SESSION_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 const KodaContext = createContext<KodaContextValue | null>(null);
 
 export function KodaProvider({ children }: { children: React.ReactNode }) {
@@ -376,6 +403,8 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
 
   const [selectedFounderId, setSelectedFounderId] = useState<string>("");
@@ -389,7 +418,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   const hasHydratedRef = useRef(false);
   const remoteSyncReadyRef = useRef(false);
 
-  // Hydrate persisted client preferences after mount (zero SSR hydration mismatch)
+  // Hydrate theme + capture explicit demo query param on mount without loading stale user accounts
   useEffect(() => {
     try {
       for (const legacyKey of LEGACY_STORAGE_KEYS) {
@@ -400,56 +429,9 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         setTheme(savedTheme);
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
-      const savedEmail = window.localStorage.getItem(STORAGE_KEYS.testEmail);
-      if (savedEmail && !savedEmail.toLowerCase().endsWith(".test@example.com")) {
-        setUserTestEmailState(savedEmail);
-      }
-      const savedRecords = window.localStorage.getItem(STORAGE_KEYS.records);
-      if (savedRecords) {
-        const parsed = JSON.parse(savedRecords) as OutreachRecord[];
-        if (Array.isArray(parsed)) setOutreachRecords(deduplicateOutreachRecords(parsed));
-      }
-      const savedCandidate = window.localStorage.getItem(STORAGE_KEYS.candidate);
-      if (savedCandidate) {
-        const parsed = JSON.parse(savedCandidate) as CandidateProfile;
-        if (isLegacySampleCandidate(parsed)) {
-          window.localStorage.removeItem(STORAGE_KEYS.candidate);
-        } else if (
-          parsed?.name ||
-          parsed?.email ||
-          parsed?.skills?.length ||
-          parsed?.education?.length ||
-          parsed?.proof_of_work?.length
-        ) {
-          setCandidate(parsed);
-          setCvEngineLabel("Saved workspace profile");
-        }
-      }
-      if (window.localStorage.getItem(STORAGE_KEYS.onboarded) === "1") {
-        setHasOnboarded(true);
-      }
-      if (window.localStorage.getItem(STORAGE_KEYS.evaluated) === "1") {
-        setHasEvaluatedPipeline(true);
-      }
-      const savedUser = window.localStorage.getItem(STORAGE_KEYS.authUser);
-      if (savedUser) {
-        const parsed = JSON.parse(savedUser) as AuthUser;
-        if (parsed?.email) setAuthUser(parsed);
-      }
-      const savedCampaigns = window.localStorage.getItem(STORAGE_KEYS.campaigns);
-      if (savedCampaigns) {
-        const parsed = JSON.parse(savedCampaigns) as CampaignItem[];
-        if (Array.isArray(parsed)) setCampaigns(parsed);
-      }
-      const savedReports = window.localStorage.getItem(STORAGE_KEYS.emailReports);
-      if (savedReports) {
-        const parsed = JSON.parse(savedReports) as Record<string, EmailDiscoveryReport>;
-        if (parsed && typeof parsed === "object") setEmailReports(parsed);
-      }
-      const savedDraftsRaw = window.localStorage.getItem(STORAGE_KEYS.savedDrafts);
-      if (savedDraftsRaw) {
-        const parsed = JSON.parse(savedDraftsRaw) as Record<string, SavedEmailDraft>;
-        if (parsed && typeof parsed === "object") setSavedDrafts(parsed);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("demo") === "sample") {
+        window.sessionStorage.setItem(DEMO_SESSION_KEY, "1");
       }
     } catch {
       // Ignore storage access errors in strict incognito modes
@@ -459,54 +441,63 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!hasHydratedRef.current) return;
+    if (!hasHydratedRef.current || !authUser?.email || isDemoMode) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(outreachRecords));
     } catch {
       // Ignore quota issues
     }
-  }, [outreachRecords]);
+  }, [authUser, isDemoMode, outreachRecords]);
 
   useEffect(() => {
-    if (!hasHydratedRef.current || isLegacySampleCandidate(candidate)) return;
+    if (!hasHydratedRef.current || !authUser?.email || isDemoMode || isLegacySampleCandidate(candidate)) {
+      return;
+    }
     try {
       window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(candidate));
     } catch {
       // Ignore quota issues
     }
-  }, [candidate]);
+  }, [authUser, isDemoMode, candidate]);
 
   useEffect(() => {
-    if (!hasHydratedRef.current) return;
+    if (!hasHydratedRef.current || !authUser?.email || isDemoMode) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.campaigns, JSON.stringify(campaigns));
     } catch {
       // Ignore quota issues
     }
-  }, [campaigns]);
+  }, [authUser, isDemoMode, campaigns]);
 
   useEffect(() => {
-    if (!hasHydratedRef.current) return;
+    if (!hasHydratedRef.current || !authUser?.email || isDemoMode) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.emailReports, JSON.stringify(emailReports));
     } catch {
       // Ignore quota issues
     }
-  }, [emailReports]);
+  }, [authUser, isDemoMode, emailReports]);
 
   useEffect(() => {
-    if (!hasHydratedRef.current) return;
+    if (!hasHydratedRef.current || !authUser?.email || isDemoMode) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.savedDrafts, JSON.stringify(savedDrafts));
     } catch {
       // Ignore quota issues
     }
-  }, [savedDrafts]);
+  }, [authUser, isDemoMode, savedDrafts]);
 
-  // Continuously mirror workspace data into the active account/guest vault so refresh & sign-out never lose work
+  // Continuously mirror workspace data ONLY for server-authenticated accounts
   useEffect(() => {
-    if (!hasHydratedRef.current || isLegacySampleCandidate(candidate)) return;
-    writeWorkspaceVault(authUser?.email ?? null, {
+    if (
+      !hasHydratedRef.current ||
+      !authUser?.email ||
+      isDemoMode ||
+      isLegacySampleCandidate(candidate)
+    ) {
+      return;
+    }
+    writeWorkspaceVault(authUser.email, {
       candidate,
       cvEngineLabel,
       hasOnboarded,
@@ -519,7 +510,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       updatedAt: new Date().toISOString(),
     });
 
-    if (!authUser?.email || !remoteSyncReadyRef.current) return;
+    if (!remoteSyncReadyRef.current) return;
     const timer = window.setTimeout(() => {
       void fetch("/api/workspace", {
         method: "PUT",
@@ -548,6 +539,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [
     authUser,
+    isDemoMode,
     candidate,
     cvEngineLabel,
     hasOnboarded,
@@ -587,12 +579,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
 
   const markOnboarded = useCallback(() => {
     setHasOnboarded(true);
+    if (!authUser?.email || isDemoMode) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
     } catch {
       // Ignore
     }
-  }, []);
+  }, [authUser, isDemoMode]);
 
   const signUp = useCallback(
     (input: { name: string; email: string }) => {
@@ -657,41 +650,57 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     [applyVaultSnapshot]
   );
 
+  const resetWorkspaceStateToEmpty = useCallback(() => {
+    setCandidate(EMPTY_CANDIDATE);
+    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
+    setHasOnboarded(false);
+    setHasEvaluatedPipeline(false);
+    setPipelineError(null);
+    setVerifyError(null);
+    setSyncError(null);
+    setEmailReports({});
+    setOutreachRecords([]);
+    setSavedDrafts({});
+    setCampaigns([]);
+    setUserTestEmailState("candidate.test@example.com");
+  }, []);
+
   const signOut = useCallback(() => {
     const signingOutEmail = authUser?.email;
-    if (signingOutEmail) {
-      writeWorkspaceVault(signingOutEmail, {
-        candidate,
-        cvEngineLabel,
-        hasOnboarded,
-        hasEvaluatedPipeline,
-        outreachRecords,
-        campaigns,
-        emailReports,
-        savedDrafts,
-        userTestEmail,
-        updatedAt: new Date().toISOString(),
-      });
+    if (signingOutEmail && !isDemoMode) {
+      void fetch("/api/workspace", {
+        method: "PUT",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidate,
+          cvEngineLabel,
+          hasOnboarded,
+          hasEvaluatedPipeline,
+          outreachRecords,
+          campaigns,
+          emailReports,
+          savedDrafts,
+          userTestEmail,
+          updatedAt: new Date().toISOString(),
+        }),
+      }).catch(() => undefined);
     }
+    remoteSyncReadyRef.current = false;
     setAuthUser(null);
-    try {
-      window.localStorage.removeItem(STORAGE_KEYS.authUser);
-    } catch {
-      // Ignore
-    }
-    const guestVault = readWorkspaceVault(null);
-    if (guestVault) {
-      applyVaultSnapshot(guestVault);
-    }
-    void fetch("/api/auth/session", { method: "DELETE" }).catch(() => undefined);
-    toast.success(
-      signingOutEmail
-        ? `Signed out. Workspace data for ${signingOutEmail} remains saved in this browser.`
-        : "Signed out of active session. Workspace data stays saved locally."
-    );
+    setIsDemoMode(false);
+    clearBrowserWorkspaceStorage();
+    resetWorkspaceStateToEmpty();
+    void fetch("/api/auth/session", { method: "DELETE" })
+      .catch(() => undefined)
+      .finally(() => {
+        if (typeof window !== "undefined") {
+          window.location.assign("/auth?mode=login");
+        }
+      });
   }, [
     authUser,
-    applyVaultSnapshot,
+    isDemoMode,
     candidate,
     cvEngineLabel,
     emailReports,
@@ -701,6 +710,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     campaigns,
     savedDrafts,
     userTestEmail,
+    resetWorkspaceStateToEmpty,
   ]);
 
   const createCampaign = useCallback((input: Omit<CampaignItem, "id" | "createdAt">) => {
@@ -729,14 +739,18 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     toast.success("Campaign removed.");
   }, []);
 
-  const setUserTestEmail = useCallback((email: string) => {
-    setUserTestEmailState(email);
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.testEmail, email);
-    } catch {
-      // Ignore
-    }
-  }, []);
+  const setUserTestEmail = useCallback(
+    (email: string) => {
+      setUserTestEmailState(email);
+      if (!authUser?.email || isDemoMode) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.testEmail, email);
+      } catch {
+        // Ignore
+      }
+    },
+    [authUser, isDemoMode]
+  );
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
@@ -798,6 +812,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       }
       if (active) {
         await refreshOAuthStatus();
+        let hasVerifiedUser = false;
         try {
           const authRes = await fetch("/api/auth/session", { cache: "no-store" });
           if (authRes.ok && active) {
@@ -807,6 +822,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
               user: AuthUser | null;
             };
             if (authData.user) {
+              hasVerifiedUser = true;
+              try {
+                window.sessionStorage.removeItem(DEMO_SESSION_KEY);
+              } catch {
+                // Ignore
+              }
+              setIsDemoMode(false);
               setAuthUser(authData.user);
               try {
                 window.localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(authData.user));
@@ -834,17 +856,18 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
                       applyVaultSnapshot(remoteSnap);
                     }
                   } else if (localSnap) {
+                    applyVaultSnapshot(localSnap);
                     void fetch("/api/workspace", {
                       method: "PUT",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify(localSnap),
                     }).catch(() => undefined);
                   } else {
-                    setCandidate((prev) =>
-                      !prev.name
-                        ? { ...prev, name: authData.user!.name, email: authData.user!.email }
-                        : prev
-                    );
+                    setCandidate({
+                      ...EMPTY_CANDIDATE,
+                      name: authData.user.name,
+                      email: authData.user.email,
+                    });
                   }
                 }
               } catch {
@@ -854,12 +877,40 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
                     : prev
                 );
               }
+            } else {
+              // Server session is unauthenticated: never leak a previous user's local storage
+              setAuthUser(null);
+              const wantsDemo =
+                typeof window !== "undefined" &&
+                (new URLSearchParams(window.location.search).get("demo") === "sample" ||
+                  window.sessionStorage.getItem(DEMO_SESSION_KEY) === "1");
+
+              if (wantsDemo) {
+                try {
+                  window.sessionStorage.setItem(DEMO_SESSION_KEY, "1");
+                } catch {
+                  // Ignore
+                }
+                setIsDemoMode(true);
+                setCandidate(SAMPLE_DEMO_CANDIDATE);
+                setHasOnboarded(true);
+                setHasEvaluatedPipeline(true);
+                setCvEngineLabel("Interactive Sample Demo Profile (upload your own CV anytime)");
+              } else {
+                clearBrowserWorkspaceStorage();
+                resetWorkspaceStateToEmpty();
+                setIsDemoMode(false);
+              }
             }
           }
         } catch {
-          // Offline / no backend reachable
+          // Offline / no backend reachable: fail closed cleanly
+          setAuthUser(null);
+          clearBrowserWorkspaceStorage();
+          resetWorkspaceStateToEmpty();
         } finally {
-          remoteSyncReadyRef.current = true;
+          remoteSyncReadyRef.current = hasVerifiedUser;
+          if (active) setAuthChecked(true);
         }
       }
     })();
@@ -888,7 +939,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [applyVaultSnapshot, refreshOAuthStatus]);
+  }, [applyVaultSnapshot, refreshOAuthStatus, resetWorkspaceStateToEmpty]);
 
   const rankedMatches = useMemo(() => {
     if (!hasEvaluatedPipeline) return [];
@@ -996,15 +1047,16 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
     setHasOnboarded(true);
     setHasEvaluatedPipeline(true);
     setCvEngineLabel("Interactive Sample Demo Profile (upload your own CV anytime)");
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.candidate, JSON.stringify(SAMPLE_DEMO_CANDIDATE));
-      window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
-      window.localStorage.setItem(STORAGE_KEYS.evaluated, "1");
-    } catch {
-      // Ignore
+    if (!authUser?.email) {
+      setIsDemoMode(true);
+      try {
+        window.sessionStorage.setItem(DEMO_SESSION_KEY, "1");
+      } catch {
+        // Ignore
+      }
     }
     toast.success("Loaded interactive sample workspace. Upload your own CV anytime to replace it.");
-  }, []);
+  }, [authUser]);
 
   const parseCvFile = useCallback(async (file: File) => {
     const startedAt = Date.now();
@@ -1460,11 +1512,13 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         }
         setHasEvaluatedPipeline(true);
         setHasOnboarded(true);
-        try {
-          window.localStorage.setItem(STORAGE_KEYS.evaluated, "1");
-          window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
-        } catch {
-          // Ignore
+        if (authUser?.email && !isDemoMode) {
+          try {
+            window.localStorage.setItem(STORAGE_KEYS.evaluated, "1");
+            window.localStorage.setItem(STORAGE_KEYS.onboarded, "1");
+          } catch {
+            // Ignore
+          }
         }
         const sum = data.summary;
         toast.success(
@@ -1482,21 +1536,11 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
         setIsRunningPipeline(false);
       }
     },
-    [candidate]
+    [authUser?.email, candidate, isDemoMode]
   );
 
   const resetWorkspace = useCallback(() => {
-    setCandidate(EMPTY_CANDIDATE);
-    setHasEvaluatedPipeline(false);
-    setHasOnboarded(false);
-    setPipelineError(null);
-    setVerifyError(null);
-    setSyncError(null);
-    setEmailReports({});
-    setOutreachRecords([]);
-    setSavedDrafts({});
-    setCampaigns([]);
-    setCvEngineLabel("Fresh profile — upload your PDF/DOCX resume or fill in your background");
+    resetWorkspaceStateToEmpty();
     try {
       window.localStorage.removeItem(STORAGE_KEYS.evaluated);
       window.localStorage.removeItem(STORAGE_KEYS.onboarded);
@@ -1509,7 +1553,7 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       // Ignore
     }
     toast.success("Workspace reset to a clean state.");
-  }, []);
+  }, [resetWorkspaceStateToEmpty]);
 
   const setEmailReviewerDecision = useCallback(
     (founderId: string, decision: ReviewerDecision) => {
@@ -1703,6 +1747,8 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       lastSync,
       storageMode,
       workspaceStorageMode,
+      authChecked,
+      isDemoMode,
       isSyncingSignals,
       syncLiveSignals,
       trackCustomStartup,
@@ -1770,6 +1816,8 @@ export function KodaProvider({ children }: { children: React.ReactNode }) {
       lastSync,
       storageMode,
       workspaceStorageMode,
+      authChecked,
+      isDemoMode,
       isSyncingSignals,
       syncLiveSignals,
       trackCustomStartup,

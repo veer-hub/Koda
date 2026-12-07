@@ -57,12 +57,28 @@ function AuthPageInner() {
   const [showPassword, setShowPassword] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [googleConfigured, setGoogleConfigured] = useState(false);
+  const [activeSessionUser, setActiveSessionUser] = useState<{
+    name: string;
+    email: string;
+  } | null>(null);
   const [runtimeOrigin, setRuntimeOrigin] = useState(
     () => process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") || "http://localhost:3000"
   );
   const [showSetupGuide, setShowSetupGuide] = useState(
     () => searchParams.get("google_status") === "not_configured"
   );
+
+  const safeNext = useMemo(() => {
+    const rawNext = searchParams.get("next")?.trim() || "";
+    if (
+      /^\/app(?:\/[a-zA-Z0-9/_-]*)?$/.test(rawNext) &&
+      !rawNext.startsWith("//") &&
+      !rawNext.includes("\\")
+    ) {
+      return rawNext;
+    }
+    return null;
+  }, [searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -73,8 +89,12 @@ function AuthPageInner() {
           setRuntimeOrigin(window.location.origin);
         }
         if (res.ok && active) {
-          const data = (await res.json()) as { googleConfigured?: boolean };
+          const data = (await res.json()) as {
+            googleConfigured?: boolean;
+            user?: { name: string; email: string } | null;
+          };
           setGoogleConfigured(Boolean(data.googleConfigured));
+          setActiveSessionUser(data.user ?? null);
         }
       } catch {
         // Offline / local mode
@@ -88,13 +108,14 @@ function AuthPageInner() {
   useEffect(() => {
     const gError = searchParams.get("google_error");
     const gStatus = searchParams.get("google_status");
+    const nextSuffix = safeNext ? `&next=${encodeURIComponent(safeNext)}` : "";
     if (gError) {
       toast.error(`Google sign-in could not complete (${gError}).`);
-      router.replace(`/auth?mode=${mode}`);
+      router.replace(`/auth?mode=${mode}${nextSuffix}`);
     } else if (gStatus === "not_configured") {
-      router.replace(`/auth?mode=${mode}`);
+      router.replace(`/auth?mode=${mode}${nextSuffix}`);
     }
-  }, [searchParams, mode, router]);
+  }, [searchParams, mode, router, safeNext]);
 
   const handleBackHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -106,7 +127,8 @@ function AuthPageInner() {
     setMode(next);
     setResetSent(false);
     setShowSetupGuide(false);
-    router.replace(`/auth?mode=${next}`);
+    const nextSuffix = safeNext ? `&next=${encodeURIComponent(safeNext)}` : "";
+    router.replace(`/auth?mode=${next}${nextSuffix}`);
   };
 
   const passwordStrength = useMemo(() => {
@@ -164,46 +186,52 @@ function AuthPageInner() {
     }
   };
 
+  const clearBrowserWorkspaceCaches = () => {
+    try {
+      const toRemove: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const k = window.localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith("koda_vault_v1:") || (k.startsWith("koda_") && k !== "koda_theme_v2")) {
+          toRemove.push(k);
+        }
+      }
+      for (const k of toRemove) {
+        window.localStorage.removeItem(k);
+      }
+      window.sessionStorage.removeItem("koda_demo_mode");
+    } catch {
+      // Ignore storage access errors in strict incognito modes
+    }
+  };
+
+  const handleSwitchAccountSignOut = async () => {
+    try {
+      await fetch("/api/auth/session", { method: "DELETE" });
+    } catch {
+      // Proceed with local cleanup even if offline
+    }
+    clearBrowserWorkspaceCaches();
+    setActiveSessionUser(null);
+    toast.success("Signed out. Sign in or create a new account below.");
+  };
+
   const persistLocalSession = (
     sessionName: string,
     sessionEmail: string,
     provider: "google" | "email" = "email",
     freshSignup = false
   ) => {
+    clearBrowserWorkspaceCaches();
+    if (freshSignup) {
+      resetLocalWorkspaceForFreshSignup(sessionName, sessionEmail);
+    }
     try {
-      const normalized = sessionEmail.trim().toLowerCase();
       window.localStorage.setItem(
         "koda_auth_user_v1",
         JSON.stringify({ name: sessionName, email: sessionEmail, provider })
       );
-      const existingVaultRaw = window.localStorage.getItem(`koda_vault_v1:${normalized}`);
-      if (existingVaultRaw) {
-        const snap = JSON.parse(existingVaultRaw) as {
-          candidate?: unknown;
-          hasOnboarded?: boolean;
-          hasEvaluatedPipeline?: boolean;
-          outreachRecords?: unknown;
-          campaigns?: unknown;
-          emailReports?: unknown;
-          savedDrafts?: unknown;
-          userTestEmail?: string;
-        };
-        if (snap.candidate) {
-          window.localStorage.setItem("koda_candidate_v3", JSON.stringify(snap.candidate));
-        }
-        window.localStorage.setItem("koda_outreach_records_v3", JSON.stringify(snap.outreachRecords ?? []));
-        window.localStorage.setItem("koda_campaigns_v3", JSON.stringify(snap.campaigns ?? []));
-        window.localStorage.setItem("koda_email_reports_v3", JSON.stringify(snap.emailReports ?? {}));
-        window.localStorage.setItem("koda_saved_drafts_v3", JSON.stringify(snap.savedDrafts ?? {}));
-        window.localStorage.setItem("koda_test_email_v3", snap.userTestEmail || sessionEmail);
-        if (snap.hasOnboarded) window.localStorage.setItem("koda_onboarded_v3", "1");
-        if (snap.hasEvaluatedPipeline) window.localStorage.setItem("koda_evaluated_v3", "1");
-        return;
-      }
       window.localStorage.setItem("koda_test_email_v3", sessionEmail);
-      if (freshSignup) {
-        resetLocalWorkspaceForFreshSignup(sessionName, sessionEmail);
-      }
     } catch {
       // Ignore storage access errors in strict incognito sessions
     }
@@ -256,7 +284,7 @@ function AuthPageInner() {
         }
         persistLocalSession(data.user.name, data.user.email, "email", true);
         toast.success(`Welcome to ${BRAND.name}. Upload your CV to start discovery.`);
-        router.push("/app");
+        router.push(safeNext || "/app/onboarding");
       } catch {
         toast.error("Could not reach server authentication endpoint.");
       }
@@ -288,7 +316,7 @@ function AuthPageInner() {
         }
         persistLocalSession(data.user.name, data.user.email, "email", false);
         toast.success(`Signed in to ${BRAND.name} Studio.`);
-        router.push("/app");
+        router.push(safeNext || "/app");
       } catch {
         toast.error("Could not reach server authentication endpoint.");
       }
@@ -447,6 +475,31 @@ function AuthPageInner() {
                   {mode === "reset" && "Choose a fresh password"}
                 </h2>
               </div>
+
+              {activeSessionUser && (
+                <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#dce5d8]/55 p-4 space-y-3 text-[12.5px] text-[#132b2c]">
+                  <div>
+                    Currently signed in as{" "}
+                    <strong>{activeSessionUser.email}</strong>.
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => router.push(safeNext || "/app")}
+                      className="rounded-full bg-[#132b2c] px-4 py-1.5 text-[12px] font-medium text-[#f8f4ec] hover:bg-[#1f5e5b] cursor-pointer"
+                    >
+                      Continue to Workspace
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSwitchAccountSignOut()}
+                      className="rounded-full border border-[#c65d3b]/40 bg-[#fdfbf7] px-4 py-1.5 text-[12px] font-medium text-[#c65d3b] hover:bg-[#c65d3b]/10 cursor-pointer"
+                    >
+                      Sign Out &amp; Switch Account
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {(mode === "login" || mode === "signup") && (
                 <div className="space-y-4">

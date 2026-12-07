@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Compass,
@@ -45,14 +45,45 @@ const ROUTE_TITLES: Record<string, { kicker: string; title: string }> = {
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const {
     rankedMatches,
     isSyncingSignals,
     syncLiveSignals,
     authUser,
+    authChecked,
+    isDemoMode,
     signOut,
   } = useKoda();
+
+  const isPublicCatalog = pathname === "/app/database";
+  const requiresAuth = !isPublicCatalog && !isDemoMode;
+
+  useEffect(() => {
+    if (authChecked && requiresAuth && !authUser) {
+      router.replace(`/auth?mode=login&next=${encodeURIComponent(pathname)}`);
+    }
+  }, [authChecked, requiresAuth, authUser, pathname, router]);
+
+  if (requiresAuth && (!authChecked || !authUser)) {
+    return (
+      <div className="min-h-screen bg-[#f8f4ec] text-[#1e2421] flex items-center justify-center p-6">
+        <div className="koda-ivory-surface rounded-2xl p-8 max-w-md w-full text-center space-y-3">
+          <SculpturalSpinner size="md" />
+          <div className="font-mono-hud text-[10px] uppercase tracking-[0.2em] text-[#1f5e5b]">
+            SESSION SECURITY CHECK
+          </div>
+          <h2 className="text-[20px] font-light tracking-[-0.02em] text-[#1e2421]">
+            {authChecked ? "Redirecting to sign in..." : "Verifying workspace session..."}
+          </h2>
+          <p className="text-[13px] text-[#4e5852]">
+            Private candidate profiles and outreach history require an authenticated session.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const headerMeta = pathname.startsWith("/app/dossier/")
     ? { kicker: "DEEP RESEARCH DOSSIER", title: "Founder & Startup Dossier" }
@@ -238,7 +269,22 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-5 sm:p-8 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="flex-1 p-5 sm:p-8 max-w-[1440px] w-full mx-auto space-y-5">
+          {isDemoMode && !authUser && (
+            <div className="rounded-xl border border-[#1f5e5b]/25 bg-[#dce5d8]/55 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#132b2c]">
+              <span>
+                <strong>Interactive Sample Preview</strong> (synthetic demo profile — no private account data loaded).
+              </span>
+              <Link
+                href="/auth?mode=signup&next=%2Fapp%2Fonboarding"
+                className="font-medium text-[#c65d3b] hover:underline"
+              >
+                Create Account &amp; Upload Your CV →
+              </Link>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -33,6 +33,7 @@ const HUBS: City[] = ["Bengaluru", "Mumbai", "Delhi NCR", "Hyderabad", "Remote"]
 export default function WorkspaceOverviewPage() {
   const {
     authUser,
+    authChecked,
     hasEvaluatedPipeline,
     rankedMatches,
     outreachRecords,
@@ -44,13 +45,13 @@ export default function WorkspaceOverviewPage() {
   } = useKoda();
 
   useEffect(() => {
-    if (typeof window === "undefined" || hasEvaluatedPipeline) return;
+    if (typeof window === "undefined" || !authChecked || authUser || hasEvaluatedPipeline) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("demo") === "sample") {
       loadSampleCandidate("demo");
       window.history.replaceState({}, "", window.location.pathname);
     }
-  }, [hasEvaluatedPipeline, loadSampleCandidate]);
+  }, [authChecked, authUser, hasEvaluatedPipeline, loadSampleCandidate]);
 
   const suitableMatches = useMemo(
     () => rankedMatches.filter((m) => m.hasSuitableOpening),

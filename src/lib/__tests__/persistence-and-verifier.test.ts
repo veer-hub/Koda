@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { POST as authSessionPost } from "@/app/api/auth/session/route";
+import {
+  DELETE as authSessionDelete,
+  GET as authSessionGet,
+  POST as authSessionPost,
+} from "@/app/api/auth/session/route";
 import { GET as workspaceGet, PUT as workspacePut } from "@/app/api/workspace/route";
 import {
   buildBaselineEmailReport,
@@ -113,6 +117,22 @@ describe("Cross-Device Workspace Store, Auth Sessions, External Verifier & 30-Da
     );
     expect(okLoginRes.status).toBe(200);
     expect((await okLoginRes.json()).user.email).toBe("aarav@example.com");
+  });
+
+  it("DELETE /api/auth/session clears auth and OAuth cookies, and unauthenticated GET returns user null", async () => {
+    const getRes = await authSessionGet();
+    expect(getRes.status).toBe(200);
+    expect((await getRes.json()).user).toBeNull();
+
+    const delRes = await authSessionDelete();
+    expect(delRes.status).toBe(200);
+    const setCookies = delRes.headers.getSetCookie?.() ?? [
+      delRes.headers.get("set-cookie") || "",
+    ];
+    const joined = setCookies.join("; ");
+    expect(joined).toContain("koda_auth_session=");
+    expect(joined).toContain("koda_gmail_token=");
+    expect(joined).toContain("koda_outlook_token=");
   });
 
   it("denies unauthenticated /api/workspace calls (401) and persists deduplicated workspaces cleanly with session cookie", async () => {
