@@ -2,7 +2,7 @@
 
 Koda helps internship and full-time engineering and product candidates turn a raw CV into verifiable, evidence-grounded founder outreach across India's startup ecosystem—with zero mandatory API keys, live public ATS role ingestion, multi-layer email discovery with honest verification statuses, anti-cliché message personalization, and a hard **Safe Assignment Send Guard** (`SAFE_ASSIGNMENT_MODE=true`).
 
-> **Companion Methodology Document:** Read the full engineering and product write-up in [`docs/METHODOLOGY.md`](./docs/METHODOLOGY.md) (or open the formatted Word/Google Docs-ready upload [`docs/Koda_Methodology_Doc.docx`](./docs/Koda_Methodology_Doc.docx)).
+> **Live Deployment:** [kodakoda.netlify.app](https://kodakoda.netlify.app) · **Companion Methodology Document:** Read the full engineering and product write-up in [`docs/METHODOLOGY.md`](./docs/METHODOLOGY.md) (or open the formatted Word/Google Docs-ready upload [`docs/Koda_Methodology_Doc.docx`](./docs/Koda_Methodology_Doc.docx)).
 
 ---
 
@@ -75,7 +75,8 @@ Because Tiers 1–4 eliminate invalid/dead domains and resolve public commit/pag
 
 ## Storage & Persistence Architecture
 
-- **Workspace Persistence (`Browser Vaults` + Optional `Supabase` Cross-Device Sync):** Candidate profiles, saved drafts, email discovery reports, campaigns, and canonical outreach CRM records cache locally in per-account `localStorage` vaults (`koda_vault_v1:<email|guest>`) AND synchronize via authenticated HTTP-only session cookies (`POST /api/auth/session`, `GET|PUT /api/workspace`) into `koda_users` and `koda_user_workspaces` in [`supabase/schema.sql`](./supabase/schema.sql) when `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are configured.
+- **Workspace Persistence (`Browser Vaults` + Optional `Supabase` Cross-Device Sync):** Candidate profiles, saved drafts, email discovery reports, campaigns, and canonical outreach CRM records cache locally in per-account `localStorage` vaults (`koda_vault_v1:<email>`) AND synchronize via authenticated HTTP-only session cookies (`POST /api/auth/session`, `GET|PUT /api/workspace`) into `koda_users` and `koda_user_workspaces` when Supabase is configured. Browser vaults only hydrate *after* server-side `GET /api/auth/session` verification and are wiped on sign-out or unauthenticated visits so prior accounts never bleed across sessions.
+- **Production-Hardened 7-Table PostgreSQL 17 Schema ([`supabase/schema.sql`](./supabase/schema.sql)):** Covers `koda_startups`, `koda_founders`, `koda_sync_runs`, `koda_outreach_records`, `koda_users`, `koda_user_workspaces`, and `koda_email_verifications` with Row Level Security (`rls_enabled = true`) on all 7 tables, least-privilege role grants (`anon`/`authenticated` restricted to read-only `SELECT` on catalog tables and revoked on all 5 private/server-only tables), lowercase email/domain `CHECK` constraints, and `search_path = ''` `updated_at` triggers. Supports both modern `SUPABASE_SECRET_KEY` (`sb_secret_...`, preferred) and legacy `SUPABASE_SERVICE_ROLE_KEY` ([`src/lib/supabase-rest.ts`](./src/lib/supabase-rest.ts)).
 - **Directory & Email Verification Cache:** Startup/founder directories (`koda_startups`, `koda_founders`) and **30-day TTL email verification verdicts** (`koda_email_verifications`) run keyless in memory by default and persist automatically to Supabase when configured. Supports plug-in external mailbox verification (`EMAIL_VERIFIER_PROVIDER=millionverifier|zerobounce|bounceban|hunter|smtp_worker` + `EMAIL_VERIFIER_API_KEY` or `SMTP_WORKER_URL`) so catch-all and Port-25 blocked environments can confirm `PROVIDER_VERIFIED` mailboxes without re-billing on repeat lookups.
 
 ---
@@ -83,11 +84,18 @@ Because Tiers 1–4 eliminate invalid/dead domains and resolve public commit/pag
 ## Security & Safety Posture
 
 - **Hard Safe Assignment Send Guard:** `SAFE_ASSIGNMENT_MODE` defaults to `true` (`process.env.SAFE_ASSIGNMENT_MODE !== "false"`). Across the Safe Simulator, SMTP (`nodemailer`), Resend API, Gmail OAuth, and Outlook Graph routes (`/api/outreach/send`), outbound sends deliver exclusively to the candidate's own confirmed test inbox, store intended founder targets strictly as metadata, and return HTTP `400` on founder addresses, any known startup domain, malformed emails, mismatched candidate addresses, `sendToFounder: true`, and batch/multi-recipient (`batch: true`, `recipients[]`, `founderIds[]`) requests.
+- **Session Isolation & Private Route Gate:**
+  - `DELETE /api/auth/session` atomically clears `koda_auth_session`, `koda_gmail_token`, and `koda_outlook_token` ([`src/app/api/auth/session/route.ts`](./src/app/api/auth/session/route.ts)), while `KodaContext` wipes browser workspace vaults on sign-out or unauthenticated load.
+  - `WorkspaceShell` (`src/components/workspace/WorkspaceShell.tsx`) gates all private `/app/*` routes behind verified server sessions or explicit synthetic `?demo=sample` mode (keeping `/app/database` public) and redirects unauthenticated visits to `/auth?mode=login&next=...`.
+  - Landing workspace CTAs (`Begin Onboarding Flow ↗`, footer workspace links) route through `/auth` with validated `/app/*` `next` paths, and `/auth` displays an explicit **"Currently signed in as ..."** switcher (**Continue to Workspace** / **Sign Out & Switch Account**) instead of silently dropping users into the last session.
+- **Credential Hygiene & OAuth Return-Path Hardening:**
+  - `GET /api/oauth/status` ([`src/app/api/oauth/status/route.ts`](./src/app/api/oauth/status/route.ts)) redacts `smtp.user` from client responses, returning only `{ configured, host }`.
+  - Gmail OAuth ([`src/lib/oauth-session.ts`](./src/lib/oauth-session.ts), `/api/oauth/gmail/start`, `/api/oauth/gmail/callback`) enforces `sanitizeAppReturnPath()` (strict `/app/...` allowlist) so connecting Gmail returns directly to the active `/app/compose` draft or `/app/crm` view.
 - **Pre-Ship Security Hardening:**
   - Strict public-hostname validation, post-DNS private/loopback/link-local/metadata CIDR blocking (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.169.254`, `::1`, `::ffff:127.0.0.1`), and manual redirect checks (`src/lib/security.ts`, `src/lib/security-server.ts`).
   - Linear-time `@`-index email parser eliminating ReDoS (`src/lib/cv-parser.ts`), 100 KB / null-byte / file-extension bounds on `/api/parse-cv`, CRLF injection guards on email headers, and OData character allowlist validation on `/api/outreach/sync`.
   - Fail-closed `CRON_SECRET` timing-safe bearer auth on `/api/cron/sync-signals` (`503`/`401`), CSP + `X-Content-Type-Options: nosniff` + `X-Frame-Options: DENY` headers (`next.config.ts`), `Cache-Control: no-store, private` on API responses, and HTML-comment/override prompt-injection sanitization.
-- **Automated Quality, Acceptance & Security Regression Suites:** Run `npm test` (13 Vitest suites / `63` tests covering unit behavior, `/pre-ship-security-red-team` regressions in `security-red-team.test.ts`, cross-device auth/workspace persistence & 30-day verifier cache in `persistence-and-verifier.test.ts`, and all 15 `A`–`O` acceptance criteria in `acceptance-suite.test.ts`) plus live local smoke checks (`tests/security/README.md`).
+- **Automated Quality, Acceptance & Security Regression Suites:** Run `npm test` (13 Vitest suites / `64` tests covering unit behavior, `/pre-ship-security-red-team` regressions in `security-red-team.test.ts`, cross-device auth/workspace persistence, atomic cookie sign-out, & 30-day verifier cache in `persistence-and-verifier.test.ts`, and all 15 `A`–`O` acceptance criteria in `acceptance-suite.test.ts`) plus live local smoke checks (`tests/security/README.md`).
 
 ---
 
@@ -106,28 +114,31 @@ Koda runs keyless by default. To enable cross-device sync, real test emails in y
 
 ### Step 1: Enable Cross-Device Workspace & Auth Sync (Supabase)
 1. Create a free project at [supabase.com](https://supabase.com).
-2. Open the **SQL Editor** in your Supabase dashboard, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql), and click **Run** (creates `koda_startups`, `koda_founders`, `koda_sync_runs`, `koda_users`, `koda_user_workspaces`, and `koda_email_verifications` with RLS enabled).
-3. Copy **Project URL** and the **`service_role` key** (Project Settings → API).
+2. Open the **SQL Editor** in your Supabase dashboard, paste the contents of [`supabase/schema.sql`](./supabase/schema.sql), and click **Run** (creates all 7 RLS-hardened tables: `koda_startups`, `koda_founders`, `koda_sync_runs`, `koda_outreach_records`, `koda_users`, `koda_user_workspaces`, and `koda_email_verifications`).
+3. Copy **Project URL** and your **`SUPABASE_SECRET_KEY`** (`sb_secret_...`, preferred) or legacy `service_role` key (Project Settings → API Keys).
 4. Add to `.env.local` in `c:\Proofr`:
    ```env
    TOKEN_ENCRYPTION_SECRET=replace-with-a-long-random-secret
    SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+   SUPABASE_SECRET_KEY=sb_secret_your-supabase-secret-key
+   # Legacy fallback also supported: SUPABASE_SERVICE_ROLE_KEY=...
    ```
 5. Restart the app and sign up/in at `/auth`. Look at `/app/database` — the top badge will switch to `WORKSPACE: SUPABASE CLOUD SYNC`.
 
 ### Step 2: Enable Real Self-Test Email Delivery (`SAFE_ASSIGNMENT_MODE=true`)
 - **Zero-Config Option:** Click **Open in Mail App (Send Self-Test)** or **Download `.eml`** inside `/app/compose` to send via your local email client immediately.
-- **Option A — Gmail App Password SMTP (Fastest Server Sending):**
-  1. Enable **2-Step Verification** on your Google account and generate a 16-character **App Password** under Security → App passwords.
+- **Option A — Per-User Google Gmail OAuth 2.0 (Recommended for Multi-Evaluator Testing):**
+  1. In Google Auth Platform / Google Cloud Console, enable **Gmail API**, add scopes (`openid`, `email`, `profile`, `https://www.googleapis.com/auth/gmail.send`, `https://www.googleapis.com/auth/gmail.readonly`), and register authorized redirect URIs `<origin>/api/auth/google/callback` and `<origin>/api/oauth/gmail/callback`.
   2. Add to `.env.local`:
      ```env
      SAFE_ASSIGNMENT_MODE=true
-     SMTP_USER=your.email@gmail.com
-     SMTP_PASS=your16charapppassword
+     GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+     GOOGLE_CLIENT_SECRET=your-google-client-secret
      ```
-- **Option B — Resend API:** Add `RESEND_API_KEY=re_...` to `.env.local`.
-- Restart `npm run dev` — **SMTP Email** (or **Resend API**) will show a green ready dot and auto-select inside `/app/compose`.
+  3. Any evaluator can connect *their own* Gmail inside `/app/compose` and receive `[KODA TEST]` emails directly in their own inbox without sharing personal developer credentials.
+- **Option B — Isolated Transactional SMTP Relay or Resend API:**
+  - Configure an isolated relay such as Brevo (`SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) or set `RESEND_API_KEY=re_...` in `.env.local`. *(Never use a personal Google App Password.)*
+- Restart `npm run dev` — **Gmail OAuth**, **SMTP Email**, or **Resend API** will show a green ready status inside `/app/compose`.
 
 ### Step 3: Enable Real Mailbox Verification (Bypasses Port 25 & Catch-Alls)
 1. Sign up for an API key at **BounceBan** (best catch-all accuracy for Google Workspace/M365), **MillionVerifier**, **ZeroBounce**, or **Hunter**.
@@ -138,6 +149,10 @@ Koda runs keyless by default. To enable cross-device sync, real test emails in y
    ```
    *(Or deploy your own Port-25 SMTP probe service and set `SMTP_WORKER_URL` + `SMTP_WORKER_SECRET`.)*
 3. Live checks in `/app/discover` and `/app/database` will now resolve `PROVIDER_VERIFIED` (`verified`), `INVALID` (`undeliverable`), or `UNKNOWN` (`catch_all`), and cache verdicts for **30 days** in `koda_email_verifications` so repeat checks cost `$0`.
+
+### Step 4: Netlify Production Deployment (`netlify.toml`)
+- [`netlify.toml`](./netlify.toml) configures `SECRETS_SCAN_OMIT_KEYS` (`NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,SUPABASE_URL,GOOGLE_CLIENT_ID,SAFE_ASSIGNMENT_MODE`) and `SECRETS_SCAN_OMIT_PATHS` (`.pre-ship-red-team/**`) so Netlify's build-output secret scanner does not block public Next.js inlined variables, while keeping `TOKEN_ENCRYPTION_SECRET`, `SUPABASE_SECRET_KEY`, and `GOOGLE_CLIENT_SECRET` strictly marked secret.
+- `/auth` dynamically detects the runtime browser origin (`window.location.origin`) for OAuth setup notices across both local and production Netlify hosts.
 
 ---
 

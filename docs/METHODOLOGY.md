@@ -2,6 +2,7 @@
 
 **Project:** Koda — Signal-Grounded Indian Startup Outreach  
 **Repository:** [veer-hub/Koda](https://github.com/veer-hub/Koda)  
+**Live Deployment:** [kodakoda.netlify.app](https://kodakoda.netlify.app)  
 **Document Purpose:** Transparent breakdown of product judgment, data sourcing, email discovery economics, matching/personalization engineering, tooling, costs, trade-offs, and scale roadmap.
 
 ---
@@ -17,7 +18,7 @@ The problem as I framed it was **signal-to-truth outreach**:
 Going from a minimal brief to a working product meant resisting feature bloat and enforcing strict architectural invariants early:
 
 1. **Zero-Key Operability & Mandatory Safety Guard First:** Anyone evaluating or running Koda locally or in review mode must be able to test the full pipeline with zero paid API keys—and **zero risk of accidentally emailing a real founder**. `SAFE_ASSIGNMENT_MODE=true` is baked in at the server send boundary (`src/lib/safe-send.ts` and `/api/outreach/send`), routing test sends strictly to the confirmed candidate inbox, storing intended founders strictly as metadata, and rejecting founder-domain targets, malformed recipients, and attempted batch sends (`400`). Notice banners appear across both `/app/compose` and `/app/campaigns`.
-2. **Fresh Workspace + Opt-In Interactive Preview + Confirmed Profile Gate:** On `/`, visitors can immediately interact with a live multi-founder workspace preview (`InteractiveShowcaseSection`) without logging in. Inside `/app/onboarding`, the workspace starts clean, preserves the parsed `extracted_snapshot` separately from candidate edits/rejections (`rejected_facts` & `confirmed_at`), and restricts generated emails strictly to candidate-confirmed facts.
+2. **Fresh Workspace + Opt-In Interactive Preview + Session-Gated Workspace:** On `/`, visitors can immediately interact with a live multi-founder workspace preview (`InteractiveShowcaseSection`) without logging in. Inside the workspace (`WorkspaceShell.tsx` + `KodaContext.tsx`), all private `/app/*` routes are session-gated behind verified `/api/auth/session` checks (or explicit synthetic `?demo=sample` mode), browser vaults never hydrate cross-account data prior to server verification, `/auth` presents an explicit account switcher instead of silently reusing a prior session, and `/app/onboarding` preserves `extracted_snapshot` separately from candidate edits/rejections (`rejected_facts` & `confirmed_at`) so generated emails cite strictly candidate-confirmed facts.
 3. **Deterministic Core Before Optional AI Polish:** Resume extraction (`cv-parser.ts`), deduplicated 60/40 ranking (`matcher.ts`), 3-category hiring signal classification (`hiring-signals.ts`), genuine connection scoring (`intelligence.ts`), live 7-criterion quality evaluation (`pipeline.ts`), and canonical CRM state helpers (`crm-records.ts`) all run deterministically in TypeScript. Optional LLMs only polish phrasing under strict source-grounding and factual gates.
 
 ---
@@ -107,7 +108,8 @@ Multiple outreach attempts for the same founder merge deterministically into **o
 ## Tools and AI used
 
 ### Build & Engineering Tools
-- **Next.js 16 (App Router + Turbopack), TypeScript, Tailwind CSS v4, Vitest:** Core full-stack application framework, strict compile-time typing, and `63` automated unit, persistence, verifier, security, and acceptance tests (`13` test suites).
+- **Next.js 16 (App Router + Turbopack), TypeScript, Tailwind CSS v4, Vitest:** Core full-stack application framework, strict compile-time typing, and `64` automated unit, persistence, verifier, security, and acceptance tests (`13` test suites).
+- **Supabase PostgreSQL 17 + Netlify Hosting:** Live RLS-hardened 7-table schema (`0` critical/warning advisor findings) and Netlify production deployment configured via `netlify.toml` secrets-scan exclusions for public Next.js inlined variables.
 - **Unpdf & Mammoth:** Free, local server-side PDF and DOCX text extraction with zero cloud OCR or third-party document SaaS fees.
 - **Node DNS (`node:dns/promises`) + Google/Cloudflare DoH + GitHub Public Search API:** Free zero-key infrastructure for read-only MX/SPF/DMARC auditing (`scripts/verify-dns-mx.mjs`) and open-source commit email pattern inference.
 - **Ashby, Greenhouse & Lever Public Posting APIs + `yc-oss/api`:** Free public hiring-board JSON endpoints powering live role sync without brittle HTML scraping.
@@ -123,8 +125,8 @@ Multiple outreach attempts for the same founder merge deterministically into **o
 
 ```text
 Browser Client (Next.js App Router + React 19)
-├── Landing Narrative & Unauthenticated Interactive Preview (/ -> #showcase -> /app?demo=sample)
-├── Per-Account Local Cache + Cloud Sync (KodaContext.tsx -> /api/workspace)
+├── Landing Narrative & Auth-First Links (/ -> #showcase -> /auth -> /app/onboarding)
+├── WorkspaceShell Private Route Gate + Server-Verified Hydration + Full Sign-Out Vault Wipe (KodaContext.tsx -> /api/workspace)
 └── Workspace (/app, /onboarding, /discover, /database, /dossier/[id], /compose, /campaigns, /crm)
           │
           ▼  (Strict Zod + Security Guards + PRIVATE_NO_STORE_HEADERS)
@@ -135,25 +137,28 @@ Next.js Node.js API Route Layer
 ├── POST /api/verify-email        --> SSRF-Guarded Public Pages + GitHub + DNS/MX + 30d Cache + Verifier Adapter
 ├── POST /api/discover-pipeline   --> 60/40 Matcher + Batch Live Email Audit
 ├── POST /api/generate-email      --> 5-Stage Grounded Personalization Pipeline + Factual Gate
-├── POST /api/outreach/send       --> SAFE_ASSIGNMENT_MODE Guard -> SMTP / Resend / Gmail / Outlook / Sim
+├── POST /api/outreach/send       --> SAFE_ASSIGNMENT_MODE Guard -> Gmail OAuth / Outlook / SMTP / Resend / Sim
 ├── POST /api/outreach/sync       --> Strict OData thread_id Guard -> Gmail / Outlook Reply Polling
+├── GET|DELETE /api/oauth/status  --> Redacted Provider Readiness (`smtp.user` omitted) + Safe `/app/*` Return Paths
 ├── GET|PUT /api/workspace        --> Authenticated User Workspace Sync (Supabase / Memory)
-└── GET|POST|DELETE /api/auth/*   --> scrypt Auth + AES-256-GCM Encrypted HTTP-Only Cookies
+└── GET|POST|DELETE /api/auth/*   --> scrypt Auth + AES-256-GCM Cookies + Atomic Session/OAuth Cookie Wipe
           │
           ▼
-Storage & Caching Layer (live-store.ts, workspace-store.ts, verification-cache.ts)
+Storage & Caching Layer (live-store.ts, workspace-store.ts, verification-cache.ts, supabase-rest.ts)
 ├── Default: Bundled Seed JSON (48 startups / 63 founders) + In-Memory Session Stores
-└── Production Cloud: Supabase PostgreSQL (`koda_startups`, `koda_founders`, `koda_users`, `koda_user_workspaces`, `koda_email_verifications`)
+└── Production Cloud: 7 RLS-Hardened Supabase Tables (`koda_startups`, `koda_founders`, `koda_sync_runs`, `koda_outreach_records`, `koda_users`, `koda_user_workspaces`, `koda_email_verifications`)
 ```
 
-**Production Activation Checklist (`.env.local`):**
-1. **Cross-Device Persistence:** Run [`supabase/schema.sql`](../supabase/schema.sql) in Supabase SQL Editor and set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `TOKEN_ENCRYPTION_SECRET`.
-2. **Real Self-Test Email Delivery (`SAFE_ASSIGNMENT_MODE=true`):** Set `SMTP_USER` + Gmail App Password `SMTP_PASS` (or `RESEND_API_KEY`, or Gmail/Outlook OAuth), or use the Composer's zero-config **Open in Mail App** / **Download `.eml`** buttons.
+**Production Activation Checklist (`.env.local` & Netlify):**
+1. **Cross-Device Persistence:** Run [`supabase/schema.sql`](../supabase/schema.sql) in Supabase SQL Editor and set `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (`sb_secret_...`, or legacy `SUPABASE_SERVICE_ROLE_KEY`), and `TOKEN_ENCRYPTION_SECRET` across the 7 RLS-hardened tables.
+2. **Real Self-Test Email Delivery (`SAFE_ASSIGNMENT_MODE=true`):** Configure per-user **Google Gmail OAuth 2.0** (`GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`, returning cleanly to `/app/compose` or `/app/crm` via `sanitizeAppReturnPath`), or an isolated transactional SMTP relay (e.g., Brevo) / `RESEND_API_KEY`, or use the Composer's zero-config **Open in Mail App** / **Download `.eml`** buttons—explicitly avoiding personal Gmail App Passwords.
 3. **Real Mailbox Verification:** Set `EMAIL_VERIFIER_PROVIDER` (`bounceban` / `millionverifier` / `zerobounce` / `hunter` / `smtp_worker`) + `EMAIL_VERIFIER_API_KEY` (`SMTP_WORKER_URL`), automatically cached for `30` days in `koda_email_verifications`.
+4. **Netlify Production Hosting:** Keep [`netlify.toml`](../netlify.toml) `SECRETS_SCAN_OMIT_KEYS` / `SECRETS_SCAN_OMIT_PATHS` active for public Next.js inlined variables while locking only real secrets (`TOKEN_ENCRYPTION_SECRET`, `SUPABASE_SECRET_KEY`, `GOOGLE_CLIENT_SECRET`); `/auth` dynamically resolves the runtime browser origin.
 
 **Why these choices:**
 - Keeping `src/lib/security.ts` pure JS and isolating Node DNS/network checks inside `src/lib/security-server.ts` ensures zero Node built-ins leak into React Client Components while protecting every server route against SSRF (post-DNS CIDR blocking + manual redirect checks).
 - Persisting workspace state in per-account `localStorage` vaults lets candidates evaluate Koda with zero sign-up friction and zero database hosting bill, while keeping a clean seam (`live-store.ts`) for optional Supabase PostgreSQL snapshots.
+- Requiring server-side `/api/auth/session` verification before hydrating `localStorage` vaults—and wiping browser vaults plus all session/OAuth cookies atomically on `DELETE /api/auth/session`—prevents cross-account state leakage across shared browsers, while per-user Gmail OAuth and isolated transactional relays avoid exposing personal developer SMTP credentials.
 
 ---
 
@@ -180,7 +185,7 @@ Storage & Caching Layer (live-store.ts, workspace-store.ts, verification-cache.t
 ## Limitations and trade-offs
 
 1. **Unchecked vs External Provider Mailbox Verification:** Without an external verifier (`EMAIL_VERIFIER_PROVIDER` + `EMAIL_VERIFIER_API_KEY`) or a dedicated Port-25 verification worker (`SMTP_WORKER_URL`), live runs classify corporate candidates honestly as `DOMAIN_VALID` (`<= 74/100`), never `PROVIDER_VERIFIED`. When configured, external verification verdicts are cached in `koda_email_verifications` for 30 days to avoid duplicate API spend.
-2. **Optional Cross-Device Supabase Auth vs Zero-Key Local Mode:** When `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are set, email/password accounts (`scrypt` salted hashes in `koda_users`), Google OAuth sessions, and `koda_user_workspaces` sync across devices and browsers via encrypted HTTP-only cookies and `GET|PUT /api/workspace`. When running keyless, Koda keeps seamless browser `localStorage` vaults and in-memory server sessions so evaluators face zero login walls.
+2. **Optional Cross-Device Supabase Auth vs Zero-Key Local Mode:** When `SUPABASE_URL` + `SUPABASE_SECRET_KEY` (`sb_secret_...`, or legacy `SUPABASE_SERVICE_ROLE_KEY`) are set, email/password accounts (`scrypt` salted hashes in `koda_users`), Google OAuth sessions, and `koda_user_workspaces` sync across devices and browsers across the 7 RLS-hardened tables via encrypted HTTP-only cookies and `GET|PUT /api/workspace`, with server-verified client hydration and atomic cookie + browser vault wipe on sign-out. When running keyless, Koda keeps seamless browser `localStorage` vaults and in-memory server sessions so evaluators face zero login walls.
 3. **Staged / Human-Reviewed Follow-Ups Instead of Unattended Daemons:** Day `+3/+7/+14` follow-ups and 7-intent reply triage run in-app and via explicit inbox sync rather than unattended background cron email senders. This was a deliberate safety and trust cut so no candidate accidentally auto-spams a founder without reviewing the exact follow-up text.
 4. **Capped Curated Directory + Best-Effort Public Scrapers:** `48` curated startups (`12` with live ATS boards) prioritize signal accuracy over breadth. Startups using closed Workday portals or private Notion career pages cannot be auto-synced without custom Playwright workers.
 5. **Process-Local Rate Limiting & CSP Trade-off:** `checkRateLimit` in `src/lib/security.ts` is per-Node-instance in memory (needs Redis/Upstash for multi-region serverless enforcement), and CSP retains `'unsafe-inline'`/`'unsafe-eval'` for Next.js runtime hydration and Three.js shaders.
