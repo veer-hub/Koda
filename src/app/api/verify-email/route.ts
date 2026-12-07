@@ -14,6 +14,7 @@ interface VerifyTargetInput {
   stage?: Stage;
   publicHookUrl?: string;
   fallbackPattern?: string;
+  forceRefresh?: boolean;
 }
 
 function sanitizePublicHookUrl(rawUrl: string | undefined, safeDomain: string): string {
@@ -78,6 +79,9 @@ export async function POST(req: Request) {
           stage: t.stage || "Seed",
           publicHookUrl: t.publicHookUrl || `https://${t.domain}`,
           fallbackPattern: t.fallbackPattern,
+          forceRefresh: Boolean(
+            t.forceRefresh || (body as { forceRefresh?: boolean }).forceRefresh
+          ),
         })
       )
     );

@@ -1118,7 +1118,15 @@ export default function DiscoverPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#c65d3b]/25 bg-[#c65d3b]/[0.07] p-3 text-[11.5px] leading-relaxed text-[#4e5852]">
+                  <div
+                    className={`rounded-xl border p-3 text-[11.5px] leading-relaxed text-[#4e5852] ${
+                      activeReport.verification_status === "SMTP_ACCEPTED" ||
+                      activeReport.verification_status === "PROVIDER_VERIFIED" ||
+                      activeReport.verification_status === "PUBLISHED"
+                        ? "border-[#1f5e5b]/30 bg-[#1f5e5b]/[0.07]"
+                        : "border-[#c65d3b]/25 bg-[#c65d3b]/[0.07]"
+                    }`}
+                  >
                     <strong className="text-[#1e2421]">Verification Note:</strong>{" "}
                     {activeReport.verification.smtp_note}
                   </div>

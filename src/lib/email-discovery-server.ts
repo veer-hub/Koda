@@ -28,7 +28,12 @@ import {
 } from "@/lib/email-discovery";
 
 const TIMEOUT_MS = 2600;
-const SMTP_TIMEOUT_MS = 2200;
+const SMTP_TIMEOUT_MS = 2600;
+const MAX_SMTP_CANDIDATES = 3;
+
+export function isSmtpProbeEnabled(): boolean {
+  return process.env.ENABLE_SMTP_PROBE?.trim().toLowerCase() !== "false";
+}
 
 function detectMxProvider(exchangers: string[]): MxProvider {
   const joined = exchangers.join(" ").toLowerCase();
@@ -129,19 +134,104 @@ async function inspectLiveDns(domain: string): Promise<{
   };
 }
 
+export interface SmtpCandidateProbeResult {
+  status: SmtpProbeStatus;
+  catchAllDetected: boolean;
+  acceptedEmail?: string;
+  rejectedEmails: string[];
+  note: string;
+}
+
+function runSingleSmtpProbe(
+  mxHost: string,
+  port: number,
+  rcpt: string,
+  timeoutMs: number
+): Promise<{ code: number; message: string } | null> {
+  const probeFrom = process.env.SMTP_PROBE_FROM?.trim() || "";
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host: mxHost, port });
+    let buffer = "";
+    let step = 0;
+    let resolved = false;
+    const done = (result: { code: number; message: string } | null, graceful = false) => {
+      if (resolved) return;
+      resolved = true;
+      if (graceful) {
+        socket.end();
+      } else {
+        socket.destroy();
+      }
+      resolve(result);
+    };
+
+    socket.setTimeout(timeoutMs, () => done(null));
+    socket.on("error", () => done(null));
+    socket.on("close", () => done(null));
+    socket.on("data", (chunk) => {
+      buffer += chunk.toString("utf8");
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        if (!line) continue;
+        // RFC 5321: multi-line replies use "XYZ-...", final line uses "XYZ "
+        const finalMatch = /^(\d{3})(?:\s+(.*))?$/.exec(line);
+        if (!finalMatch) continue;
+
+        const code = Number.parseInt(finalMatch[1], 10);
+        if (!Number.isFinite(code)) continue;
+
+        if (step === 0 && code === 220) {
+          step = 1;
+          socket.write("EHLO verifier.koda.app\r\n");
+        } else if (step === 1 && code === 250) {
+          step = 2;
+          socket.write(`MAIL FROM:<${probeFrom}>\r\n`);
+        } else if (step === 2 && code === 250) {
+          step = 3;
+          socket.write(`RCPT TO:<${rcpt}>\r\n`);
+        } else if (step === 3) {
+          socket.write("QUIT\r\n");
+          done({ code, message: line }, true);
+          return;
+        } else if (code >= 400) {
+          socket.write("QUIT\r\n");
+          done({ code, message: line }, true);
+          return;
+        }
+      }
+    });
+  });
+}
+
 /**
- * Optional SMTP RCPT TO verification gated strictly behind ENABLE_SMTP_PROBE=true.
- * Any blocked TCP 25, timeout, or catch-all ambiguity returns UNKNOWN (never INVALID).
+ * Direct SMTP RCPT TO verification (enabled by default; disable with ENABLE_SMTP_PROBE=false).
+ * Validates multi-line RFC 5321 replies, checks canary catch-all rejection, and falls back
+ * across top candidate patterns without ever sending an email.
  */
-async function probeSmtpIfEnabled(
-  mxHost: string | undefined,
-  targetEmail: string,
-  domain: string
-): Promise<{ status: SmtpProbeStatus; catchAllDetected: boolean; note: string }> {
-  if (process.env.ENABLE_SMTP_PROBE !== "true") {
+export async function probeSmtpCandidates(params: {
+  mxHost?: string;
+  candidates: string[];
+  domain: string;
+  port?: number;
+  timeoutMs?: number;
+  skipMxSsrfCheck?: boolean;
+}): Promise<SmtpCandidateProbeResult> {
+  const {
+    mxHost,
+    candidates,
+    domain,
+    port = 25,
+    timeoutMs = SMTP_TIMEOUT_MS,
+    skipMxSsrfCheck = false,
+  } = params;
+
+  if (!isSmtpProbeEnabled()) {
     return {
       status: "skipped_flag_off",
       catchAllDetected: false,
+      rejectedEmails: [],
       note: "Optional SMTP probe flag (ENABLE_SMTP_PROBE) is off. MX presence alone never confirms mailbox existence.",
     };
   }
@@ -149,79 +239,121 @@ async function probeSmtpIfEnabled(
     return {
       status: "timeout",
       catchAllDetected: false,
+      rejectedEmails: [],
       note: "No MX host available to probe; status recorded as inconclusive.",
     };
   }
 
-  const runRcpt = (rcpt: string): Promise<number | null> =>
-    new Promise((resolve) => {
-      const socket = net.createConnection({ host: mxHost, port: 25 });
-      let step = 0;
-      let resolved = false;
-      const done = (code: number | null) => {
-        if (resolved) return;
-        resolved = true;
-        socket.destroy();
-        resolve(code);
-      };
-      socket.setTimeout(SMTP_TIMEOUT_MS, () => done(null));
-      socket.on("error", () => done(null));
-      socket.on("data", (chunk) => {
-        const line = chunk.toString("utf8");
-        const code = parseInt(line.slice(0, 3), 10);
-        if (step === 0 && code === 220) {
-          step = 1;
-          socket.write(`EHLO verifier.koda.local\r\n`);
-        } else if (step === 1 && code === 250) {
-          step = 2;
-          socket.write(`MAIL FROM:<check@koda.local>\r\n`);
-        } else if (step === 2 && code === 250) {
-          step = 3;
-          socket.write(`RCPT TO:<${rcpt}>\r\n`);
-        } else if (step === 3) {
-          socket.write(`QUIT\r\n`);
-          done(Number.isFinite(code) ? code : null);
-        } else if (code >= 400) {
-          done(code);
-        }
-      });
-    });
-
-  const targetCode = await runRcpt(targetEmail);
-  if (targetCode === null) {
-    return {
-      status: "port_25_restricted",
-      catchAllDetected: false,
-      note: "TCP Port 25 timed out or blocked by host/ISP. Marked UNKNOWN—never treated as INVALID.",
-    };
-  }
-  if (targetCode >= 550 && targetCode < 560) {
-    return {
-      status: "rejected_550",
-      catchAllDetected: false,
-      note: `MX returned ${targetCode} rejection during RCPT TO probe.`,
-    };
-  }
-  if (targetCode >= 250 && targetCode < 260) {
-    const canaryCode = await runRcpt(`canary-nonexistent-${Date.now().toString(36)}@${domain}`);
-    if (canaryCode && canaryCode >= 250 && canaryCode < 260) {
+  // GUARD ssrf-domain-guard (S11)
+  if (!skipMxSsrfCheck) {
+    const mxCheck = validatePublicHostname(mxHost);
+    if (!mxCheck.ok) {
       return {
-        status: "catch_all_detected",
-        catchAllDetected: true,
-        note: "Catch-all domain accepted a nonexistent canary address; mailbox cannot be confirmed via SMTP.",
+        status: "timeout",
+        catchAllDetected: false,
+        rejectedEmails: [],
+        note: "MX host failed public DNS safety check; SMTP probe skipped.",
       };
     }
+    try {
+      await assertPublicDnsResolution(mxCheck.hostname);
+    } catch {
+      return {
+        status: "timeout",
+        catchAllDetected: false,
+        rejectedEmails: [],
+        note: "MX host failed public DNS safety check; SMTP probe skipped.",
+      };
+    }
+  }
+  // END GUARD ssrf-domain-guard
+
+  const probeList = Array.from(
+    new Set(candidates.map((c) => c.trim().toLowerCase()).filter(Boolean))
+  ).slice(0, MAX_SMTP_CANDIDATES);
+
+  if (probeList.length === 0) {
     return {
-      status: "accepted_non_proof",
+      status: "timeout",
       catchAllDetected: false,
-      note: "SMTP RCPT TO returned 250 (and rejected random canary), though inbox delivery is still not guaranteed.",
+      rejectedEmails: [],
+      note: "No valid email candidate available for SMTP probe.",
+    };
+  }
+
+  const rejectedEmails: string[] = [];
+
+  for (const candidate of probeList) {
+    const result = await runSingleSmtpProbe(mxHost, port, candidate, timeoutMs);
+    if (result === null) {
+      return {
+        status: "port_25_restricted",
+        catchAllDetected: false,
+        rejectedEmails,
+        note: "Direct TCP Port 25 timed out or is blocked by this hosting network (standard on serverless clouds like Netlify/AWS Lambda). Domain MX is valid, but individual mailbox remains unconfirmed — run locally with open Port 25 or configure EMAIL_VERIFIER_PROVIDER / SMTP_WORKER_URL.",
+      };
+    }
+
+    if (result.code >= 550 && result.code < 560) {
+      rejectedEmails.push(candidate);
+      continue;
+    }
+
+    if (result.code >= 250 && result.code < 260) {
+      const canaryAddress = `canary-nonexistent-${Date.now().toString(36)}-${Math.random()
+        .toString(36)
+        .slice(2, 6)}@${domain}`;
+      const canary = await runSingleSmtpProbe(mxHost, port, canaryAddress, timeoutMs);
+
+      if (canary && canary.code >= 250 && canary.code < 260) {
+        return {
+          status: "catch_all_detected",
+          catchAllDetected: true,
+          rejectedEmails,
+          note: "Catch-all domain accepted a random nonexistent canary address; individual mailbox cannot be confirmed via SMTP.",
+        };
+      }
+
+      if (canary && canary.code >= 500 && canary.code < 600) {
+        return {
+          status: "accepted_non_proof",
+          catchAllDetected: false,
+          acceptedEmail: candidate,
+          rejectedEmails,
+          note: `SMTP RCPT TO accepted ${candidate} (${result.code}) and rejected random canary (${canary.code}) on ${mxHost}. Non-catch-all mailbox confirmed by MX (final inbox filtering still applies).`,
+        };
+      }
+
+      return {
+        status: "timeout",
+        catchAllDetected: false,
+        rejectedEmails,
+        note: `MX accepted ${candidate} (${result.code}), but canary catch-all check was inconclusive (${canary?.code ?? "timeout"}).`,
+      };
+    }
+
+    if (result.code >= 400 && result.code < 500) {
+      return {
+        status: "timeout",
+        catchAllDetected: false,
+        rejectedEmails,
+        note: `SMTP probe deferred with temporary code ${result.code} (greylisting/rate-limit); marked inconclusive.`,
+      };
+    }
+
+    return {
+      status: "timeout",
+      catchAllDetected: false,
+      rejectedEmails,
+      note: `SMTP probe returned inconclusive code ${result.code}.`,
     };
   }
 
   return {
-    status: "timeout",
+    status: "rejected_550",
     catchAllDetected: false,
-    note: `SMTP probe returned inconclusive code ${targetCode}.`,
+    rejectedEmails,
+    note: `MX ${mxHost} rejected all probed patterns (${rejectedEmails.join(", ")}) with 550 (mailbox does not exist).`,
   };
 }
 
@@ -465,30 +597,70 @@ export async function runLiveEmailDiscovery(params: {
     rationale: "Default stage prior.",
   };
 
-  const primaryPreview = webScan.directEmail || primary.address_preview;
+  const initialPrimaryPreview = webScan.directEmail || primary.address_preview;
 
   if (!params.forceRefresh) {
-    const cached = await getCachedVerification(domain, primaryPreview);
-    if (cached && cached.founder_id === params.founderId) {
+    const cached = await getCachedVerification(domain, initialPrimaryPreview);
+    const staleSkippedProbe =
+      cached && isSmtpProbeEnabled() && cached.verification.smtp_status === "skipped_flag_off";
+    if (cached && cached.founder_id === params.founderId && !staleSkippedProbe) {
       return cached;
     }
   }
 
-  const smtpProbe = await probeSmtpIfEnabled(
-    dnsInfo.mx_records[0],
-    primaryPreview,
-    domain
-  );
+  const probeCandidateList = [
+    initialPrimaryPreview,
+    ...candidates.map((c) => c.address_preview),
+  ];
+
+  const smtpProbe = await probeSmtpCandidates({
+    mxHost: dnsInfo.mx_records[0],
+    candidates: probeCandidateList,
+    domain,
+  });
+
+  let resolvedCandidates = candidates;
+  let resolvedPrimaryPreview = initialPrimaryPreview;
+  let resolvedPrimaryPattern = primary.pattern;
+
+  if (smtpProbe.acceptedEmail) {
+    const matchedIdx = candidates.findIndex(
+      (c) => c.address_preview.toLowerCase() === smtpProbe.acceptedEmail?.toLowerCase()
+    );
+    if (matchedIdx >= 0) {
+      const matched = candidates[matchedIdx];
+      const reordered = [matched, ...candidates.filter((_, idx) => idx !== matchedIdx)].map(
+        (entry, idx) => ({
+          ...entry,
+          rank: idx + 1,
+        })
+      );
+      resolvedCandidates = reordered;
+      resolvedPrimaryPreview = matched.address_preview;
+      resolvedPrimaryPattern = matched.pattern;
+    } else if (!webScan.directEmail) {
+      resolvedPrimaryPreview = smtpProbe.acceptedEmail;
+    }
+  }
+
+  if (smtpProbe.status !== "skipped_flag_off") {
+    sources.push({
+      label: "Live SMTP RCPT TO Probe",
+      method: discoveryMethod,
+      url: primarySourceUrl,
+      snippet: smtpProbe.note,
+    });
+  }
 
   // Tier 2: Optional external mailbox verification provider (bypasses blocked Port 25 & catch-alls)
   const canInvokeExternalVerifier =
     discoveryMethod !== "public_page_direct" &&
-    validateEmailSyntax(primaryPreview) &&
+    validateEmailSyntax(resolvedPrimaryPreview) &&
     !isDisposableDomain(domain) &&
     dnsInfo.domain_has_mx;
 
   const externalResult = canInvokeExternalVerifier
-    ? await verifyEmailWithExternalProvider(primaryPreview)
+    ? await verifyEmailWithExternalProvider(resolvedPrimaryPreview)
     : null;
 
   if (externalResult) {
@@ -503,7 +675,7 @@ export async function runLiveEmailDiscovery(params: {
   const catchAllRisk: "high" | "medium" | "low" | "unknown" =
     smtpProbe.catchAllDetected || externalResult?.verdict === "catch_all"
       ? "high"
-      : externalResult?.verdict === "verified"
+      : externalResult?.verdict === "verified" || smtpProbe.status === "accepted_non_proof"
         ? "low"
         : dnsInfo.mx_provider === "Google Workspace" || dnsInfo.mx_provider === "Microsoft 365"
           ? "medium"
@@ -512,9 +684,9 @@ export async function runLiveEmailDiscovery(params: {
             : "high";
 
   const verification: EmailVerificationChecks = {
-    syntax_valid: validateEmailSyntax(primaryPreview),
+    syntax_valid: validateEmailSyntax(resolvedPrimaryPreview),
     is_disposable: isDisposableDomain(domain),
-    is_role_address: isRoleAddress(primaryPreview),
+    is_role_address: isRoleAddress(resolvedPrimaryPreview),
     domain_has_mx: dnsInfo.domain_has_mx,
     mx_records: dnsInfo.mx_records,
     mx_provider: dnsInfo.mx_provider,
@@ -553,7 +725,7 @@ export async function runLiveEmailDiscovery(params: {
   });
 
   const record: EmailVerificationRecord = {
-    email_address: primaryPreview,
+    email_address: resolvedPrimaryPreview,
     discovery_method: discoveryMethod,
     verification_status: verificationStatus,
     verification_timestamp: nowIso,
@@ -568,11 +740,11 @@ export async function runLiveEmailDiscovery(params: {
     founder_name: params.founderName,
     startup_name: params.startupName,
     domain,
-    primary_pattern: primary.pattern,
-    primary_preview: primaryPreview,
+    primary_pattern: resolvedPrimaryPattern,
+    primary_preview: resolvedPrimaryPreview,
     verification_status: verificationStatus,
     record,
-    candidates,
+    candidates: resolvedCandidates,
     discovery_method: discoveryMethod,
     sources,
     verification,

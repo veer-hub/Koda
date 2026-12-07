@@ -250,6 +250,9 @@ export function resolveVerificationStatus(params: {
   if (discoveryMethod === "public_page_direct" && isLiveChecked) {
     return "PUBLISHED";
   }
+  if (verification.smtp_status === "rejected_550") {
+    return "INVALID";
+  }
   if (
     verification.smtp_status === "accepted_non_proof" &&
     verification.catch_all_risk !== "high" &&
@@ -315,6 +318,9 @@ export function computeEmailConfidence(params: {
     verificationStatus === "UNKNOWN"
   ) {
     score = Math.min(score, 74);
+  }
+  if (verificationStatus === "SMTP_ACCEPTED") {
+    score = Math.min(88, Math.max(score + 8, 82));
   }
   if (verificationStatus === "PROVIDER_VERIFIED") {
     score = Math.max(score + 26, 88);
@@ -440,12 +446,40 @@ export function buildVerificationDimensions(params: {
     what_was_checked.push(
       `Public page & GitHub scan: ${pattern_discovery_method}`
     );
+    if (verification.smtp_status === "accepted_non_proof") {
+      what_was_checked.push(
+        "Live SMTP RCPT TO handshake accepted target mailbox and rejected random canary (non-catch-all)"
+      );
+    } else if (verification.smtp_status === "catch_all_detected") {
+      what_was_checked.push(
+        "Live SMTP RCPT TO probe detected catch-all mail server (accepted random canary)"
+      );
+    } else if (verification.smtp_status === "rejected_550") {
+      what_was_checked.push(
+        "Live SMTP RCPT TO probe returned 550 rejection (mailbox does not exist)"
+      );
+    } else if (verification.smtp_status === "port_25_restricted") {
+      what_was_checked.push(
+        "Live SMTP Port 25 probe attempted (blocked/timed out on hosting network)"
+      );
+    } else if (verification.smtp_status === "timeout") {
+      what_was_checked.push(
+        "Live SMTP RCPT TO probe timed out or was deferred (4xx greylisting)"
+      );
+    }
   } else {
     what_was_checked.push("Generated ranked domain pattern candidates from local naming priors only");
   }
 
   const what_remains_unknown: string[] = [];
-  if (individual_mailbox_status !== "Publicly published address" && individual_mailbox_status !== "Provider verified") {
+  if (verificationStatus === "SMTP_ACCEPTED") {
+    what_remains_unknown.push(
+      "SMTP acceptance confirms the MX accepts this non-catch-all address, though post-DATA spam/content filters can still affect delivery"
+    );
+  } else if (
+    individual_mailbox_status !== "Publicly published address" &&
+    individual_mailbox_status !== "Provider verified"
+  ) {
     what_remains_unknown.push(
       "Whether this specific founder mailbox exists or accepts mail (MX/SPF/DMARC/Google Workspace/Microsoft 365 prove domain hosting only, never individual inbox existence)"
     );
@@ -455,6 +489,10 @@ export function buildVerificationDimensions(params: {
   }
   if (verification.smtp_status === "skipped_flag_off" || verification.smtp_status === "port_25_restricted") {
     what_remains_unknown.push("SMTP RCPT TO mailbox handshake was not completed");
+  } else if (verification.smtp_status === "rejected_550") {
+    what_remains_unknown.push(
+      "All inferred pattern candidates were rejected (550) by the mail server; verify via the founder's public links instead"
+    );
   } else if (verification.catch_all_risk === "high" || verification.smtp_status === "catch_all_detected") {
     what_remains_unknown.push("Catch-all mail server configuration accepts arbitrary addresses, masking invalid recipients");
   }
